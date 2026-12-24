@@ -60,7 +60,7 @@ assert d.get_profile('smoke')['demand']['resolution']=='1440p'
     latest = db.build_history(session)[0]['data']
     assert latest['plans'][0]['ids'][0] != 'C11', '已有 RTX 4060 时游戏方案应避免高档 CPU 过配'
     wb = load_workbook(BytesIO(export_xlsx(latest)))
-    gpu_row = next(row for row in wb['1-游戏性能优先'].iter_rows(values_only=True) if row[0] == 'G04')
+    gpu_row = next(row for row in wb['1-性能优先'].iter_rows(values_only=True) if row[0] == 'G04')
     assert gpu_row[4] == 0 and gpu_row[5] == '已有'
     assert wb['装机方案总览']['B6'].value == latest['plans'][0]['pricing']['total']
     text, trace, mode = answer(session, '导出全部方案 Excel', 'offline')

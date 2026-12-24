@@ -9,7 +9,7 @@ from weakref import WeakValueDictionary
 from uuid import uuid4
 
 from config.settings import CATALOG_PATH, CHECKPOINT_DB, DATABASE, REAL_CATALOG_DIR, USE_REAL_CATALOG
-from config.constants import BOARD_CPU_LIMITS, GPU_PSU_MINIMUM
+from config.constants import BOARD_CPU_LIMITS, GPU_PSU_MINIMUM, STRATEGIES
 from services.requirements import demand_profile
 from services.constraints import constraints_dict
 
@@ -295,5 +295,12 @@ def save_builds(session_id, data, expected_revision=None, source_build=None, exp
 
 def build_history(session_id):
     with connect() as db:
-        return [dict(row) | {'data': json.loads(row['data'])} for row in db.execute(
+        builds = [dict(row) | {'data': json.loads(row['data'])} for row in db.execute(
             'SELECT * FROM builds WHERE session_id=? ORDER BY rowid DESC', (session_id,))]
+    legacy_titles = {'gaming': '游戏性能优先', 'balanced': '游戏与剪辑均衡'}
+    for build in builds:
+        for plan in build['data'].get('plans', []):
+            strategy = plan['strategy']
+            if strategy in legacy_titles and plan.get('title') == legacy_titles[strategy]:
+                plan['title'] = STRATEGIES[strategy]
+    return builds

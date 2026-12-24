@@ -80,7 +80,7 @@ def component_intent(question):
     category, direction = candidates[0]
     strategy = ('value' if any(word in question for word in ('性价比','最小成本')) else
                 'balanced' if any(word in question for word in ('均衡','长期升级')) else
-                'gaming' if any(word in question for word in ('游戏优先','游戏性能优先','性能提升优先')) else None)
+                'gaming' if any(word in question for word in ('游戏优先','性能优先','性能提升优先')) else None)
     strict = bool(re.search(r'(?:其他|其它|其余|剩余)(?:的)?(?:[一二三四五六七八\d]+件)?(?:配件|硬件|组件)?\s*(?:保持不变|都不变|不变|不换|保持原样|不要动|不要变|不动)|只(?:允许)?(?:换|更换|调整)|仅(?:换|更换|调整)|只改', question))
     return {'category': category, 'direction': direction, 'strategy': strategy, 'keep_others': strict}
 

@@ -4,10 +4,12 @@
 
 **公开仓库** [BuiltByChance/ai-pc-build-advisor](https://github.com/BuiltByChance/ai-pc-build-advisor)。V1.0、V2.0、V2.0.1、V2.1、V3.0 均保留对应 Git 标签。V3.1 基于 `v3.0.0` 继续迭代。
 
+**首次体验**：[下载最新版 ZIP](https://github.com/BuiltByChance/ai-pc-build-advisor/archive/refs/heads/main.zip)，解压后按 [部署与一键运行](#部署与一键运行) 的步骤启动。无需 API 密钥即可使用本地规则演示，配置自己的密钥后可体验真实 Agent 和语义检索。
+
 ## V3.1 对话内动态调整
 
 - 在同一会话直接输入“再加 1000 元”“预算减少 500 元”，系统以已保存的新购总预算为基数计算绝对金额，再调用实际预算、推荐和兼容性工具。无法确定基数或金额超出允许范围时，请求澄清。
-- 输入“显卡换贵一点，其他尽量保留”“只换更便宜的固态，其他不变”，从最新方案（优先使用当前网页选择的策略）挑选严格符合参考价方向的同类型号。也可明确指定游戏优先、均衡或性价比方案。
+- 输入“显卡换贵一点，其他尽量保留”“只换更便宜的固态，其他不变”，从最新方案（优先使用当前网页选择的策略）挑选严格符合参考价方向的同类型号。也可明确指定性能优先、均衡或性价比优先方案。
 - 新定向调整 LangChain 工具优先保留其他组件；需要联动时按其他配件变更数从少到多搜索，遵守已有配件锁定、预算及强制约束。明确要求其他不变时仅接受单件替换。没有可行方案时保留历史配置；达到搜索数量上限会注明。
 - 相对预算变更与定向调整可以合并，如“总预算加 1000 元，显卡换贵一点”。定向方案提供真实单件价差、整机支出、保留件数、性能相对指数变化及联动明细，可以重新对比、导出。
 
@@ -96,21 +98,46 @@ flowchart LR
 
 原 V2 功能包括 75 款课堂参考硬件、15 篇硬件知识文档（30 个小节知识块）、`text-embedding-v4` 语义向量与中文关键词融合、Chroma、SQLite 检查点和历史会话，全部保留。
 
-## 一键运行
+## 部署与一键运行
 
-Windows 双击 `启动装机顾问.bat`，脚本优先复用本机 Python 环境；其他电脑建议安装 Python 3.12，并按以下方式启动：
+### Windows 一键启动（推荐）
+
+1. 安装 [Python 3.12](https://www.python.org/downloads/)（64 位），安装时勾选 Add Python to PATH。
+2. [下载最新版 ZIP](https://github.com/BuiltByChance/ai-pc-build-advisor/archive/refs/heads/main.zip)，完整解压到本地目录。已安装 Git 的用户也可执行 `git clone https://github.com/BuiltByChance/ai-pc-build-advisor.git`。
+3. 双击项目根目录的 `启动装机顾问.bat`。脚本会自动生成 `.env` 配置模板、创建项目专用 `.venv`、安装依赖并启动浏览器。首次安装需要联网，可能需要几分钟。
+4. 打开终端显示的 Local URL，通常为 `http://127.0.0.1:8501`。在装机工作台输入“5000 元预算，主要打游戏，偶尔剪视频”开始体验。
+
+后续启动会复用本项目的虚拟环境，依赖清单更新时自动重新安装。关闭启动窗口或按 Ctrl+C 可停止服务。使用真实大模型时按下文填写 `.env`，随后重启应用。
+
+### 手动部署（Windows）
+
+在解压后的项目根目录打开 PowerShell，执行以下命令。
 
 ```powershell
 py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m streamlit run app.py
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-浏览器地址以终端显示的 Local URL 为准。应用自动初始化目录与业务 SQLite，首次检索自动构建向量索引。可提前运行 `python -m rag.build_kb_index`。
+如果仅有 `python` 命令，先运行 `python --version` 确认是 3.12，再使用 `python -m venv .venv`。
+
+### 手动部署（macOS / Linux）
+
+安装 Python 3.12、pip 和 venv 后，在项目根目录执行。
+
+```bash
+python3.12 -m venv .venv
+test -f .env || cp .env.example .env
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+应用首次运行会自动导入随仓库提供的硬件数据并初始化 SQLite，首次知识检索自动建立向量索引。可选地使用虚拟环境内的 Python 执行 `python -m rag.build_kb_index` 提前构建索引。运行数据保存在 `data/runtime/`，重启时仍会保留；迁移会话和知识库时，应在停止应用后备份整个运行目录。
 
 ### 大模型与 RAG 配置
 
-复制 `.env.example` 为 `.env` 后使用自己的 API 密钥，也支持系统环境变量。默认自动使用 DashScope 或 DeepSeek 聊天模型。
+一键启动会自动生成 `.env`。手动部署请复制 `.env.example` 为 `.env`，用文本编辑器打开并填写自己的阿里云百炼 API 密钥。也支持系统环境变量。默认自动使用 DashScope 或 DeepSeek 聊天模型。
 
 ```env
 PROVIDER=dashscope
@@ -122,6 +149,27 @@ DASHSCOPE_EMB_MODEL=text-embedding-v4
 ```
 
 `qwen-plus` 负责自然语言理解和 Agent 决策；`text-embedding-v4` 对文档和问题进行语义向量化。自动模式优先使用已配置的语义模型，接口不可用时明确降级为本地中文 n-gram 向量。本地规则演示无需外部 API，仍执行真实的 SQLite、RAG、推荐算法、价格与导出工具。仓库只包含密钥配置模板。
+
+填写密钥后保存并重启应用，在侧栏“模型与运行模式”中确认已检测到模型，选择真实 Agent 模式。请使用自己的 API Key，模型调用费用由密钥所属账户承担。`.env` 已被 Git 忽略，请勿将密钥发给其他人或提交到仓库。
+
+### 局域网访问与常见问题
+
+若要让同一局域网内的设备访问，在 Windows PowerShell 中使用以下命令启动（macOS / Linux 将 Python 路径替换为 `.venv/bin/python`）。
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501
+```
+
+其他设备可访问 `http://本机局域网IP:8501`。Windows 可使用 `ipconfig` 查询地址，并按需允许私有网络防火墙访问 TCP 8501。当前应用按单机、课堂演示设计，所有访问者共用运行数据库和管理页面；互联网公开部署前需要实现登录、会话隔离和服务端密钥管理。
+
+| 问题 | 处理方法 |
+|---|---|
+| 提示 Python 3.12 未找到 | 安装 Python 3.12 后重新打开启动脚本，或使用上面的手动部署命令。 |
+| 首次依赖下载失败 | 检查网络、PyPI 访问情况后重试，安装失败时脚本会显示具体错误。 |
+| 浏览器没有自动打开 | 手动访问命令行中的 Local URL。 |
+| 8501 端口已被占用 | 按 Ctrl+C 关闭旧服务，或在手动启动命令后追加 `--server.port 8502`。 |
+| 真实 Agent 不可用 | 检查 `.env`、API Key、账户余额及模型权限，保存后重启；也可选择本地规则模式。 |
+| PDF 中文缺字 | 配置 `PC_ADVISOR_PDF_FONT` 指向支持中文的可嵌入 TrueType 字体。 |
 
 ## 使用方式
 

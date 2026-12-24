@@ -22,7 +22,7 @@ CATEGORIES = {
     'cpu': '处理器 CPU', 'motherboard': '主板', 'gpu': '显卡 GPU', 'ram': '内存',
     'ssd': '固态硬盘', 'psu': '电源', 'case': '机箱', 'cooler': '散热器',
 }
-STRATEGIES = {'gaming': '游戏性能优先', 'balanced': '游戏与剪辑均衡', 'value': '性价比优先'}
+STRATEGIES = {'gaming': '性能优先', 'balanced': '均衡', 'value': '性价比优先'}
 BOARD_CPU_LIMITS = {'M01': 95, 'M02': 140, 'M03': 170, 'M04': 220, 'M05': 100, 'M06': 165,
                     'M07': 185, 'M08': 250, 'M09': 125, 'M10': 200, 'M11': 170, 'M12': 250}
 GPU_PSU_MINIMUM = {'G01': 450, 'G02': 450, 'G03': 450, 'G04': 400, 'G05': 450, 'G06': 550,
