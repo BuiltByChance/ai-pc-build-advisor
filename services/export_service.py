@@ -50,7 +50,7 @@ def export_xlsx(data, strategy=None):
     summary = wb.active
     summary.title = '装机方案总览'
     summary.merge_cells('A1:I1')
-    summary['A1'] = 'AI 电脑装机顾问 V2.0 · 配置方案'
+    summary['A1'] = 'AI 电脑装机顾问 V2.1 · ' + ('升级方案' if data.get('upgrade_mode') else '配置方案')
     summary['A1'].font = Font(name='Microsoft YaHei', size=20, bold=True, color=NAVY)
     summary.row_dimensions[1].height = 35
     demand = data.get('demand', {})
@@ -61,6 +61,10 @@ def export_xlsx(data, strategy=None):
     summary.merge_cells('C3:I3')
     summary.append(['所有指标为课程相对评分，非实测帧率；实物选购请核对具体 SKU 与厂商规格。'])
     summary.merge_cells('A4:I4')
+    if data.get('constraint_labels'):
+        summary['A4'] = '限制：' + '；'.join(data['constraint_labels']) + '。评分为课程相对指数。'
+    summary['A4'].alignment = Alignment(wrap_text=True, vertical='center')
+    summary.row_dimensions[4].height = 33
     summary.append(['方案', '新购总额', '剩余预算', '游戏指数', '创作指数', '升级指数', '需求匹配', '性价比/千元', '基础兼容性'])
     format_header(summary, 5)
     for plan in plans:
@@ -108,6 +112,18 @@ def export_xlsx(data, strategy=None):
         for warning in plan.get('warnings', []):
             sheet.append(['需求提示', warning])
             sheet.merge_cells(start_row=sheet.max_row, start_column=2, end_row=sheet.max_row, end_column=6)
+        if plan.get('changes'):
+            gain = plan.get('gains', {})
+            sheet.append(['升级变化', f"游戏 {gain.get('gaming',0):+.1f} / 创作 {gain.get('creator',0):+.1f} / 升级 {gain.get('upgrade',0):+.1f}"])
+            sheet.merge_cells(start_row=sheet.max_row, start_column=2, end_row=sheet.max_row, end_column=6)
+            sheet.append(['类别','原型号','新型号','状态','新购支出（元）','原型号 ID'])
+            format_header(sheet, sheet.max_row)
+            for change in plan['changes']:
+                sheet.append([change['category'], change['old_name'], change['new_name'], change['status'], change['cost'], change['old_id']])
+                sheet.cell(sheet.max_row, 5).number_format = CURRENCY
+                for cell in sheet[sheet.max_row]:
+                    cell.alignment = Alignment(wrap_text=True, vertical='center')
+                sheet.row_dimensions[sheet.max_row].height = 34
         check = wb.create_sheet(f'{i}-兼容性报告')
         check.append(['规则', '判定', '依据'])
         format_header(check, 1)

@@ -7,6 +7,8 @@ from langchain_core.tools import tool
 
 from services import database, hardware_service, rag_service
 from services.export_service import export_xlsx
+from services.hardware_compare import compare_hardware as compare_hardware_service
+from config.schemas import ConstraintsPatch
 
 
 def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', rag_mode=None):
@@ -55,21 +57,41 @@ def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', ra
         return record('update_profile', args, lambda: database.save_profile(session_id, args))
 
     @tool
+    def set_build_constraints(constraints: ConstraintsPatch) -> str:
+        """保存用户明确指定的强制容量、品牌、内存类型、机箱规格、预留预算及软品牌偏好。未给出的字段保持不变。"""
+        args = ConstraintsPatch.model_validate(constraints).model_dump(exclude_none=True)
+        return record('set_build_constraints', args, lambda: database.save_profile(session_id, {'constraints': args}))
+
+    @tool
+    def configure_upgrade(owned_ids: list[str] | None = None, replaceable_ids: list[str] | None = None, enabled: bool = True) -> str:
+        """保存旧电脑已有配件和明确允许更换的型号 ID。其余型号锁定；enabled=False 恢复新装模式。"""
+        args = {'owned_ids': owned_ids or [], 'upgrade_mode': enabled, 'replaceable_ids': replaceable_ids}
+        return record('configure_upgrade', args, lambda: database.save_profile(session_id, args))
+
+    @tool
+    def compare_hardware(ids: list[str]) -> str:
+        """比较 2–4 款同类别硬件的价格、相对游戏/创作指数、功耗、参数和与已有配件兼容性。"""
+        return record('compare_hardware', {'ids': ids}, lambda: compare_hardware_service(ids, database.get_profile(session_id)['owned_ids']))
+
+    @tool
     def recommend_builds() -> str:
         """读取当前持久化画像，生成并保存预算内的游戏优先、均衡与性价比方案。返回真实配件 ID、价格和兼容性摘要。"""
         def execute():
             profile = database.get_profile(session_id)
             if profile['budget'] is None:
                 return {'error': '必须先确认本次新购预算'}
-            data = hardware_service.recommend_builds(profile['budget'], profile['owned_ids'], profile['usage'], profile['demand'])
+            data = hardware_service.recommend_builds(profile['budget'], profile['owned_ids'], profile['usage'], profile['demand'],
+                                                     profile['constraints'], profile['upgrade_mode'], profile['replaceable_ids'])
             build_id = database.save_builds(session_id, data)
             return {'build_id': build_id, 'budget': data['budget'], 'message': data['message'],
-                    'minimum_budget': data['minimum_budget'], 'demand': data['demand'], 'owned_ids': data['owned_ids'], 'search_stats': data['search_stats'], 'plans': [
+                    'minimum_budget': data['minimum_budget'], 'demand': data['demand'], 'owned_ids': data['owned_ids'],
+                    'constraints': data['constraints'], 'constraint_labels': data['constraint_labels'], 'purchase_budget': data['purchase_budget'],
+                    'upgrade_mode': data['upgrade_mode'], 'replaceable_ids': data['replaceable_ids'], 'baseline': data['baseline'], 'search_stats': data['search_stats'], 'plans': [
                         {'title': p['title'], 'strategy': p['strategy'], 'ids': p['ids'],
                          'items': [(r['name'], r['cost']) for r in p['pricing']['items']],
                          'total': p['pricing']['total'], 'remaining': p['pricing']['remaining'],
                          'compatibility': p['compatibility']['status'], 'reason': p['reason'],
-                         'metrics': p['metrics'], 'warnings': p['warnings']} for p in data['plans']]}
+                         'metrics': p['metrics'], 'warnings': p['warnings'], 'changes': p['changes'], 'gains': p['gains']} for p in data['plans']]}
         return record('recommend_builds', {}, execute)
 
     @tool
@@ -106,7 +128,7 @@ def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', ra
 
     @tool
     def export_build(strategy: str = 'gaming', file_format: str = 'xlsx') -> str:
-        """准备真实 Excel 工作簿（默认）或 CSV。strategy 可为 gaming、balanced、value，或 all（全部方案 Excel）。"""
+        """准备真实 Excel 工作簿（默认）、PDF 打印报告或 CSV。strategy 可为 gaming、balanced、value，或 all（全部方案）。"""
         def execute():
             builds = database.build_history(session_id)
             if not builds:
@@ -115,6 +137,10 @@ def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', ra
             if file_format == 'xlsx':
                 content = export_xlsx(data, None if strategy == 'all' else strategy)
                 label = 'Excel 工作簿'
+            elif file_format == 'pdf':
+                from services.pdf_report import export_pdf
+                content = export_pdf(data, None if strategy == 'all' else strategy)
+                label = 'PDF 配置报告'
             elif file_format == 'csv' and strategy != 'all':
                 plan = next((p for p in data['plans'] if p['strategy'] == strategy), None)
                 if not plan:
@@ -122,10 +148,10 @@ def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', ra
                 content = hardware_service.export_csv(plan)
                 label = 'CSV 清单'
             else:
-                return {'error': '导出格式须为 xlsx 或单方案 csv'}
+                return {'error': '导出格式须为 xlsx、pdf 或单方案 csv'}
             return {'build_id': builds[0]['id'], 'strategy': strategy, 'filename': f'配置清单-{strategy}.{file_format}',
                     'bytes': len(content), 'message': f'已准备 {label}，网页的配置方案区域可直接下载。'}
         return record('export_build', {'strategy': strategy, 'file_format': file_format}, execute)
 
-    return [get_user_profile, search_hardware_knowledge, query_hardware, update_profile, recommend_builds,
-            calculate_price, check_compatibility, compare_builds, export_build]
+    return [get_user_profile, search_hardware_knowledge, query_hardware, update_profile, set_build_constraints, configure_upgrade,
+            recommend_builds, calculate_price, check_compatibility, compare_hardware, compare_builds, export_build]

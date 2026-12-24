@@ -1,6 +1,7 @@
 """Streamlit 网页入口。数据由 SQLite 和 LangChain Agent 统一提供。"""
 import json
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from queue import Empty, Queue
 
 import pandas as pd
@@ -12,12 +13,16 @@ from config.settings import CATALOG_VERSION, PRICE_LABEL, VERSION, model_setting
 from services import database, hardware_service, rag_service
 from services.advisor import answer
 from services.export_service import export_xlsx
+from services.pdf_report import export_pdf
+from services.constraints import constraints_dict, describe_constraints, CASE_LABELS
+from services.hardware_compare import compare_hardware
+from services.rag_evaluation import evaluate_rag, sample_questions
 from services.requirements import RESOLUTIONS, WORKLOADS
 from rag.build_kb_index import load_chunks
 
-st.set_page_config(page_title='AI 装机顾问 V2.0', page_icon='🖥️', layout='wide', initial_sidebar_state='auto')
+st.set_page_config(page_title='AI 装机顾问 V2.1', page_icon='🖥️', layout='wide', initial_sidebar_state='auto')
 st.markdown('''<style>
-    .block-container {max-width: 1500px; padding-top: 1.5rem; padding-bottom: 3rem;}
+    .block-container {max-width: 1700px; padding-top: 1.2rem; padding-bottom: 3rem;}
     [data-testid="stSidebar"] {background: #111E33;}
     [data-testid="stSidebar"] p, [data-testid="stSidebar"] label, [data-testid="stSidebar"] h1,
     [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3, [data-testid="stSidebar"] small,
@@ -68,7 +73,7 @@ if requested not in ids:
     requested = ids[0]
 
 with st.sidebar:
-    st.markdown('<div class="brand">▣ &nbsp;AI 装机顾问</div><div class="brand-sub">V2.0 · LangChain 智能装机工作台</div>', unsafe_allow_html=True)
+    st.markdown('<div class="brand">▣ &nbsp;AI 装机顾问</div><div class="brand-sub">V2.1 · LangChain 装机与升级工作台</div>', unsafe_allow_html=True)
     if st.button('＋ 新装机咨询', width='stretch'):
         st.query_params['session'] = database.create_session()
         st.session_state.pop('session_selector', None)
@@ -98,6 +103,9 @@ with st.sidebar:
     demand = profile['demand']
     st.markdown(f'**分辨率**　{RESOLUTIONS[demand["resolution"]]}')
     st.markdown(f'**主要用途**　{WORKLOADS[demand["workload"]]}')
+    st.markdown('**咨询模式**　' + ('旧机升级' if profile['upgrade_mode'] else '新装机'))
+    for label in describe_constraints(profile['constraints']):
+        st.caption('• ' + label)
     if demand['games']:
         st.caption('游戏：' + '、'.join(demand['games']))
     all_parts = database.catalog()
@@ -129,8 +137,8 @@ with st.sidebar:
     st.divider()
     st.caption('数据保存在本机 SQLite，重新打开网页后仍可继续咨询。')
 
-st.markdown('''<div class="hero"><div class="eyebrow">PC BUILD ADVISOR · V2.0</div>
-<h1>智能装机，精确分配每一份预算。</h1><p>需求画像 · 多目标推荐 · 语义知识检索 · Excel 配置报告</p></div>''', unsafe_allow_html=True)
+st.markdown('''<div class="hero"><div class="eyebrow">PC BUILD ADVISOR · V2.1</div>
+<h1>从首次装机，到精准升级。</h1><p>个性化约束 · 多目标推荐 · 单品对比 · 实时 Agent · RAG 评估</p></div>''', unsafe_allow_html=True)
 
 builds = database.build_history(session_id)
 latest = builds[0] if builds else None
@@ -144,6 +152,7 @@ cols[3].metric('硬件目录', f'{len(all_parts)} 款')
 
 TOOL_LABELS = {'get_user_profile': '读取历史记忆', 'update_profile': '保存需求画像',
                'search_hardware_knowledge': '检索硬件知识库', 'query_hardware': '查询硬件目录',
+               'set_build_constraints': '应用装机约束', 'configure_upgrade': '设置旧机与可换配件', 'compare_hardware': '对比硬件单品',
                'recommend_builds': '优化多套配置', 'calculate_price': '复核预算与价格',
                'check_compatibility': '执行兼容性检测', 'compare_builds': '对比历史与当前方案',
                'export_build': '生成配置清单'}
@@ -159,10 +168,10 @@ def show_sources(sources):
         st.write(doc['content'])
 
 
-def run_with_progress(session, question, mode):
+def run_with_progress(session, question, mode, target=None):
     events = Queue()
     current = {}
-    with st.status('正在执行装机工作流…', expanded=True) as status:
+    with (target.container() if target is not None else nullcontext()), st.status('正在执行装机工作流…', expanded=True) as status:
         display = st.empty()
         with ThreadPoolExecutor(max_workers=1) as executor:
             future = executor.submit(answer, session, question, mode, events.put)
@@ -181,6 +190,11 @@ def run_with_progress(session, question, mode):
             text, trace, actual_mode = future.result()
         status.update(label=f'{actual_mode} · {sum(e["status"] == "成功" for e in trace)}/{len(trace)} 个工具成功', state='complete', expanded=False)
     return text, trace, actual_mode
+
+
+@st.cache_data(max_entries=32, show_spinner=False)
+def cached_pdf(data, strategy=None):
+    return export_pdf(data, strategy)
 
 
 def show_trace(trace, mode_label, key):
@@ -205,6 +219,8 @@ def plan_view(plan, build_id, data):
     st.markdown(f'<div class="tiny">本次新购金额</div><div class="price">¥{pricing["total"]:,}</div>', unsafe_allow_html=True)
     st.caption(f"预算剩余 ¥{pricing['remaining']:,} · {plan['reason']}")
     st.progress(min(1.0, pricing['total'] / max(1, pricing['budget'])), text=f"预算利用率 {pricing['total']/max(1, pricing['budget']):.0%}")
+    if data.get('constraints', {}).get('reserve'):
+        st.caption(f"保留预算要求 ¥{data['constraints']['reserve']:,} · 可购买上限 ¥{data['purchase_budget']:,}")
     if plan['compatibility']['status'] == '基础规则通过':
         st.success('✓ 基础兼容性规则通过')
     else:
@@ -222,11 +238,20 @@ def plan_view(plan, build_id, data):
         st.caption('课堂相对指数（0–100），用于比较配置的性能取舍。')
     for warning in plan.get('warnings', []):
         st.warning(warning)
+    if plan.get('changes'):
+        st.markdown('#### 升级收益与配件变动')
+        gains = plan['gains']
+        gain_cols = st.columns(3)
+        for column, label, key in zip(gain_cols, ('游戏', '创作', '扩展'), ('gaming', 'creator', 'upgrade')):
+            column.metric(label+'指数变化', f"{gains[key]:+.1f}")
+        changed = [row for row in plan['changes'] if row['status'] == '更换']
+        st.dataframe(pd.DataFrame([{'配件': r['category'], '原型号': r['old_name'], '新型号': r['new_name'], '新购/元': r['cost']} for r in changed]), hide_index=True, width='stretch')
+        st.caption(f"保留 {len(plan['changes'])-len(changed)} 件旧配件，本次更换 {len(changed)} 件。")
     with st.expander('兼容性检测明细'):
         for row in plan['compatibility']['checks']:
             st.write(('✅ ' if row['status'] == '通过' else '❌ ') + f"**{row['rule']}** — {row['detail']}")
         st.caption(plan['compatibility']['note'])
-    export_cols = st.columns(2)
+    export_cols = st.columns(3)
     export_cols[0].download_button('↓ 下载 Excel', export_xlsx(data, plan['strategy']),
                                   file_name=f"装机配置-{plan['strategy']}-{build_id}.xlsx",
                                   mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -234,11 +259,14 @@ def plan_view(plan, build_id, data):
     export_cols[1].download_button('↓ CSV', hardware_service.export_csv(plan),
                                   file_name=f"装机配置-{plan['strategy']}-{build_id}.csv", mime='text/csv',
                                   key=f'download-{build_id}-{plan["strategy"]}', width='stretch', on_click='ignore')
+    export_cols[2].download_button('↓ PDF', cached_pdf(data, plan['strategy']),
+                                  file_name=f"配置报告-{plan['strategy']}-{build_id}.pdf", mime='application/pdf',
+                                  key=f'pdf-{build_id}-{plan["strategy"]}', width='stretch', on_click='ignore')
 
 
-chat_tab, compare_tab, knowledge_tab, catalog_tab, history_tab = st.tabs(['装机工作台', '方案对比', 'RAG 知识库', '硬件目录', '方案历史'])
+chat_tab, compare_tab, upgrade_tab, product_tab, knowledge_tab, catalog_tab, history_tab = st.tabs(['装机工作台', '方案对比', '升级与约束', '硬件单品对比', 'RAG 知识库与评估', '硬件目录', '方案历史'])
 with chat_tab:
-    left, right = st.columns([1.08, 1], gap='large')
+    left, right, execution = st.columns([1.03, 1.16, .74], gap='medium')
     with left:
         st.markdown('<div class="section">装机咨询</div>', unsafe_allow_html=True)
         st.caption('说出预算、用途或已有的硬件，也可以直接检查一套配置。')
@@ -265,22 +293,24 @@ with chat_tab:
                     st.markdown(message['content'])
                     show_trace(message['trace'], message['mode'], message['id'])
         question = st.chat_input('例如：预算 5000 元，主要打游戏…', key='chat-' + session_id)
-        if pending or question:
-            run_with_progress(session_id, pending or question, mode)
-            st.rerun()
+        if st.button('按当前升级 / 约束设置重新推荐', key='rebuild-current', width='stretch'):
+            pending = '根据当前已保存的升级模式、装机约束和预算，重新推荐配置。' if profile['upgrade_mode'] else '根据当前已保存的装机约束和预算，重新推荐配置。'
     with right:
         st.markdown('<div class="section">配置方案</div>', unsafe_allow_html=True)
         st.caption(PRICE_LABEL)
         if latest and not plans:
             st.warning(latest['data']['message'])
         elif plans:
-            if latest['data']['budget'] != profile['budget'] or sorted(latest['data']['owned_ids']) != sorted(profile['owned_ids']) or latest['data'].get('demand') != profile['demand']:
+            if latest['data']['budget'] != profile['budget'] or sorted(latest['data']['owned_ids']) != sorted(profile['owned_ids']) or latest['data'].get('demand') != profile['demand'] or latest['data'].get('constraints') != profile['constraints'] or latest['data'].get('upgrade_mode', False) != profile['upgrade_mode'] or sorted(latest['data'].get('replaceable_ids', [])) != sorted(profile['replaceable_ids'] if profile['upgrade_mode'] else []):
                 st.info('用户画像已更新，当前展示上一次保存的方案。可在聊天中要求重新推荐。')
             stats = latest['data'].get('search_stats', {})
             if stats:
                 st.caption(f"优化搜索：{stats['compatible_candidates']:,} 个兼容候选（含 Pareto 支撑组合），{stats['affordable_candidates']:,} 个预算内候选")
-            st.download_button('↓ 下载全部方案 Excel 工作簿', export_xlsx(latest['data']), file_name=f"全部配置-{latest['id']}.xlsx",
-                               mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', type='primary', width='stretch', on_click='ignore')
+            excel_col, pdf_col = st.columns(2)
+            excel_col.download_button('↓ 全部 Excel', export_xlsx(latest['data']), file_name=f"全部配置-{latest['id']}.xlsx",
+                                      mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', type='primary', width='stretch', on_click='ignore')
+            pdf_col.download_button('↓ 全部 PDF', cached_pdf(latest['data']), file_name=f"全部配置-{latest['id']}.pdf",
+                                    mime='application/pdf', width='stretch', on_click='ignore')
             tabs = st.tabs([p['title'] for p in plans])
             for tab, plan in zip(tabs, plans):
                 with tab:
@@ -289,7 +319,29 @@ with chat_tab:
             with st.container(border=True):
                 st.markdown('#### 等待生成第一套配置')
                 st.write('输入预算和主要用途后，系统将查询硬件目录并生成最多三套通过基础兼容性检查的配置。')
-                st.caption('生成后可查看逐项价格、目标评分与检查报告，并下载 Excel。')
+                st.caption('生成后可查看逐项价格、目标评分与检查报告，并下载 Excel 或 PDF。')
+    with execution:
+        st.markdown('<div class="section">Agent 执行面板</div>', unsafe_allow_html=True)
+        st.caption('实时调用状态、输入和实际工具输出。')
+        flow_slot = st.empty()
+        if not (pending or question):
+            last_message = next((m for m in reversed(messages) if m['role'] == 'assistant' and m['trace']), None)
+            with flow_slot.container(border=True):
+                if not last_message:
+                    st.info('等待用户发起任务')
+                else:
+                    trace = last_message['trace']
+                    st.markdown(f"**{last_message['mode']}** · {len(trace)} 次调用")
+                    for event in trace:
+                        marker = '✓' if event['status'] == '成功' else '✗'
+                        st.markdown(f"{marker} **{TOOL_LABELS.get(event['name'],event['name'])}**")
+                        st.caption(f"{event.get('origin',last_message['mode'])} · {event['ms']} ms")
+                    event_id = st.selectbox('查看单次工具结果', range(len(trace)), format_func=lambda i: TOOL_LABELS.get(trace[i]['name'],trace[i]['name']), key=f'event-{last_message["id"]}')
+                    event = trace[event_id]
+                    st.json({'输入':event['args'],'结果':event['result']}, expanded=False)
+    if pending or question:
+        run_with_progress(session_id, pending or question, mode, flow_slot)
+        st.rerun()
 
 with compare_tab:
     st.markdown('### 多方案对比')
@@ -337,6 +389,116 @@ with compare_tab:
                      '差额/元': p['pricing']['total'] - previous[p['strategy']]['pricing']['total']} for p in plans if p['strategy'] in previous]
             if rows:
                 st.dataframe(pd.DataFrame(rows), hide_index=True, width='stretch')
+        if latest['data'].get('upgrade_mode'):
+            st.markdown('#### 与旧电脑基线比较')
+            baseline = latest['data'].get('baseline') or {}
+            if baseline.get('compatibility', {}).get('status') == '不兼容':
+                st.warning('登记的旧机存在基础规则冲突，升级前后指数只反映目录参数。请确认旧配件具体型号。')
+            st.dataframe(pd.DataFrame([{'方案': p['title'], '游戏变化': p.get('gains',{}).get('gaming'),
+                                       '创作变化': p.get('gains',{}).get('creator'), '升级变化': p.get('gains',{}).get('upgrade'),
+                                       '更换件数': sum(r['status']=='更换' for r in p.get('changes',[]))} for p in plans]), hide_index=True, width='stretch')
+
+with upgrade_tab:
+    st.markdown('### 旧电脑升级顾问')
+    st.caption('登记原机所有配件，选择允许更换的型号，其余配件锁定。系统只计算本次新购支出。')
+    OLD_PC = ['C02','M02','G03','R01','S02','P03','K02','H01']
+    preset = st.button('载入 2000 元旧机升级示例（覆盖当前设置）', type='primary')
+    if preset:
+        database.save_profile(session_id, {'budget': 2000, 'usage': '旧电脑升级，主要玩2K游戏', 'resolution': '1440p', 'workload': 'gaming',
+                          'owned_ids': OLD_PC, 'remove_owned_ids': list(set(profile['owned_ids']) - set(OLD_PC)),
+                          'upgrade_mode': True, 'replaceable_ids': ['C02','G03','R01'], 'constraints': constraints_dict()})
+        st.rerun()
+    names = {p['id']: f"{CATEGORIES[p['category']]} · {p['name']} ({p['id']})" for p in all_parts}
+    setup_a, setup_b = st.columns([1,1])
+    with setup_a:
+        enabled = st.toggle('启用旧电脑升级模式', value=profile['upgrade_mode'], key=f'upgrade-mode-{session_id}-{profile["upgrade_mode"]}')
+        budget_input = st.number_input('本次新购预算 / 元', min_value=0, max_value=1000000, value=profile['budget'] or 0, step=100, key=f'upgrade-budget-{session_id}-{profile["budget"]}')
+        use_resolution = st.selectbox('升级目标分辨率', list(RESOLUTIONS), index=list(RESOLUTIONS).index(demand['resolution']), format_func=RESOLUTIONS.get, key=f'upgrade-res-{session_id}-{demand["resolution"]}')
+        use_workload = st.selectbox('升级主要场景', list(WORKLOADS), index=list(WORKLOADS).index(demand['workload']), format_func=WORKLOADS.get, key=f'upgrade-use-{session_id}-{demand["workload"]}')
+    with setup_b:
+        inventory = st.multiselect('已有配件（每类一个目录型号）', list(names), default=profile['owned_ids'], format_func=names.get,
+                                   key=f'upgrade-inventory-{session_id}-{",".join(profile["owned_ids"])}')
+        replaceable = st.multiselect('允许更换的已有配件', inventory, default=[i for i in profile['replaceable_ids'] if i in inventory],
+                                     format_func=names.get, key=f'upgrade-replace-{session_id}-{",".join(inventory)}-{",".join(profile["replaceable_ids"])}')
+        known_categories = {p['category'] for p in all_parts if p['id'] in inventory}
+        missing = [CATEGORIES[c] for c in CATEGORIES if c not in known_categories]
+        if enabled and missing:
+            st.warning('旧机还缺少：' + '、'.join(missing) + '。补齐后才能准确计算升级支出。')
+        elif enabled:
+            st.success(f'已登记 {len(inventory)} 件，允许更换 {len(replaceable)} 件，其余锁定。')
+    buttons = st.columns(2)
+    save_setup = buttons[0].button('保存旧机及升级设置', width='stretch')
+    generate_upgrade = buttons[1].button('保存并生成升级 / 装机方案', width='stretch', type='primary')
+    if save_setup or generate_upgrade:
+        try:
+            database.save_profile(session_id, {'budget': budget_input or None, 'resolution': use_resolution, 'workload': use_workload,
+                                  'owned_ids': inventory, 'remove_owned_ids': list(set(profile['owned_ids']) - set(inventory)),
+                                  'upgrade_mode': enabled, 'replaceable_ids': replaceable})
+            if generate_upgrade:
+                run_with_progress(session_id, '根据当前已保存的旧机升级设置和预算推荐三套升级方案。' if enabled else '根据当前已保存的装机约束和预算重新推荐配置。', mode)
+            st.rerun()
+        except ValueError as error:
+            st.error(str(error))
+    st.divider()
+    st.markdown('### 装机强制约束与软偏好')
+    st.caption('强制条件在评分之前过滤，软偏好仅影响排序。可预留部分预算而无需把钱全部花完。')
+    rules = profile['constraints']
+    revision = json.dumps(rules, sort_keys=True)
+    with st.form(f'constraints-form-{session_id}-{revision}'):
+        hard, soft = st.columns([1.3,1])
+        with hard:
+            st.markdown('#### 强制条件')
+            min_ram = st.number_input('最低内存容量（GB）', 0, 256, rules['min_ram_gb'], step=8)
+            min_ssd = st.number_input('最低 SSD 容量（GB）', 0, 16000, rules['min_ssd_gb'], step=500)
+            reserve = st.number_input('必须预留预算（元）', 0, 1000000, rules['reserve'], step=100)
+            cpu_brand = st.selectbox('CPU 限定品牌', ['any','AMD','Intel'], index=['any','AMD','Intel'].index(rules['cpu_brand']), format_func=lambda x:'不限' if x=='any' else x)
+            gpu_brand = st.selectbox('显卡限定品牌', ['any','AMD','NVIDIA'], index=['any','AMD','NVIDIA'].index(rules['gpu_brand']), format_func=lambda x:'不限' if x=='any' else x)
+            memory_type = st.selectbox('内存平台', ['any','DDR4','DDR5'], index=['any','DDR4','DDR5'].index(rules['memory_type']), format_func=lambda x:'不限' if x=='any' else x)
+            case_size = st.selectbox('机箱规格', list(CASE_LABELS), index=list(CASE_LABELS).index(rules['case_size']), format_func=CASE_LABELS.get)
+        with soft:
+            st.markdown('#### 软偏好')
+            pref_cpu = st.selectbox('优先 CPU 品牌', ['any','AMD','Intel'], index=['any','AMD','Intel'].index(rules['preferred_cpu_brand']), format_func=lambda x:'无偏好' if x=='any' else x)
+            pref_gpu = st.selectbox('优先显卡品牌', ['any','AMD','NVIDIA'], index=['any','AMD','NVIDIA'].index(rules['preferred_gpu_brand']), format_func=lambda x:'无偏好' if x=='any' else x)
+            st.caption('偏好命中增加少量排序分，匹配度更高的其他品牌仍可能入选。')
+            st.write('**当前限制**')
+            st.write('；'.join(describe_constraints(rules)) or '未设置附加限制。')
+        if st.form_submit_button('保存装机约束', type='primary'):
+            database.save_profile(session_id, {'constraints': {'min_ram_gb':min_ram,'min_ssd_gb':min_ssd,'reserve':reserve,
+                                  'cpu_brand':cpu_brand,'gpu_brand':gpu_brand,'memory_type':memory_type,'case_size':case_size,
+                                  'preferred_cpu_brand':pref_cpu,'preferred_gpu_brand':pref_gpu}})
+            st.rerun()
+    if st.button('清除全部附加约束'):
+        database.save_profile(session_id, {'constraints': constraints_dict()})
+        st.rerun()
+
+with product_tab:
+    st.markdown('### 同类别硬件智能对比')
+    st.caption('比较价格、相对指数、目录参数以及对当前已有配件可判断的兼容性规则。')
+    selected_category = st.selectbox('选择比较类别', list(CATEGORIES), index=list(CATEGORIES).index('gpu'), format_func=CATEGORIES.get)
+    products = {p['id']: p['name'] for p in all_parts if p['category'] == selected_category}
+    selected_ids = st.multiselect('选择 2–4 款型号', list(products), default=['G04','G05'] if selected_category == 'gpu' else list(products)[:2],
+                                  format_func=products.get, max_selections=4, key=f'product-selection-{session_id}-{selected_category}')
+    if st.button('对比所选硬件', type='primary', disabled=len(selected_ids)<2):
+        result = compare_hardware(selected_ids, profile['owned_ids'])
+        st.session_state['product_comparison'] = (session_id, tuple(selected_ids), result)
+    stored = st.session_state.get('product_comparison')
+    if stored and stored[0] == session_id and stored[1] == tuple(selected_ids):
+        result = stored[2]
+        rows = pd.DataFrame([{'型号': p['name'], '参考价/元': p['reference_price'], '游戏指数': p['game_index'], '创作指数': p['creator_index'],
+                             '功耗/容量 W':p['power'], '容量': p['capacity'], '插槽':p['socket'], '内存类型':p['memory_type'],
+                             '已有配件兼容性':p['compatibility']['status'] if p['compatibility'] else '待登记其他配件'} for p in result['parts']])
+        st.dataframe(rows, hide_index=True, width='stretch')
+        if any(p['game_index'] is not None for p in result['parts']):
+            chart = rows.melt(id_vars='型号',value_vars=['游戏指数','创作指数'],var_name='指标',value_name='相对指数')
+            st.bar_chart(chart, x='型号', y='相对指数', color='指标', stack=False, horizontal=True, height=250)
+        for part in result['parts']:
+            with st.expander(part['name']):
+                st.write(part['notes'])
+                if part['compatibility']:
+                    for rule in part['compatibility']['checks']:
+                        st.write(f"{rule['status']} · {rule['rule']}：{rule['detail']}")
+                    st.caption('待补齐：' + '、'.join(part['compatibility']['missing']) if part['compatibility']['missing'] else '已提供完整目录配件。')
+        st.caption(result['price_note'])
 
 with knowledge_tab:
     st.markdown('### 硬件知识库与混合检索')
@@ -356,6 +518,27 @@ with knowledge_tab:
             st.session_state['rag_result'] = rag_service.retrieve_hardware_knowledge(search_query, None if selected_mode == 'auto' else 'local')
     if st.session_state.get('rag_result'):
         show_sources(st.session_state['rag_result'])
+    st.divider()
+    st.markdown('### RAG 检索质量评估')
+    st.caption(f'{len(sample_questions())} 道人工标注题目，统一取 Top-4 知识块，比较真实关键词、向量和混合 RRF。')
+    evaluation_mode = st.radio('评估向量模式', ['local','dashscope'], format_func=lambda x:'本地向量（无需 API）' if x=='local' else '真实语义 Embedding', horizontal=True)
+    if st.button('运行 30 题检索评估', type='primary'):
+        with st.spinner('正在实际召回全部问题并计算指标…'):
+            st.session_state['rag_evaluation'] = evaluate_rag(evaluation_mode)
+    evaluation = st.session_state.get('rag_evaluation')
+    if evaluation:
+        st.write(f"实际向量方式：**{evaluation['embedding']}** · {evaluation['questions']} 题 · {evaluation['duration_ms']} ms" + (' · 语义接口降级' if evaluation['fallback'] else ''))
+        results = pd.DataFrame([{'方法':row['method'], '命中率':round(row['hit']*100,1), '召回率':round(row['recall']*100,1),
+                                 '精确率':round(row['precision']*100,1),'MRR':round(row['mrr']*100,1)} for row in evaluation['metrics']])
+        st.dataframe(results, hide_index=True, width='stretch', column_config={key:st.column_config.NumberColumn(format='%.1f%%') for key in ('命中率','召回率','精确率','MRR')})
+        plot = results.melt(id_vars='方法', var_name='指标',value_name='百分比')
+        chart = alt.Chart(plot).mark_bar(cornerRadiusEnd=2).encode(y=alt.Y('方法:N', title=None), yOffset='指标:N',
+                x=alt.X('百分比:Q',scale=alt.Scale(domain=[0,100]),title='%'), color=alt.Color('指标:N',scale=alt.Scale(range=['#2865E5','#18A4A3','#806AD7','#E7A83E'])),tooltip=['方法','指标','百分比']).properties(height=235)
+        st.altair_chart(chart,width='stretch')
+        st.caption(evaluation['definition'] + '；各方法的分数来自实测，不预设混合一定最高。')
+        inspected = st.selectbox('查看单题评估依据', [q['id'] for q in sample_questions()], format_func=lambda i: next(q['question'] for q in sample_questions() if q['id']==i))
+        for row in (r for r in evaluation['details'] if r['id']==inspected):
+            st.write(f"**{row['method']}** · 标注来源 {', '.join(row['expected_sources'])} · 召回引用 {', '.join(row['retrieved_citations']) or '无'} · 召回率 {row['recall']:.0%}")
     st.divider()
     selected_source = st.selectbox('浏览原始知识文档', sources)
     for chunk in chunks:
@@ -388,6 +571,8 @@ with history_tab:
                 if data['plans']:
                     st.download_button('↓ 下载该次全部方案 Excel', export_xlsx(data), file_name=f"配置历史-{build['id']}.xlsx",
                                        mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', key=f'history-xlsx-{build["id"]}', on_click='ignore')
+                    st.download_button('↓ 下载该次 PDF 报告', cached_pdf(data), file_name=f"配置历史-{build['id']}.pdf",
+                                       mime='application/pdf', key=f'history-pdf-{build["id"]}', on_click='ignore')
                 for plan in data['plans']:
                     st.write(f"**{plan['title']}** 　¥{plan['pricing']['total']:,}　 ·　 {plan['compatibility']['status']}")
                     st.download_button('下载 ' + plan['title'], hardware_service.export_csv(plan),

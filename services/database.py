@@ -9,6 +9,7 @@ from uuid import uuid4
 from config.settings import CATALOG_PATH, DATABASE
 from config.constants import BOARD_CPU_LIMITS, GPU_PSU_MINIMUM
 from services.requirements import demand_profile
+from services.constraints import constraints_dict
 
 
 def now():
@@ -62,7 +63,8 @@ def create_session(title='新装机咨询', session_id=None):
     session_id = session_id or uuid4().hex[:12]
     with connect() as db:
         db.execute('INSERT OR IGNORE INTO sessions VALUES (?,?,?,?,?)',
-                   (session_id, title, now(), now(), json.dumps({'budget': None, 'usage': '', 'owned_ids': [], 'demand': demand_profile()})))
+                   (session_id, title, now(), now(), json.dumps({'budget': None, 'usage': '', 'owned_ids': [], 'demand': demand_profile(),
+                                                                'constraints': constraints_dict(), 'upgrade_mode': False, 'replaceable_ids': []})))
     return session_id
 
 
@@ -78,6 +80,9 @@ def get_profile(session_id):
         raise ValueError('会话不存在')
     profile = json.loads(row['profile'])
     profile['demand'] = demand_profile('', profile.get('demand') or demand_profile(profile.get('usage', '')))
+    profile['constraints'] = constraints_dict(profile.get('constraints'))
+    profile['upgrade_mode'] = bool(profile.get('upgrade_mode', False))
+    profile['replaceable_ids'] = [i for i in profile.get('replaceable_ids', []) if i in profile['owned_ids']]
     return profile
 
 
@@ -105,6 +110,17 @@ def save_profile(session_id, patch):
         for part_id in patch.owned_ids:
             owned[parts[part_id]['category']] = part_id
         profile['owned_ids'] = list(owned.values())
+        profile['constraints'] = constraints_dict(profile.get('constraints'))
+        if patch.constraints is not None:
+            profile['constraints'] = constraints_dict(profile['constraints'] | patch.constraints.model_dump(exclude_none=True))
+        if patch.upgrade_mode is not None:
+            profile['upgrade_mode'] = patch.upgrade_mode
+        profile.setdefault('upgrade_mode', False)
+        if patch.replaceable_ids is not None:
+            if not set(patch.replaceable_ids).issubset(profile['owned_ids']):
+                raise ValueError('允许替换的型号必须先登记为已有配件。')
+            profile['replaceable_ids'] = list(dict.fromkeys(patch.replaceable_ids))
+        profile['replaceable_ids'] = [i for i in profile.get('replaceable_ids', []) if i in profile['owned_ids']]
         db.execute('UPDATE sessions SET profile=?, updated=? WHERE id=?',
                    (json.dumps(profile, ensure_ascii=False), now(), session_id))
     return profile

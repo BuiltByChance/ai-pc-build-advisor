@@ -96,10 +96,10 @@ def check_compatibility(ids):
     return check_parts(resolve_parts(ids))
 
 
-def recommend_builds(budget, owned_ids=None, usage='', demand=None):
+def recommend_builds(budget, owned_ids=None, usage='', demand=None, constraints=None, upgrade_mode=False, replaceable_ids=None):
     """V2 分层候选搜索，保持原服务入口及数据格式。"""
     from services.recommendation import optimize_builds
-    return optimize_builds(budget, owned_ids, usage, demand)
+    return optimize_builds(budget, owned_ids, usage, demand, constraints, upgrade_mode, replaceable_ids)
 
 
 def export_csv(plan):

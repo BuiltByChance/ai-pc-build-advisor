@@ -53,6 +53,29 @@ def _vector_rank(question, mode):
     return [doc.metadata['citation'] for doc in retriever.invoke(question)]
 
 
+def rank_fusion(vector, lexical):
+    vector_positions = {citation: rank for rank, citation in enumerate(vector, 1)}
+    lexical_positions = {citation: rank for rank, citation in enumerate(lexical, 1)}
+    def fusion(citation):
+        return ((.64 / (8 + vector_positions[citation])) if citation in vector_positions else 0) + ((.36 / (8 + lexical_positions[citation])) if citation in lexical_positions else 0)
+    ranked = sorted(set(vector + lexical), key=lambda citation: (-fusion(citation), citation))
+    return ranked, vector_positions, lexical_positions, fusion
+
+
+def diverse_top(ranked, limit=4):
+    docs = {d.metadata['citation']: d for d in load_chunks()}
+    per_source = Counter()
+    results = []
+    for citation in ranked:
+        source = docs[citation].metadata['source']
+        if per_source[source] < 2:
+            results.append(citation)
+            per_source[source] += 1
+        if len(results) == limit:
+            break
+    return results
+
+
 def warm_index(mode=None):
     actual = mode or preferred_embedding_mode()
     fallback = False
@@ -81,24 +104,14 @@ def _cached_retrieval(question, mode):
         actual, fallback = 'local', True
         vector = _vector_rank(question, actual)
     lexical = lexical_rank(question)
-    vector_positions = {citation: rank for rank, citation in enumerate(vector, 1)}
-    lexical_positions = {citation: rank for rank, citation in enumerate(lexical, 1)}
     docs = {d.metadata['citation']: d for d in load_chunks()}
-    def fusion(citation):
-        return ((.64 / (8 + vector_positions[citation])) if citation in vector_positions else 0) + ((.36 / (8 + lexical_positions[citation])) if citation in lexical_positions else 0)
-    ranked = sorted(set(vector + lexical), key=lambda citation: (-fusion(citation), citation))
+    ranked, vector_positions, lexical_positions, fusion = rank_fusion(vector, lexical)
     results = []
-    per_source = Counter()
-    for citation in ranked:
+    for citation in diverse_top(ranked):
         doc = docs[citation]
-        if per_source[doc.metadata['source']] >= 2:
-            continue
-        per_source[doc.metadata['source']] += 1
         results.append(doc.metadata | {'content': doc.page_content, 'embedding': _label(actual), 'mode': actual,
                        'fallback': fallback, 'vector_rank': vector_positions.get(citation),
                        'keyword_rank': lexical_positions.get(citation), 'fusion_score': round(fusion(citation), 4)})
-        if len(results) == 4:
-            break
     return results
 
 

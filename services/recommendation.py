@@ -7,6 +7,7 @@ from config.settings import CATALOG_VERSION
 from services.database import catalog
 from services.hardware_service import calculate_price, check_parts, power_requirement, resolve_parts
 from services.requirements import RESOLUTIONS, WORKLOADS, demand_profile, targets
+from services.constraints import constraints_dict, describe_constraints, meets_constraint, preference_bonus
 
 
 def clamp(value):
@@ -42,18 +43,58 @@ def upgrade_index(cpu, gpu, mb, psu, case, cooler):
     return clamp(.42 * platform + .18 * power + .20 * storage + .12 * space + .08 * thermal)
 
 
-def optimize_builds(budget, owned_ids=None, usage='', demand=None):
+def baseline_report(parts, goal, workload):
+    by = {p['category']: p for p in parts}
+    missing = [CATEGORIES[c] for c in CATEGORIES if c not in by]
+    metrics = None
+    if not missing:
+        metrics = core_metrics(by['cpu'], by['gpu'], by['ram'], by['ssd'], goal)
+        metrics['upgrade'] = upgrade_index(by['cpu'], by['gpu'], by['motherboard'], by['psu'], by['case'], by['cooler'])
+        weight = goal['creator_weight']
+        metrics['overall'] = .91 * (metrics['gaming'] * (1 - weight) + metrics['creator'] * weight) + .09 * metrics['upgrade']
+        if workload == 'office':
+            metrics['overall'] = min(65, metrics['gaming']) * .65 + min(70, metrics['creator']) * .25 + metrics['upgrade'] * .10
+        metrics = {k: round(v, 1) for k, v in metrics.items()}
+    return {'parts': [{'id': p['id'], 'category': p['category'], 'name': p['name']} for p in parts],
+            'missing': missing, 'complete': not missing, 'metrics': metrics, 'compatibility': check_parts(parts)}
+
+
+def optimize_builds(budget, owned_ids=None, usage='', demand=None, constraints=None, upgrade_mode=False, replaceable_ids=None):
     if not isinstance(budget, int) or budget <= 0:
         raise ValueError('请提供大于零的整数预算。')
     demand = demand or demand_profile(usage)
     goal = targets(demand)
+    rules = constraints_dict(constraints)
+    available_budget = max(0, budget - rules['reserve'])
     owned_parts = resolve_parts(owned_ids or [])
     owned = {p['id'] for p in owned_parts}
-    locked = {p['category']: p for p in owned_parts}
+    unlocked = set(replaceable_ids or []) if upgrade_mode else set()
+    if not unlocked.issubset(owned):
+        raise ValueError('允许替换的型号必须属于已有配件。')
+    original = {p['category']: p for p in owned_parts}
+    baseline = baseline_report(owned_parts, goal, demand['workload']) if upgrade_mode else None
+    locked = {p['category']: p for p in owned_parts if p['id'] not in unlocked}
+    base = {'budget': budget, 'purchase_budget': available_budget, 'usage': usage, 'demand': demand, 'targets': goal,
+            'owned_ids': sorted(owned), 'constraints': rules, 'constraint_labels': describe_constraints(rules),
+            'upgrade_mode': upgrade_mode, 'replaceable_ids': sorted(unlocked), 'baseline': baseline,
+            'catalog_version': CATALOG_VERSION, 'minimum_budget': None,
+            'search_stats': {'compatible_candidates': 0, 'affordable_candidates': 0}}
+    if upgrade_mode and baseline['missing']:
+        return base | {'plans': [], 'message': '升级前请补齐旧电脑的' + '、'.join(baseline['missing']) + '型号，以免把已有配件误算为新购。'}
+    if upgrade_mode and not unlocked:
+        return base | {'plans': [], 'message': '请在升级设置中选择至少一个允许更换的已有配件，其余会保持锁定。'}
+    if rules['reserve'] > budget:
+        return base | {'plans': [], 'message': f"预留预算 {rules['reserve']} 元高于总预算 {budget} 元，请调整。"}
+    conflicts = [p['name'] for p in locked.values() if not meets_constraint(p, rules)]
+    if conflicts:
+        return base | {'plans': [], 'message': '锁定配件与强制约束冲突：' + '、'.join(conflicts) + '。请调整约束或明确允许更换。'}
     groups = {c: [locked[c]] if c in locked else [] for c in CATEGORIES}
     for part in catalog():
-        if part['category'] not in locked:
+        if part['category'] not in locked and meets_constraint(part, rules):
             groups[part['category']].append(part)
+    empty = [CATEGORIES[c] for c, values in groups.items() if not values]
+    if empty:
+        return base | {'plans': [], 'message': '当前目录中没有满足强制条件的' + '、'.join(empty) + '，可调整对应限制。'}
 
     def cost(part):
         return 0 if part['id'] in owned else part['price']
@@ -90,11 +131,14 @@ def optimize_builds(budget, owned_ids=None, usage='', demand=None):
         core_cost = sum(cost(p) for p in (cpu, gpu, ram, ssd))
         core = core_metrics(cpu, gpu, ram, ssd, goal)
         for support_cost, upgrade, (mb, psu, case, cooler) in support_options(cpu['id'], gpu['id'], ram['memory']):
+            parts = (cpu, mb, gpu, ram, ssd, psu, case, cooler)
+            if upgrade_mode and not any(p['id'] != original[p['category']]['id'] for p in parts):
+                continue
             total = core_cost + support_cost
             feasible_count += 1
             if cheapest is None or total < cheapest:
                 cheapest = total
-            if total > budget:
+            if total > available_budget:
                 continue
             game, creator = core['gaming'], core['creator']
             weight = goal['creator_weight']
@@ -110,22 +154,37 @@ def optimize_builds(budget, owned_ids=None, usage='', demand=None):
             rankings = {'gaming': game + .04 * creator + .055 * upgrade - total / 480,
                         'balanced': quality - total / 750,
                         'value': metrics['value']}
-            parts = (cpu, mb, gpu, ram, ssd, psu, case, cooler)
+            bonus = preference_bonus(cpu, gpu, rules)
+            if upgrade_mode:
+                old = baseline['metrics']
+                relevant = 'creator' if demand['workload'] == 'creator' else 'gaming'
+                if metrics[relevant] <= old[relevant] + .05 and upgrade <= old['upgrade'] + .05 and quality <= old['overall'] + .05:
+                    continue
+                rankings = {'gaming': metrics[relevant] - old[relevant] + .12 * (quality - old['overall']) - total / 700,
+                            'balanced': .55 * quality + .45 * upgrade - total / 850,
+                            'value': -total}
+            for strategy in rankings:
+                if strategy != 'value' or not upgrade_mode:
+                    rankings[strategy] += bonus
+            metrics['preference_bonus'] = bonus
             candidates.append((rankings, metrics, total, parts))
 
-    base = {'budget': budget, 'usage': usage, 'demand': demand, 'targets': goal, 'owned_ids': sorted(owned),
-            'minimum_budget': cheapest, 'catalog_version': CATALOG_VERSION,
-            'search_stats': {'compatible_candidates': feasible_count, 'affordable_candidates': len(candidates)}}
+    base['minimum_budget'] = None if cheapest is None else cheapest + rules['reserve']
+    base['search_stats'] = {'compatible_candidates': feasible_count, 'affordable_candidates': len(candidates)}
     if not candidates:
-        return base | {'plans': [], 'message': ('已有配件之间或与当前目录无法组成完整兼容配置。' if cheapest is None
-                                              else f'当前参考目录的最低可行新购预算为 {cheapest} 元。')}
+        message = ('锁定配件、强制约束和当前目录无法组成完整兼容配置。' if cheapest is None
+                   else f'当前参考目录最低所需总预算（含预留）为 {cheapest + rules["reserve"]} 元。')
+        if upgrade_mode and cheapest is not None and cheapest <= available_budget:
+            message = '当前允许更换的配件中没有找到预算内且具备相对性能或升级空间收益的组合，请扩大允许更换范围或调整预算。'
+        return base | {'plans': [], 'message': message}
 
     best_quality = max(entry[1]['overall'] for entry in candidates)
     best_fit = max(entry[1]['fit'] for entry in candidates)
     selected_ids = set()
     selected_cores = set()
     plans = []
-    for strategy, title in STRATEGIES.items():
+    titles = {'gaming': '性能提升优先', 'balanced': '长期升级空间优先', 'value': '最小成本升级'} if upgrade_mode else STRATEGIES
+    for strategy, title in titles.items():
         pool = candidates
         if strategy == 'value':
             # 价格性能比先满足一个相对需求下限，避免单纯追求最便宜方案。
@@ -138,7 +197,7 @@ def optimize_builds(budget, owned_ids=None, usage='', demand=None):
         # 优先选核心配置不同且目标分数接近最佳的方案，三套策略便于比较。
         for entry in fresh:
             core_ids = tuple(entry[3][i]['id'] for i in (0, 2, 3, 4))
-            if core_ids not in selected_cores and entry[0][strategy] >= winner[0][strategy] * .96:
+            if core_ids not in selected_cores and entry[0][strategy] >= winner[0][strategy] - abs(winner[0][strategy]) * .04:
                 winner = entry
                 break
         rankings, metrics, total, parts = winner
@@ -147,10 +206,13 @@ def optimize_builds(budget, owned_ids=None, usage='', demand=None):
         selected_cores.add(tuple(ids[i] for i in (0, 2, 3, 4)))
         pricing = calculate_price(ids, list(owned), budget)
         report = check_parts(parts)
-        assert report['status'] == '基础规则通过' and pricing['within_budget']
+        assert report['status'] == '基础规则通过' and pricing['within_budget'] and pricing['total'] <= available_budget
         reasons = {'gaming': f"针对 {RESOLUTIONS[demand['resolution']]} {'电竞高刷' if demand['workload'] == 'esports' else '游戏'}平衡 CPU / 显卡，限制过度配置",
                    'balanced': f"按{WORKLOADS[demand['workload']]}需求平衡游戏、创作、容量与升级空间",
                    'value': '在相对需求下限内选择每千元综合指数更高的组合'}
+        if upgrade_mode:
+            reasons = {'gaming': '优先提高当前用途的相对性能指数并控制新购支出',
+                       'balanced': '兼顾性能改善、电源余量、平台和扩展空间', 'value': '满足相对需求下限后，优先最小化本次升级成本'}
         warnings = []
         if metrics['gaming'] < goal['gaming_target'] and demand['workload'] != 'office':
             warnings.append('游戏相对指数低于该分辨率的课堂目标，可增加预算或降低画质需求。')
@@ -158,9 +220,14 @@ def optimize_builds(budget, owned_ids=None, usage='', demand=None):
             warnings.append(f"内存低于当前用途的建议目标 {goal['ram_target']}GB。")
         if metrics['storage_fit'] < 100:
             warnings.append(f"固态容量低于当前用途的建议目标 {goal['storage_target']}GB。")
+        changes = [{'category': CATEGORIES[p['category']], 'old_id': original[p['category']]['id'],
+                    'old_name': original[p['category']]['name'], 'new_id': p['id'], 'new_name': p['name'],
+                    'status': '保留' if p['id'] in owned else '更换', 'cost': cost(p)} for p in parts] if upgrade_mode else []
+        gains = {key: round(metrics[key] - baseline['metrics'][key], 1) for key in ('gaming', 'creator', 'upgrade', 'overall')} if upgrade_mode else {}
         plans.append({'strategy': strategy, 'title': title, 'ids': ids, 'pricing': pricing,
                       'compatibility': report, 'score': round(rankings[strategy], 1), 'reason': reasons[strategy],
                       'metrics': {k: round(v, 1) for k, v in metrics.items()}, 'warnings': warnings,
+                      'changes': changes, 'gains': gains,
                       'allocation': [{'category': p['category'], 'name': CATEGORIES[p['category']], 'cost': cost(p),
                                       'share': round(cost(p) / max(total, 1) * 100, 1)} for p in parts]})
     return base | {'plans': plans, 'message': '已按结构化需求从兼容候选中选出预算内的多目标配置。'}
