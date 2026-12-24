@@ -8,3 +8,5 @@ langgraph-checkpoint-sqlite==3.2.0
 streamlit==1.68.0
 python-dotenv==1.2.4
 pandas==3.1.2
+openpyxl==3.1.5
+altair==6.4.0

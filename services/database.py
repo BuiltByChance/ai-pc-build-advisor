@@ -7,6 +7,8 @@ from datetime import datetime
 from uuid import uuid4
 
 from config.settings import CATALOG_PATH, DATABASE
+from config.constants import BOARD_CPU_LIMITS, GPU_PSU_MINIMUM
+from services.requirements import demand_profile
 
 
 def now():
@@ -43,8 +45,11 @@ def initialize():
             for row in csv.DictReader(file):
                 specs = {key: int(row[key] or 0) for key in ('game', 'creator', 'watts', 'length', 'height', 'connectors', 'capacity')}
                 specs.update({key: row[key] for key in ('socket', 'memory', 'form', 'notes')})
+                specs['board_limit'] = BOARD_CPU_LIMITS.get(row['id'], 0)
+                specs['psu_minimum'] = GPU_PSU_MINIMUM.get(row['id'], 0)
                 rows.append((row['id'], row['category'], row['name'], int(row['price']), json.dumps(specs, ensure_ascii=False)))
-            db.executemany('INSERT OR IGNORE INTO hardware VALUES (?,?,?,?,?)', rows)
+            db.executemany('''INSERT INTO hardware VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
+                              category=excluded.category,name=excluded.name,price=excluded.price,specs=excluded.specs''', rows)
 
 
 def catalog():
@@ -57,7 +62,7 @@ def create_session(title='新装机咨询', session_id=None):
     session_id = session_id or uuid4().hex[:12]
     with connect() as db:
         db.execute('INSERT OR IGNORE INTO sessions VALUES (?,?,?,?,?)',
-                   (session_id, title, now(), now(), json.dumps({'budget': None, 'usage': '', 'owned_ids': []})))
+                   (session_id, title, now(), now(), json.dumps({'budget': None, 'usage': '', 'owned_ids': [], 'demand': demand_profile()})))
     return session_id
 
 
@@ -71,7 +76,9 @@ def get_profile(session_id):
         row = db.execute('SELECT profile FROM sessions WHERE id=?', (session_id,)).fetchone()
     if row is None:
         raise ValueError('会话不存在')
-    return json.loads(row['profile'])
+    profile = json.loads(row['profile'])
+    profile['demand'] = demand_profile('', profile.get('demand') or demand_profile(profile.get('usage', '')))
+    return profile
 
 
 def save_profile(session_id, patch):
@@ -81,6 +88,9 @@ def save_profile(session_id, patch):
     invalid = set(patch.owned_ids + patch.remove_owned_ids) - parts.keys()
     if invalid:
         raise ValueError(f'未知硬件 ID：{", ".join(sorted(invalid))}')
+    categories = [parts[i]['category'] for i in patch.owned_ids]
+    if len(categories) != len(set(categories)):
+        raise ValueError('每类已有配件仅支持一个目录型号或套装，请选择唯一型号。')
     with connect() as db:
         db.execute('BEGIN IMMEDIATE')
         row = db.execute('SELECT profile FROM sessions WHERE id=?', (session_id,)).fetchone()
@@ -89,6 +99,8 @@ def save_profile(session_id, patch):
             profile['budget'] = patch.budget
         if patch.usage is not None and patch.usage.strip():
             profile['usage'] = patch.usage.strip()
+        profile['demand'] = demand_profile(patch.usage or '', profile.get('demand') or demand_profile(profile.get('usage', '')),
+                                           resolution=patch.resolution, workload=patch.workload, games=patch.games)
         owned = {parts[i]['category']: i for i in profile['owned_ids'] if i not in patch.remove_owned_ids}
         for part_id in patch.owned_ids:
             owned[parts[part_id]['category']] = part_id

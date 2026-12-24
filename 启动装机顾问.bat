@@ -19,7 +19,7 @@ if errorlevel 1 (
 )
 set "APP_PYTHON=%CD%\.venv\Scripts\python.exe"
 :check
-"%APP_PYTHON%" -c "import streamlit,langchain,langchain_chroma,langchain_openai,langgraph.checkpoint.sqlite,dotenv" >nul 2>&1
+"%APP_PYTHON%" -c "import streamlit,langchain,langchain_chroma,langchain_openai,langgraph.checkpoint.sqlite,dotenv,openpyxl" >nul 2>&1
 if errorlevel 1 (
     "%APP_PYTHON%" -m pip install -r requirements.txt
     if errorlevel 1 (

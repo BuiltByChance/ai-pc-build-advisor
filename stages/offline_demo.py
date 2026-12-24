@@ -3,6 +3,7 @@ import json
 import re
 
 from services import database, hardware_service
+from services.requirements import RESOLUTIONS, WORKLOADS, infer_patch
 from tools.hardware_tools import make_tools
 
 
@@ -52,23 +53,27 @@ def component_query(question):
     return None
 
 
-def format_plan_summary(result, profile):
+def format_plan_summary(result, profile, sources=None):
     if not result.get('plans'):
         return result.get('message', result.get('error', '暂时无法生成配置'))
     lines = '\n'.join(f"- **{p['title']}**：¥{p['total']:,}，剩余 ¥{p['remaining']:,}，{p['compatibility']}。{p['reason']}。" for p in result['plans'])
     owned = [p['name'] for p in database.catalog() if p['id'] in profile['owned_ids']]
-    return (f"已按 **¥{profile['budget']:,} 新购预算**生成 {len(result['plans'])} 套参考配置。"
+    demand = profile['demand']
+    warning = next((w for p in result['plans'] for w in p.get('warnings', [])), None)
+    references = '\n\n**知识库依据**：' + '；'.join(f"{d['source']} / {d['section']} [{d['citation']}]" for d in (sources or [])[:3]) if sources else ''
+    return (f"已按 **¥{profile['budget']:,} 新购预算**和 **{RESOLUTIONS[demand['resolution']]} · {WORKLOADS[demand['workload']]}** 生成 {len(result['plans'])} 套参考配置。"
             + (f"已有配件：{'、'.join(owned)}，新购支出记为零。" if owned else '')
-            + f"\n\n{lines}\n\n详细配置、价格和兼容性报告已保存，可在右侧查看并下载 CSV。参考价为课程演示数据。")
+            + f"\n\n{lines}" + (f'\n\n**需求提醒**：{warning}' if warning else '') + references
+            + '\n\n详细配置及相对指标已保存，可对比三套方案并下载 Excel。价格为课程参考价。')
 
 
-def demo_reply(session_id, question, trace):
-    tools = {t.name: t for t in make_tools(session_id, trace)}
+def demo_reply(session_id, question, trace, on_event=None, origin='本地规则调用', rag_mode='local'):
+    tools = {t.name: t for t in make_tools(session_id, trace, on_event=on_event, origin=origin, rag_mode=rag_mode)}
 
     def call(name, **args):
         return json.loads(tools[name].invoke(args))
 
-    profile = database.get_profile(session_id)
+    profile = call('get_user_profile')
     mentioned = part_mentions(question)
     ids = [p['id'] for p in mentioned]
     if any(x in question for x in ('兼容', '能不能搭', '能搭配', '能装在', '能一起', '能用吗', '检查')) and ids and not any(x in question for x in ('已有', '已经有')):
@@ -79,9 +84,16 @@ def demo_reply(session_id, question, trace):
         details = '\n'.join(f"- **{r['rule']} · {r['status']}**：{r['detail']}" for r in report['checks'])
         return f"### 检测结果：{report['status']}\n{details or '目前仅识别到一个配件。'}\n\n待补齐：{'、'.join(report['missing']) or '无'}。\n\n{report['note']}"
     if '导出' in question or '下载' in question:
-        strategy = 'balanced' if '均衡' in question else 'value' if '性价比' in question else 'gaming'
-        result = call('export_build', strategy=strategy)
+        strategy = 'all' if any(word in question for word in ('全部', '所有', '三套')) else 'balanced' if '均衡' in question else 'value' if '性价比' in question else 'gaming'
+        result = call('export_build', strategy=strategy, file_format='csv' if 'csv' in question.lower() else 'xlsx')
         return result.get('message', result.get('error', '导出完成'))
+    if any(word in question for word in ('对比方案', '对比配置', '前后对比', '对比上一次', '对比三套')):
+        result = call('compare_builds')
+        if 'error' in result:
+            return result['error']
+        return '\n'.join(f"- **{p['title']}**：本次 ¥{p['cost']:,}，" +
+                         (f"上次 ¥{p['previous_cost']:,}，变动 ¥{p['cost_change']:+,}。" if p['previous_cost'] is not None else '暂无上次方案。')
+                         for p in result['comparison'])
     budget = extract_budget(question)
     component = component_query(question)
     if component and not ids:
@@ -97,30 +109,29 @@ def demo_reply(session_id, question, trace):
     if own_request and not mentioned:
         return '请告诉我已有配件的完整型号，例如 RTX 4060 或 Ryzen 5 7500F。我会将其采购成本记为 0，并重新计算剩余预算。'
     remove_request = any(x in question for x in ('卖掉', '不再使用', '移除', '去掉已有'))
-    usage = None
-    if any(x in question for x in ('剪辑', '剪视频', '视频', '游戏', '办公', '1080', '1440', '2K', '4K')):
-        if any(x in question for x in ('主要', '需求', '用途', '想玩', '打游戏', '剪视频', '剪辑', '办公')):
-            usage = question[:160]
+    demand_change = infer_patch(question)
+    explanatory = any(question.startswith(word) for word in ('为什么', '什么是', '解释', '原理', '怎么判断'))
+    usage = question[:160] if demand_change and not explanatory and (budget or any(x in question for x in ('装机', '主要', '需求', '调整', '想玩', '改为', '改成', '升级'))) else None
     if budget or own_request or remove_request or usage:
         for p in mentioned if own_request or remove_request else []:
             call('query_hardware', query=p['id'])
-        profile = call('update_profile', budget=budget, usage=usage,
+        profile = call('update_profile', budget=budget, usage=usage, **(demand_change if usage else {}),
                        owned_ids=ids if own_request and not remove_request else [],
                        remove_owned_ids=ids if remove_request else [])
         if 'error' in profile:
             return profile['error']
-    build_request = bool(budget or own_request or remove_request or any(x in question for x in ('装机', '配置', '推荐一套', '推荐三套', '升级', '重新', '方案')))
+    build_request = not explanatory and bool(budget or own_request or remove_request or usage or any(x in question for x in ('装机', '配置', '推荐一套', '推荐三套', '升级', '重新', '方案')))
     if build_request:
         if not profile['budget']:
             return '请先告诉我本次新购预算（人民币元），以及主要用途，我就可以生成配置。'
-        call('search_hardware_knowledge', question='预算分配 游戏 剪辑 已有配件 电源与兼容性 ' + question)
+        sources = call('search_hardware_knowledge', question=f"{question} {profile['usage']} {profile['demand']['resolution']} {WORKLOADS[profile['demand']['workload']]} 预算兼容性")
         result = call('recommend_builds')
         if not result.get('plans'):
             return result.get('message', result.get('error', '暂时无法生成配置'))
         first = result['plans'][0]
         call('calculate_price', ids=first['ids'])
         call('check_compatibility', ids=first['ids'])
-        return format_plan_summary(result, profile)
+        return format_plan_summary(result, profile, sources if isinstance(sources, list) else None)
     if ids:
         rows = []
         for p in mentioned:
@@ -132,5 +143,5 @@ def demo_reply(session_id, question, trace):
     result = call('search_hardware_knowledge', question=question)
     if not isinstance(result, list):
         return '知识库检索暂不可用，请检查本地索引。'
-    return '在本地硬件知识库中检索到以下参考内容：\n\n' + '\n\n'.join(
-        f"**来源：{d['source']}**\n\n{d['content']}" for d in result[:2])
+    return '在硬件知识库中检索到以下参考内容：\n\n' + '\n\n'.join(
+        f"**来源：{d['source']} / {d['section']} [{d['citation']}]**\n\n{d['content']}" for d in result[:2])

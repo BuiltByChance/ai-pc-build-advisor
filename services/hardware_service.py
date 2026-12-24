@@ -3,9 +3,7 @@ import csv
 import io
 import math
 import re
-from itertools import product
-
-from config.constants import CATEGORIES, STRATEGIES
+from config.constants import CATEGORIES
 from config.settings import PRICE_LABEL
 from services.database import catalog
 
@@ -53,7 +51,7 @@ def calculate_price(ids, owned_ids=None, budget=None):
 
 
 def power_requirement(cpu, gpu):
-    return math.ceil((cpu['watts'] + gpu['watts'] + 60) * 1.25)
+    return max(math.ceil((cpu['watts'] + gpu['watts'] + 60) * 1.25), gpu.get('psu_minimum', 0))
 
 
 def check_parts(parts):
@@ -66,6 +64,9 @@ def check_parts(parts):
 
     if cpu and mb:
         rule('CPU / 主板插槽', cpu['socket'] == mb['socket'], f"{cpu['socket']} / {mb['socket']}")
+        if mb.get('board_limit'):
+            rule('CPU / 主板供电余量', cpu['watts'] <= mb['board_limit'],
+                 f"CPU 估计 {cpu['watts']} W，主板演示负载上限 {mb['board_limit']} W")
     if mb and ram:
         rule('主板 / 内存类型', mb['memory'] == ram['memory'], f"{mb['memory']} / {ram['memory']}")
     if mb and case:
@@ -95,75 +96,10 @@ def check_compatibility(ids):
     return check_parts(resolve_parts(ids))
 
 
-def recommend_builds(budget, owned_ids=None, usage=''):
-    if not isinstance(budget, int) or budget <= 0:
-        raise ValueError('请提供大于零的整数预算。')
-    owned_parts = resolve_parts(owned_ids or [])
-    owned = {p['id'] for p in owned_parts}
-    locked = {p['category']: p for p in owned_parts}
-    focused_creator = any(word in usage for word in ('剪辑', '剪视频', '渲染', '创作', '视频'))
-    high_resolution = any(word in usage.lower() for word in ('1440', '2k', '4k', '高画质', '光追'))
-    competitive = any(word in usage.lower() for word in ('电竞', 'fps', '高刷', 'cs2', '瓦罗兰特'))
-    groups = {c: [locked[c]] if c in locked else [] for c in CATEGORIES}
-    for p in catalog():
-        if p['category'] not in locked:
-            groups[p['category']].append(p)
-
-    def cost(p):
-        return 0 if p['id'] in owned else p['price']
-
-    def score(parts, total):
-        cpu, mb, gpu, ram, ssd, psu, case, cooler = parts
-        gpu_weight = .67 if high_resolution else .49 if competitive else .57
-        balance_penalty = max(0, cpu['game'] - gpu['game'] - 14) * .32 + max(0, gpu['game'] - cpu['game'] - 25) * .12
-        gaming = cpu['game'] * (1 - gpu_weight) + gpu['game'] * gpu_weight + min(ram['game'], 8) + min(ssd['game'], 5) - balance_penalty
-        creator = cpu['creator'] * 0.47 + gpu['creator'] * 0.40 + ram['creator'] + ssd['creator']
-        creator_weight = .57 if focused_creator else .40
-        # 相对指数用于课程推荐。留出富余空间，避免为无收益部件浪费预算。
-        return (gaming - total / 8000, gaming * (1 - creator_weight) + creator * creator_weight - total / 8000,
-                (gaming * .62 + creator * .38) / max(total, 800) * 1000)
-
-    candidates = []
-    cheapest = None
-    platforms = []
-    for cpu, mb, ram, cooler in product(groups['cpu'], groups['motherboard'], groups['ram'], groups['cooler']):
-        if cpu['socket'] == mb['socket'] and mb['memory'] == ram['memory'] and cpu['socket'] in cooler['socket'].split('|') and cooler['watts'] >= cpu['watts']:
-            platforms.append((cpu, mb, ram, cooler))
-    for cpu, mb, ram, cooler in platforms:
-        for gpu, psu, case in product(groups['gpu'], groups['psu'], groups['case']):
-            if (psu['watts'] < power_requirement(cpu, gpu) or psu['connectors'] < gpu['connectors']
-                    or mb['form'] not in case['form'].split('|') or gpu['length'] > case['length']
-                    or cooler['height'] > case['height'] or mb['capacity'] < 1):
-                continue
-            for ssd in groups['ssd']:
-                parts = (cpu, mb, gpu, ram, ssd, psu, case, cooler)
-                total = sum(cost(p) for p in parts)
-                if cheapest is None or total < cheapest:
-                    cheapest = total
-                if total <= budget:
-                    candidates.append((score(parts, total), total, parts))
-    if not candidates:
-        return {'budget': budget, 'usage': usage, 'owned_ids': list(owned), 'plans': [], 'minimum_budget': cheapest,
-                'message': ('已有配件之间或与目录其他配件无法形成完整兼容配置' if cheapest is None
-                            else f'当前最低可行的新购预算为 {cheapest} 元。')}
-    chosen = set()
-    plans = []
-    for index, (strategy, title) in enumerate(STRATEGIES.items()):
-        ranked = sorted(candidates, key=lambda row: (row[0][index], -row[1]), reverse=True)
-        candidate = next((r for r in ranked if tuple(p['id'] for p in r[2]) not in chosen), None)
-        if candidate is None:
-            break
-        ratings, total, parts = candidate
-        ids = [p['id'] for p in parts]
-        chosen.add(tuple(ids))
-        plans.append({'strategy': strategy, 'title': title, 'ids': ids,
-                      'pricing': calculate_price(ids, list(owned), budget), 'compatibility': check_parts(parts),
-                      'score': round(ratings[index], 1),
-                      'reason': {'gaming': ('针对高分辨率提高显卡权重' if high_resolution else '针对电竞提高 CPU 权重' if competitive else '优先考虑 CPU 与显卡的游戏相对指数'),
-                                 'balanced': ('针对剪辑需求提高创作、内存和存储权重' if focused_creator else '兼顾游戏、创作、内存及存储'),
-                                 'value': '以每元综合相对性能为优化目标'}[strategy]})
-    return {'budget': budget, 'usage': usage, 'owned_ids': sorted(owned), 'plans': plans,
-            'minimum_budget': cheapest, 'message': '已在参考价预算内选出兼容配置。'}
+def recommend_builds(budget, owned_ids=None, usage='', demand=None):
+    """V2 分层候选搜索，保持原服务入口及数据格式。"""
+    from services.recommendation import optimize_builds
+    return optimize_builds(budget, owned_ids, usage, demand)
 
 
 def export_csv(plan):

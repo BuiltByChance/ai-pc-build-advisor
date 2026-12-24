@@ -1,32 +1,43 @@
 """参考老师 tools/order_tools.py：@tool 封装纯业务服务。"""
 import json
 from time import perf_counter
+from uuid import uuid4
 
 from langchain_core.tools import tool
 
 from services import database, hardware_service, rag_service
+from services.export_service import export_xlsx
 
 
-def make_tools(session_id, trace):
+def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', rag_mode=None):
     def record(name, args, func):
         start = perf_counter()
-        event = {'name': name, 'args': args}
+        event = {'id': uuid4().hex[:10], 'name': name, 'args': args, 'origin': origin, 'started_at': start}
+        if on_event:
+            on_event(event | {'phase': 'start', 'status': '运行中'})
         try:
             result = func()
             event['result'] = result
-            event['status'] = '成功'
+            event['status'] = '失败' if isinstance(result, dict) and result.get('error') else '成功'
         except Exception as error:
-            result = {'error': str(error)}
+            result = {'error': str(error) if isinstance(error, ValueError) else f'工具遇到 {type(error).__name__}'}
             event.update(result=result, status='失败')
         event['ms'] = round((perf_counter() - start) * 1000)
         trace.append(event)
+        if on_event:
+            on_event(event | {'phase': 'finish'})
         return json.dumps(result, ensure_ascii=False)
+
+    @tool
+    def get_user_profile() -> str:
+        """读取当前会话真实的持久化预算、分辨率、用途、游戏及已有配件 ID。"""
+        return record('get_user_profile', {}, lambda: database.get_profile(session_id))
 
     @tool
     def search_hardware_knowledge(question: str) -> str:
         """从 RAG 硬件知识库检索规则、选购建议，返回原文及来源。"""
         return record('search_hardware_knowledge', {'question': question},
-                      lambda: rag_service.retrieve_hardware_knowledge(question))
+                      lambda: rag_service.retrieve_hardware_knowledge(question, rag_mode))
 
     @tool
     def query_hardware(query: str = '', category: str = '', max_price: int | None = None) -> str:
@@ -36,9 +47,11 @@ def make_tools(session_id, trace):
 
     @tool
     def update_profile(budget: int | None = None, usage: str | None = None,
-                       owned_ids: list[str] | None = None, remove_owned_ids: list[str] | None = None) -> str:
-        """持久化用户预算、用途或明确拥有的硬件 ID（按类别合并）。只在用户明确移除时传 remove_owned_ids。"""
-        args = {'budget': budget, 'usage': usage, 'owned_ids': owned_ids or [], 'remove_owned_ids': remove_owned_ids or []}
+                       owned_ids: list[str] | None = None, remove_owned_ids: list[str] | None = None,
+                       resolution: str | None = None, workload: str | None = None, games: list[str] | None = None) -> str:
+        """保存用户明确给出的预算、用途、已有硬件 ID、游戏及分辨率（1080p/1440p/2160p）。workload 可为 gaming/esports/mixed/creator/office；未提及的维度不覆盖。"""
+        args = {'budget': budget, 'usage': usage, 'owned_ids': owned_ids or [], 'remove_owned_ids': remove_owned_ids or [],
+                'resolution': resolution, 'workload': workload, 'games': games}
         return record('update_profile', args, lambda: database.save_profile(session_id, args))
 
     @tool
@@ -48,14 +61,15 @@ def make_tools(session_id, trace):
             profile = database.get_profile(session_id)
             if profile['budget'] is None:
                 return {'error': '必须先确认本次新购预算'}
-            data = hardware_service.recommend_builds(profile['budget'], profile['owned_ids'], profile['usage'])
+            data = hardware_service.recommend_builds(profile['budget'], profile['owned_ids'], profile['usage'], profile['demand'])
             build_id = database.save_builds(session_id, data)
             return {'build_id': build_id, 'budget': data['budget'], 'message': data['message'],
-                    'minimum_budget': data['minimum_budget'], 'plans': [
+                    'minimum_budget': data['minimum_budget'], 'demand': data['demand'], 'owned_ids': data['owned_ids'], 'search_stats': data['search_stats'], 'plans': [
                         {'title': p['title'], 'strategy': p['strategy'], 'ids': p['ids'],
                          'items': [(r['name'], r['cost']) for r in p['pricing']['items']],
                          'total': p['pricing']['total'], 'remaining': p['pricing']['remaining'],
-                         'compatibility': p['compatibility']['status'], 'reason': p['reason']} for p in data['plans']]}
+                         'compatibility': p['compatibility']['status'], 'reason': p['reason'],
+                         'metrics': p['metrics'], 'warnings': p['warnings']} for p in data['plans']]}
         return record('recommend_builds', {}, execute)
 
     @tool
@@ -72,19 +86,46 @@ def make_tools(session_id, trace):
         return record('check_compatibility', {'ids': ids}, lambda: hardware_service.check_compatibility(ids))
 
     @tool
-    def export_build(strategy: str = 'gaming') -> str:
-        """查找最新同会话方案并准备 CSV 下载。strategy 为 gaming、balanced 或 value。"""
+    def compare_builds() -> str:
+        """比较最新方案及上一次保存的同策略方案，输出真实价格变化、相对指标和配件变动。"""
+        def execute():
+            builds = database.build_history(session_id)
+            if not builds or not builds[0]['data']['plans']:
+                return {'error': '需要先生成装机方案'}
+            current = builds[0]['data']['plans']
+            previous = {p['strategy']: p for p in builds[1]['data']['plans']} if len(builds) > 1 else {}
+            results = []
+            for p in current:
+                prior = previous.get(p['strategy'])
+                results.append({'strategy': p['strategy'], 'title': p['title'], 'cost': p['pricing']['total'],
+                                'metrics': p.get('metrics', {}), 'previous_cost': prior['pricing']['total'] if prior else None,
+                                'cost_change': p['pricing']['total'] - prior['pricing']['total'] if prior else None,
+                                'changed_ids': [i for i in p['ids'] if i not in prior['ids']] if prior else []})
+            return {'current_build': builds[0]['id'], 'comparison': results}
+        return record('compare_builds', {}, execute)
+
+    @tool
+    def export_build(strategy: str = 'gaming', file_format: str = 'xlsx') -> str:
+        """准备真实 Excel 工作簿（默认）或 CSV。strategy 可为 gaming、balanced、value，或 all（全部方案 Excel）。"""
         def execute():
             builds = database.build_history(session_id)
             if not builds:
                 return {'error': '当前会话还没有保存的方案'}
-            plan = next((p for p in builds[0]['data']['plans'] if p['strategy'] == strategy), None)
-            if not plan:
-                return {'error': '最新配置中没有此方案'}
-            content = hardware_service.export_csv(plan)
-            return {'build_id': builds[0]['id'], 'strategy': strategy, 'filename': f'配置清单-{strategy}.csv',
-                    'bytes': len(content), 'message': '已准备 CSV，网页的方案卡片可直接下载。'}
-        return record('export_build', {'strategy': strategy}, execute)
+            data = builds[0]['data']
+            if file_format == 'xlsx':
+                content = export_xlsx(data, None if strategy == 'all' else strategy)
+                label = 'Excel 工作簿'
+            elif file_format == 'csv' and strategy != 'all':
+                plan = next((p for p in data['plans'] if p['strategy'] == strategy), None)
+                if not plan:
+                    return {'error': '最新配置中没有此方案'}
+                content = hardware_service.export_csv(plan)
+                label = 'CSV 清单'
+            else:
+                return {'error': '导出格式须为 xlsx 或单方案 csv'}
+            return {'build_id': builds[0]['id'], 'strategy': strategy, 'filename': f'配置清单-{strategy}.{file_format}',
+                    'bytes': len(content), 'message': f'已准备 {label}，网页的配置方案区域可直接下载。'}
+        return record('export_build', {'strategy': strategy, 'file_format': file_format}, execute)
 
-    return [search_hardware_knowledge, query_hardware, update_profile, recommend_builds,
-            calculate_price, check_compatibility, export_build]
+    return [get_user_profile, search_hardware_knowledge, query_hardware, update_profile, recommend_builds,
+            calculate_price, check_compatibility, compare_builds, export_build]

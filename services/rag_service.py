@@ -1,14 +1,106 @@
-"""教师项目 services/rag_service.py 的硬件检索版本。"""
+"""混合 RAG：Chroma 语义向量候选 + 本地中文 n-gram 关键词排序 + RRF。"""
+import math
+import os
+import re
+from collections import Counter
 from functools import lru_cache
 
-from rag.build_kb_index import build_and_save_index
+from config.llm_factory import preferred_embedding_mode
+from rag.build_kb_index import build_and_save_index, load_chunks
+
+
+def tokenize(text):
+    words = re.findall(r'[a-z0-9]+|[\u4e00-\u9fff]+', text.lower())
+    terms = []
+    for word in words:
+        if re.search(r'[\u4e00-\u9fff]', word):
+            terms.extend(word[i:i+2] for i in range(len(word)-1))
+            terms.extend(word)
+        else:
+            terms.append(word)
+    return Counter(terms)
 
 
 @lru_cache(maxsize=1)
-def _get_retriever():
-    return build_and_save_index().as_retriever(search_kwargs={'k': 3})
+def lexical_corpus():
+    chunks = load_chunks()
+    terms = [tokenize(doc.page_content) for doc in chunks]
+    frequency = Counter(term for counter in terms for term in counter)
+    return chunks, terms, frequency
 
 
-def retrieve_hardware_knowledge(question: str) -> list[dict]:
-    docs = _get_retriever().invoke(question)
-    return [{'source': doc.metadata['source'], 'content': doc.page_content} for doc in docs]
+def lexical_rank(question):
+    chunks, terms, frequency = lexical_corpus()
+    query = tokenize(question)
+    def score(counter):
+        return sum((1 + math.log(counter[term])) * math.log(1 + len(chunks) / (1 + frequency[term]))
+                   * (1.5 if len(term) > 1 else .48) for term in query if counter[term])
+    ranked = sorted(zip(chunks, terms), key=lambda row: score(row[1]), reverse=True)
+    return [doc.metadata['citation'] for doc, counts in ranked[:10] if score(counts) > 0]
+
+
+@lru_cache(maxsize=2)
+def _index(mode):
+    return build_and_save_index(mode)
+
+
+def _label(mode):
+    return (os.getenv('DASHSCOPE_EMB_MODEL') or 'text-embedding-v4') if mode == 'dashscope' else '本地中文 n-gram'
+
+
+def _vector_rank(question, mode):
+    retriever = _index(mode).as_retriever(search_kwargs={'k': min(10, len(load_chunks()))})
+    return [doc.metadata['citation'] for doc in retriever.invoke(question)]
+
+
+def warm_index(mode=None):
+    actual = mode or preferred_embedding_mode()
+    fallback = False
+    try:
+        _index(actual)
+        _vector_rank('CPU 主板 兼容性', actual)
+    except Exception:
+        if actual == 'local':
+            raise
+        actual, fallback = 'local', True
+        _index(actual)
+    chunks = load_chunks()
+    return {'embedding': _label(actual), 'mode': actual, 'fallback': fallback,
+            'documents': len({d.metadata['source'] for d in chunks}), 'chunks': len(chunks)}
+
+
+@lru_cache(maxsize=100)
+def _cached_retrieval(question, mode):
+    actual = mode
+    fallback = False
+    try:
+        vector = _vector_rank(question, actual)
+    except Exception:
+        if actual == 'local':
+            raise
+        actual, fallback = 'local', True
+        vector = _vector_rank(question, actual)
+    lexical = lexical_rank(question)
+    vector_positions = {citation: rank for rank, citation in enumerate(vector, 1)}
+    lexical_positions = {citation: rank for rank, citation in enumerate(lexical, 1)}
+    docs = {d.metadata['citation']: d for d in load_chunks()}
+    def fusion(citation):
+        return ((.64 / (8 + vector_positions[citation])) if citation in vector_positions else 0) + ((.36 / (8 + lexical_positions[citation])) if citation in lexical_positions else 0)
+    ranked = sorted(set(vector + lexical), key=lambda citation: (-fusion(citation), citation))
+    results = []
+    per_source = Counter()
+    for citation in ranked:
+        doc = docs[citation]
+        if per_source[doc.metadata['source']] >= 2:
+            continue
+        per_source[doc.metadata['source']] += 1
+        results.append(doc.metadata | {'content': doc.page_content, 'embedding': _label(actual), 'mode': actual,
+                       'fallback': fallback, 'vector_rank': vector_positions.get(citation),
+                       'keyword_rank': lexical_positions.get(citation), 'fusion_score': round(fusion(citation), 4)})
+        if len(results) == 4:
+            break
+    return results
+
+
+def retrieve_hardware_knowledge(question: str, mode=None) -> list[dict]:
+    return _cached_retrieval(question.strip()[:600], mode or preferred_embedding_mode())

@@ -1,14 +1,26 @@
-# AI 电脑装机顾问
+# AI 电脑装机顾问 V2.0
 
-**课程项目名称：基于 LangChain 与 RAG 的 AI 智能电脑装机推荐系统**
+基于教师的 `clothing-service-gsd2401` 智能客服教学工程改造，使用 Python、LangChain、Chroma、SQLite 和 Streamlit 实现可解释的智能装机推荐系统。
 
-基于教师提供的 `clothing-service-gsd2401` 智能服装客服教学项目改造。项目保留教师示例中的配置工厂、LangChain Agent、工具函数、RAG 检索与服务分层，将业务逻辑改造成电脑装机推荐、硬件价格计算和兼容性检测。网页由 Streamlit 实现。
+**公开仓库** [BuiltByChance/ai-pc-build-advisor](https://github.com/BuiltByChance/ai-pc-build-advisor)。V1.0 在 `v1.0.0` 标签保留。V2.0 为独立升级版本。
 
-## 1. 启动方式
+## 版本亮点
 
-Windows 用户可在项目目录双击 `启动装机顾问.bat`。本机已经准备好 Python 3.12 环境；移动到其他电脑后，该脚本会在安装了 Python 3.12 的情况下创建 `.venv` 并安装依赖。启动后浏览器打开网页，访问地址以终端显示的 Local URL 为准（通常为 `http://localhost:8501`）。
+| 模块 | V2.0 |
+|---|---|
+| 多目标推荐 | 75 款课程参考硬件；支持 1080P / 2K / 4K、电竞、游戏、创作和办公需求；预算内兼容候选与 Pareto 支撑配件前沿 |
+| 解决过配 | 对受 CPU/GPU 限制的有效游戏指数评分，目标容量与升级空间量化；已有配件成本计零 |
+| RAG | 15 篇文档、30 个小节知识块；`text-embedding-v4` 语义向量 + 中文 n-gram 关键词排序 + RRF 融合 |
+| Agent | 9 个 LangChain 工具，真实执行事件、输入参数、返回结果、耗时和来源，补充必要的服务端校验 |
+| 持久化 | 预算、用途、分辨率、游戏、已有硬件、对话、工具事件与配置快照 |
+| 网页 | 实时工具流程、聊天自动滚动、预算条、方案对比图、知识来源浏览、硬件目录与历史 |
+| 导出 | 原生 `.xlsx` 工作簿，含方案总览、价格、兼容报告及图表；支持单套 Excel/CSV、全部与历史方案 Excel |
 
-也可以通过终端启动（项目根目录）：
+## 一键运行
+
+在 Windows 双击 `启动装机顾问.bat`。建议安装 Python 3.12；脚本会优先复用可用环境，缺依赖时自动安装。浏览器地址以终端 Local URL 为准。
+
+也可以在项目根目录运行：
 
 ```powershell
 py -3.12 -m venv .venv
@@ -16,112 +28,96 @@ py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-首次运行会自动初始化硬件和会话数据库。首次知识检索会从 Markdown 文档构建 Chroma 索引。也可以提前执行：
+首次运行会初始化硬件目录和会话数据库。知识库索引会在第一次检索时创建；希望提前构建时，使用所安装的 Python 运行 `python -m rag.build_kb_index`。
 
-```powershell
-python -m scripts.create_demo_db
-python -m rag.build_kb_index
-```
+### 模型配置
 
-以上命令中的 `python` 应为安装项目依赖的解释器。
-
-### 大模型配置
-
-项目支持 DashScope、DeepSeek、Ollama 与 OpenAI 兼容接口。默认自动检测系统环境变量 `DASHSCOPE_API_KEY` 或 `DEEPSEEK_API_KEY`。如需手动配置，复制 `.env.example` 为 `.env`，填写自己的密钥、模型和 API 基础地址。
+默认 `PROVIDER=auto`，读取系统环境变量中的 `DASHSCOPE_API_KEY` 或 `DEEPSEEK_API_KEY`。将 `.env.example` 复制为 `.env`，使用自己的模型配置：
 
 ```env
 PROVIDER=dashscope
 DASHSCOPE_API_KEY=填写自己的API密钥
 DASHSCOPE_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 DASHSCOPE_MODEL=qwen-plus
+EMBEDDING_MODE=auto
+DASHSCOPE_EMB_MODEL=text-embedding-v4
 ```
 
-应选择支持工具调用的聊天模型。网页侧边栏可切换真实大模型 Agent 与本地规则演示。真实 Agent 决策使用配置的模型 API；规则演示无需 API，依然执行真实 RAG、数据库查询、计算与兼容性函数。界面会标注每次回复实际采用的模式。API 连接失败时可以切换演示模式再试。
+`qwen-plus` 负责自然语言理解及自主工具调用；`text-embedding-v4` 是文本向量化模型，负责将问题和资料映射到语义向量空间。`EMBEDDING_MODE=auto` 有 DashScope 密钥时优先调用语义模型，无密钥或接口不可用时使用本地中文 n-gram 哈希向量，检索结果注明实际方式及降级状态。也可手动设置 `local` 或 `dashscope`。本地规则演示总是使用本地向量，无需模型 API。
 
-默认本地 RAG 使用 LangChain `Embeddings` 接口实现的中文 n-gram 哈希向量，Chroma 做向量相似度查询，不需要另外的嵌入模型密钥。也可设置 `EMBEDDING_MODE=dashscope` 使用配置的云端嵌入模型，索引按文档内容与向量模型配置版本创建。
+也支持 DeepSeek、Ollama 和 OpenAI 兼容聊天模型。真实 Agent 模式要求模型支持 Tools；模型不可用时可切换到明确标注的本地规则演示。项目不包含 API 密钥。
 
-## 2. 功能入口
+## 功能入口
 
-- 装机工作台：自然语言需求、配置推荐、实际工具调用记录、三套方案价格和兼容性报告、CSV 下载。
-- 历史会话：不同会话独立保存，同一会话从 SQLite 读取预算、用途、已有配件和历史聊天。
-- 编辑用户画像：手工补充、修改预算和已有配件，再在对话中要求重新生成方案。
-- 硬件目录：52 款演示硬件，支持按配件分类与型号检索。
-- 方案历史：保留每次生成的配置清单、金额、兼容状态和下载入口。
+- 装机工作台：自然语言咨询、实时工具执行流程、配置清单、相对指标、预算利用率和兼容性报告。
+- 方案对比：三套配置的预算、游戏/创作/升级/需求指数、支出分布、前后配置价格变化。
+- RAG 知识库：检索问题、查看向量及关键词排名、引用 ID、小节和原文。
+- 硬件目录：按类别、型号、价格过滤 75 款课程参考配件。
+- 方案历史：保存每次推荐的快照并下载 Excel。用户画像可修改预算、分辨率、用途、游戏和已有配件。
 
-## 3. 源码结构与教师代码的对应关系
+## 系统结构和课程组件
 
 ```text
-pc-build-advisor/
-├─ app.py                      Streamlit 网页
-├─ run.py                      命令行入口（延续教师 run.py）
-├─ config/
-│  ├─ settings.py              配置 / SQLite 路径
-│  ├─ llm_factory.py           ChatOpenAI + Embeddings 工厂
-│  ├─ constants.py             装机 Agent 系统提示词
-│  └─ schemas.py               Pydantic 持久化画像参数
-├─ stages/
-│  ├─ v3_memory.py             持久会话历史入口
-│  ├─ v5_rag.py                可单独演示的 RAG 链
-│  ├─ v6_agent.py              create_agent + SqliteSaver
-│  └─ offline_demo.py          本地规则演示与配置摘要格式化
-├─ tools/hardware_tools.py     7 个 LangChain @tool
-├─ services/
-│  ├─ advisor.py               统一会话及回复入口
-│  ├─ database.py              SQLite 持久化
-│  ├─ hardware_service.py      查询、价格、兼容性、优化与导出
-│  └─ rag_service.py           Chroma Retriever
-├─ rag/
-│  ├─ build_kb_index.py        文档加载、文本切分与索引构建
-│  └─ local_embeddings.py      本地中文向量接口
-├─ data/
-│  ├─ hardware.csv             教学参考硬件参数与价格
-│  └─ kb/                     6 篇 Markdown 硬件知识
-└─ scripts/
-   ├─ create_demo_db.py        数据库初始化
-   └─ smoke_test.py            端到端的本地集成验证
+app.py                       Streamlit 交互 / 实时工具进度
+config/                      ChatOpenAI / Embeddings / Prompt / Pydantic
+services/database.py          SQLite 用户画像、消息、配置快照
+services/requirements.py      结构化需求识别和目标映射
+services/recommendation.py    多目标评分、Pareto 前沿及固定配件搜索
+services/hardware_service.py  价格与基础兼容性规则
+services/export_service.py    openpyxl 原生 Excel 工作簿
+rag/build_kb_index.py        Document、Markdown 分节与文本切分
+services/rag_service.py       Chroma + 关键词融合及可追溯引用
+stages/v5_rag.py             可单独演示的传统 RAG Chain
+stages/v6_agent.py           create_agent + SqliteSaver
+stages/offline_demo.py       明确标记的本地规则演示
+tools/hardware_tools.py      LangChain @tool 及实际事件记录
+services/advisor.py           统一回复入口与明确的异常降级
+data/hardware.csv            75 款课堂目录参数和价格
+data/kb/                     15 篇知识文档
+scripts/smoke_test.py         临时目录本地回归测试
+scripts/live_test.py          可选真实 API 验证
 ```
 
-| 课程知识点 | 实现位置 | 说明 |
-|---|---|---|
-| Model I/O | `config/llm_factory.py` | `ChatOpenAI` 封装统一模型接口 |
-| Prompt | `config/constants.py`、`stages/v5_rag.py` | Agent 系统约束、`ChatPromptTemplate` |
-| Structured Data | `config/schemas.py` | Pydantic 校验预算与已有配件参数 |
-| Tools | `tools/hardware_tools.py` | 用 `@tool` 封装确定性 Python 函数 |
-| RAG | `rag/build_kb_index.py`、`services/rag_service.py` | `Document`、`RecursiveCharacterTextSplitter`、`Embeddings`、`Chroma`、`as_retriever` |
-| Chain | `stages/v5_rag.py` | `RunnablePassthrough`、`RunnableLambda`、`StrOutputParser` |
-| Agent | `stages/v6_agent.py` | `create_agent` 自主选择并执行工具 |
-| Memory | `stages/v6_agent.py`、`services/database.py` | `SqliteSaver` + `thread_id` 检查点、持久业务画像和聊天记录 |
+| 老师教学知识点 | V2 实现位置 |
+|---|---|
+| Model I/O、Prompt | `config/llm_factory.py`、`config/constants.py` |
+| Structured Output / 参数校验 | `config/schemas.py`、`services/requirements.py` |
+| RAG | `rag/build_kb_index.py`、`services/rag_service.py` |
+| LangChain Tools | `tools/hardware_tools.py` |
+| Agent 自主工具调用 | `stages/v6_agent.py` 的 `create_agent()` |
+| 持久化 Memory | `SqliteSaver` 与 `thread_id`，`services/database.py` |
+| Chain | `stages/v5_rag.py` 的 Runnable 与 Prompt 链 |
 
-网页的实际主流程采用 V6 Agent，RAG 作为工具接入。V5 文件可独立演示传统 RAG 链。老师原项目 V6 使用 `InMemorySaver`，本项目改为 `SqliteSaver`，同时保存结构化用户画像。价格清单与推荐摘要由工具返回的同一份数据生成，防止模型复述时产生不一致。模型漏掉确定性的必要检查时，服务端补充执行并在调用记录注明来源。
+## 推荐器原理
 
-## 4. 实现原理
+1. 把自然语言明确出现的预算、分辨率、游戏、工作负载、已有配件映射到需求画像。未明确修改的字段继续保留。
+2. 固定已有配件，按 CPU、GPU、内存及 SSD 核心组合枚举。对满足插槽、供电、机箱及散热的主板、电源、机箱、散热支撑组合做价格/升级能力 Pareto 筛选，排除更贵且无评分收益的组合。
+3. 根据场景设置 CPU/GPU 相对权重与目标内存/SSD 容量。游戏指数考虑双方性能限制与过配惩罚；创作指数、升级指数及需求匹配量化不同的取舍。
+4. 筛掉超预算组合；游戏优先、均衡、性价比分别排序；价值方案设相对需求下限；结果完成最终规则复核，避免重复组合。
+5. 确定性 Python 工具计算价格，已有配件的新购支出为 0。输出候选统计、评分、配件支出分布和未达到需求目标的提示。
 
-1. 用户输入自然语言，应用读取当前会话画像并传给 Agent。
-2. 大模型根据任务自主调用 `update_profile`、`search_hardware_knowledge`、`query_hardware` 等工具。
-3. `recommend_builds` 从 SQLite 读取硬件目录，按固定已有配件、预算、基础兼容性筛选组合，按照三种目标函数排序并保存结果。
-4. `calculate_price` 汇总新购金额，已有硬件价格计零；`check_compatibility` 实际计算插槽、DDR、功耗、接头、风冷、板型和尺寸等规则。
-5. 方案、工具调用、来源片段、聊天及画像保存到 SQLite。Streamlit 展示方案，并使用 `export_csv` 生成带 UTF-8 BOM 的 CSV，可由 Excel 打开。
+这些评分为课程内部相对指标（0–100）。性价比为每千元综合相对指数；目标匹配度是规则评分，均非游戏实测 FPS 或实际渲染速度。课堂目录为 2026-12-24 参考样本，价格、尺寸、供电参数及主板演示负载上限属于课程数据。购买前需核实厂商 CPU 支持表、BIOS、具体 SKU、实际功耗与安装空间。
 
-### 数据设计
+## Agent 与 RAG
 
-业务数据库位于 `data/runtime/advisor.db`，包括 `hardware`（硬件）、`sessions`（会话及画像）、`messages`（聊天与真实工具记录）、`builds`（方案快照）。Agent 检查点位于 `data/runtime/agent_checkpoints.db`；RAG 向量索引位于 `data/runtime/vector_db/`。启动时不会重置历史。该目录是本机生成的数据，不需提交到源码仓库。
+网页主流程使用 LangChain `create_agent`。大模型可自主选择 9 个实际工具：读取用户画像、更新画像、查询硬件、搜索知识库、生成方案、计算价格、兼容性检测、前后对比、导出 Excel/CSV。明确的用户需求先通过工具写入业务画像，防止模型并发工具调用读取上一轮状态。必要的确定性检查由服务端补齐，且与 Agent 自主调用分别标记。实时界面显示每个工具的开始/完成状态，历史记录保留输入、结果、耗时、调用来源。
 
-### 数据范围
+知识文档按 Markdown 标题切分，每块有稳定引用 ID、来源文件和小节。Chroma 召回向量候选，本地关键词按中文双字词、词频和逆文档频率排名，以 RRF 融合排序返回最多四个来源片段。向量库按文档内容及模型版本建立集合，同一查询可缓存。编辑 KB 文档后重启应用可建立新版本。
 
-硬件价格、尺寸和功耗是适合课程展示的参考目录数据，不能用作实时购买报价或具体 SKU 的官方规格保证。游戏与创作指数为课程内部的相对评分，非基准测试或 FPS 预测。兼容性规则检查目录参数，实际购买时需要结合厂商支持列表、BIOS、供电和安装空间核对。系统不自动下单。
+业务 SQLite 文件保存在 `data/runtime/advisor.db`，包含 `hardware`、`sessions`、`messages`、`builds`。LangGraph 检查点和 Chroma 索引也保存在 `data/runtime/`。应用启动不会清空会话。V1 和 V2 分别在各自目录运行，本地数据独立。运行时数据、`.env`、虚拟环境均排除在 Git 仓库之外。
 
-## 5. 自检
+## 测试
 
 ```powershell
 python -m scripts.smoke_test
 ```
 
-自检使用临时数据库，覆盖 RAG 检索、预算内三套方案、价格求和、跨 Python 进程持久化、已有显卡零成本、不同会话隔离、CSV 导出、冲突配件和预算不足等场景。
+默认自检无需外部 API，在独立临时目录内测试 75 款目录、15 篇 RAG、语义目标映射、三类策略差异、预算筛选、跨 Python 进程记忆、已有硬件零成本、兼容性冲突、事件流、Excel 数据、历史对比及会话隔离。
 
-命令行演示：
+配置自己的 DashScope API 密钥后可执行真实模型集成测试：
 
 ```powershell
-python run.py --offline --session defense-demo
+python -m scripts.live_test
 ```
 
-有关现场展示顺序、核心代码讲解及问答，请查看 `答辩演示指南.md`。
+现场演示请参考《答辩演示指南》。
