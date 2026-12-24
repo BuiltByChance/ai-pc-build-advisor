@@ -32,7 +32,7 @@ def show_workflow(events, compact=False):
         return
     states={e['name']:e for e in events}
     colors={'成功':'#DFF6E7','失败':'#FBE4E3','降级':'#FFF0C5','跳过':'#EEF2F8','运行中':'#DBEAFE','待确认':'#FFF0C5'}
-    dot=['digraph workflow {rankdir=LR; graph [bgcolor="transparent"]; node [shape=box, style="rounded,filled", fontname="Microsoft YaHei", fontsize=13, color="#96A9C4", fontcolor="#142845"]; edge [color="#7990B5"];']
+    dot=['digraph workflow {rankdir=LR; graph [bgcolor="transparent"]; node [shape=box, style="rounded,filled", fontname="Microsoft YaHei", fontsize=13, color="#A4BDB4", fontcolor="#172823"]; edge [color="#8BA79C"];']
     for name,label in NODE_NAMES.items():
         event=states.get(name)
         fill=colors.get(event['status'],'#F1F4FA') if event else '#F1F4FA'
@@ -45,7 +45,7 @@ def show_workflow(events, compact=False):
     if ('verify','finish') in traversed:
         edges.append(('verify','finish','历史流程'))
     for start,end,label in edges:
-        color='#2865E5' if (start,end) in traversed else '#A8B7CB'
+        color='#087F68' if (start,end) in traversed else '#A8B7CB'
         dot.append(f'{start} -> {end} [label="{label}", color="{color}", penwidth={2.5 if (start,end) in traversed else 1}];')
     dot.append('}')
     st.graphviz_chart('\n'.join(dot),width='stretch')
@@ -56,7 +56,6 @@ def show_workflow(events, compact=False):
 
 
 def diagnosis_page(session_id, profile, builds, parts):
-    st.markdown('### 整机瓶颈与升级诊断')
     st.caption('按当前用途比较 CPU/GPU 相对匹配、内存/存储容量和电源余量，沿用基础兼容检查与实际预算优化。')
     options={'owned':'已登记的电脑'}
     snapshots={'owned':profile['owned_ids']}
@@ -106,7 +105,6 @@ def diagnosis_page(session_id, profile, builds, parts):
 
 
 def knowledge_page():
-    st.markdown('### 知识库文档管理')
     st.caption('内置知识文档和上传的 Markdown、TXT、文字型 PDF 统一切分、检索。修改后以新知识库版本自动建立索引。')
     notice=st.session_state.pop('knowledge_notice',None)
     if notice: st.success(notice)
@@ -150,7 +148,6 @@ def knowledge_page():
 
 
 def catalog_page(parts):
-    st.markdown('### 硬件目录与参考价格管理')
     st.caption('价格来源和采集日期由操作者登记。新价格影响后续推荐，过去保存的配置报告使用当时的快照。')
     notice=st.session_state.pop('catalog_notice',None)
     if notice: st.success(notice)

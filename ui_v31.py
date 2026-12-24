@@ -8,7 +8,6 @@ from services.monitor import summarize_runs
 
 
 def editor_page(session_id,latest):
-    st.markdown('### 交互式配置编辑器')
     st.caption('选择最新方案中的单件配件，比较同类别候选。预览使用当前目录价格，只有明确确认后才保存新方案。')
     if (notice:=st.session_state.pop('editor_notice',None)):
         st.success(notice)
@@ -53,7 +52,6 @@ def editor_page(session_id,latest):
 
 
 def monitor_page(session_id):
-    st.markdown('### Agent 运行监控仪表盘')
     st.caption('聊天模型调用与 Token 取自 LangChain 实际 Callback，用时、工具和工作流指标来自 SQLite 执行记录。最多展示最近 200 次回复。')
     scope=st.radio('统计范围',['当前会话','全部本机历史'],horizontal=True,key='monitor-scope')
     runs=database.monitor_runs(session_id if scope=='当前会话' else None)
