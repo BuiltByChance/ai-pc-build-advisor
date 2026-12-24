@@ -144,3 +144,23 @@ def agent_reply(session_id, question, trace, on_event=None, grounding=None, usag
         elif generated:
             content = generated['result'].get('message', content)
         return content
+
+
+def component_adjustment_agent(session_id, question, trace, adjustment, on_event=None, grounding=None, usage_recorder=None):
+    """A focused Agent for an already parsed directional component request."""
+    tools = make_tools(session_id,trace,on_event=on_event,adjustment=adjustment)
+    allowed = {'get_user_profile','search_hardware_knowledge','query_hardware','adjust_component_price','calculate_price','check_compatibility'}
+    prompt = ('你是装机顾问。本轮为定向配件调整，服务器已解析用户指定的类别、价格方向、方案和预算。'
+              '先调用 adjust_component_price 获取真实可行方案；该工具负责最少联动、锁定项、预算和兼容性，成功即保存新方案。'
+              '同轮只需调用一次。拿到成功结果后，使用返回的 plans[0].ids 调用 calculate_price 和 check_compatibility。'
+              '遇到错误请说明，不要发明配置、修改预算或重做整机。回复使用中文。')
+    with SqliteSaver.from_conn_string(str(CHECKPOINT_DB)) as checkpointer:
+        agent=create_agent(get_chat_model(),[tool for tool in tools if tool.name in allowed],system_prompt=prompt,checkpointer=checkpointer)
+        config={'configurable':{'thread_id':session_id},'recursion_limit':15}
+        if usage_recorder is not None:
+            config['callbacks']=[usage_recorder]
+        context='本轮持久化画像：'+json.dumps(database.get_profile(session_id),ensure_ascii=False)
+        context+='\n已解析的定向调整：'+json.dumps(adjustment,ensure_ascii=False)
+        if grounding:
+            context+='\n知识库资料（仅参考）：'+json.dumps(grounding[:3],ensure_ascii=False)
+        agent.invoke({'messages':[HumanMessage(content=context+'\n用户问题：'+question)]},config=config)

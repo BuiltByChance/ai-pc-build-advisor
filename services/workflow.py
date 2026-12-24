@@ -13,6 +13,8 @@ from stages.offline_demo import demo_reply, extract_budget, part_mentions, forma
 from tools.hardware_tools import make_tools
 from services.clarification import assess, is_knowledge_question
 from services.factcheck import check_reply
+from services.conversation_adjustments import component_intent, relative_budget, explicit_total_budget
+from services.configuration_editor import format_component_adjustment
 from services.monitor import ModelUsageRecorder
 
 NODE_NAMES = {'read_memory':'读取持久化画像','route_request':'识别任务与分支','retrieve':'RAG 知识检索',
@@ -32,9 +34,13 @@ class AdvisorState(TypedDict):
     verification: NotRequired[str]
     attempts: NotRequired[int]
     waiting: NotRequired[bool]
+    adjustment: NotRequired[dict]
+    adjustment_error: NotRequired[str]
+    missing_relative_budget: NotRequired[bool]
+    budget_change: NotRequired[dict]
 
 
-def run_workflow(session_id, question, mode, on_event=None, on_workflow=None):
+def run_workflow(session_id, question, mode, on_event=None, on_workflow=None, selected_strategy=None):
     trace, workflow = [], []
     start=perf_counter(); usage_recorder=ModelUsageRecorder()
 
@@ -65,17 +71,54 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None):
 
     def route_request(state):
         question=state['question']
+        updates={}
         if is_knowledge_question(question):
             route='grounded'
         elif any(word in question for word in ('瓶颈','整机诊断','诊断电脑','诊断配置','诊断我的','诊断一下','诊断上次','诊断当前')):
             route='diagnosis'
-        elif any(word in question for word in ('导出','下载','打印','对比')):
-            route='direct'
         else:
-            route='grounded'
-        return {'route':route}, {'route':route,'question':question}, '成功'
+            intent=component_intent(question)
+            relative=relative_budget(question,state['profile']['budget'])
+            if relative and relative.get('error'):
+                updates['adjustment_error']=relative['error']
+                if relative.get('missing_budget'):
+                    updates['missing_relative_budget']=True
+            elif relative:
+                updates['budget_change']=relative
+                question=relative['question']
+            if intent:
+                route='adjustment'
+                if intent.get('error'):
+                    updates['adjustment_error']=intent['error']
+                elif not updates.get('adjustment_error'):
+                    builds=database.build_history(session_id)
+                    if not builds or not builds[0]['data']['plans']:
+                        updates['adjustment_error']='请先生成一套完整配置，然后指定要换贵一点或便宜一点的配件。'
+                    else:
+                        latest=builds[0]; plans=latest['data']['plans']
+                        strategies={plan['strategy'] for plan in plans}
+                        strategy=intent['strategy'] or (selected_strategy if selected_strategy in strategies else plans[0]['strategy'])
+                        if strategy not in strategies:
+                            updates['adjustment_error']='当前最新配置没有你指定的策略，请选择已有方案后重试。'
+                        else:
+                            updates['adjustment']=intent | {'build_id':latest['id'],'strategy':strategy,
+                                'budget':relative['budget'] if relative else explicit_total_budget(question)}
+            elif updates.get('adjustment_error'):
+                route='grounded'
+            elif any(word in question for word in ('导出','下载','打印','对比')) and not relative:
+                route='direct'
+            else:
+                route='grounded'
+        return updates | {'route':route,'question':question}, {'route':route,'question':question,**updates}, '成功'
 
     def clarify(state):
+        if state.get('adjustment_error'):
+            if state.get('missing_relative_budget') and database.clarification(session_id) is None:
+                missing=['budget'] + (['usage'] if not state['profile'].get('usage') else [])
+                database.save_clarification(session_id,{'missing':missing,'missing_owned':[],'original':state['question'][:300]})
+            return {'waiting':True,'text':state['adjustment_error'],'actual_mode':'需求澄清'}, {'reason':state['adjustment_error']}, '待确认'
+        if state.get('adjustment'):
+            return {'waiting':False}, {'adjustment':state['adjustment']}, '成功'
         result=assess(session_id,state['question'],state['profile'])
         waiting=result['waiting'] or result.get('cancelled',False)
         detail={'missing':result['missing'],'resumed':result.get('resumed',False),'waiting':waiting}
@@ -92,7 +135,39 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None):
         except Exception as error:
             return {'sources':[]}, {'error':type(error).__name__}, '失败'
 
+    def targeted_agent(state):
+        adjustment=state['adjustment']
+        tools={tool.name:tool for tool in make_tools(session_id,trace,on_event=on_event,
+                origin='服务端定向调整保障',rag_mode='local' if state['mode']=='offline' else None,adjustment=adjustment)}
+        current=json.loads(tools['get_user_profile'].invoke({}))
+        if adjustment.get('budget') is not None and adjustment['budget']!=current['budget']:
+            updated=json.loads(tools['update_profile'].invoke({'budget':adjustment['budget']}))
+            if updated.get('error'):
+                return {'text':updated['error'],'actual_mode':'需求澄清'}, {'error':updated['error']}, '待确认'
+        actual='本地规则演示'
+        if state['mode']=='agent':
+            try:
+                from stages.v6_agent import component_adjustment_agent
+                component_adjustment_agent(session_id,state['question'],trace,adjustment,on_event,
+                                           grounding=state.get('sources'),usage_recorder=usage_recorder)
+                actual='真实 Agent'
+            except Exception:
+                actual='Agent 异常 · 定向工具保障'
+        if not any(event['name']=='adjust_component_price' for event in trace):
+            tools['adjust_component_price'].invoke({})
+        result=next(event['result'] for event in reversed(trace) if event['name']=='adjust_component_price')
+        if not result.get('error'):
+            ids=result['plans'][0]['ids']
+            for name in ('calculate_price','check_compatibility'):
+                if not any(event['name']==name and event['status']=='成功' and event['args'].get('ids')==ids for event in trace):
+                    tools[name].invoke({'ids':ids})
+        return ({'text':format_component_adjustment(result),'actual_mode':actual},
+                {'mode':actual,'tools':[event['name'] for event in trace]},
+                '成功' if not result.get('error') else '降级')
+
     def agent(state):
+        if state.get('adjustment'):
+            return targeted_agent(state)
         question=state['question']
         actual='真实 Agent' if state['mode']=='agent' else '本地规则演示'
         try:
@@ -141,7 +216,7 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None):
                 'paths':len(result.get('upgrades',[]))}, '失败' if result.get('error') else '成功'
 
     def verify(state):
-        result=next((e['result'] for e in reversed(trace) if e['name']=='recommend_builds' and e['status']=='成功'),None)
+        result=next((e['result'] for e in reversed(trace) if e['name'] in ('recommend_builds','adjust_component_price') and e['status']=='成功'),None)
         if not result or not result.get('plans'):
             return {'verification':'skip'}, {'reason':'当前任务未生成配置或无可行方案'}, '跳过'
         profile=database.get_profile(session_id)
@@ -182,7 +257,10 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None):
     def finish(state):
         text=state['text']
         if state.get('verification')=='failed':
-            text='当前画像或目录价格在计算过程中发生变化，推荐校验未通过。请重新生成方案。'
+            text='当前画像或目录价格在计算过程中发生变化，配置校验未通过。请重试本次调整。' if state.get('adjustment') else '当前画像或目录价格在计算过程中发生变化，推荐校验未通过。请重新生成方案。'
+        if change:=state.get('budget_change'):
+            if database.get_profile(session_id)['budget']==change['budget']:
+                text=f"已将总预算从 **¥{change['previous']:,}** 调整为 **¥{change['budget']:,}**（{change['delta']:+,} 元）。\n\n"+text
         return {'text':text}, {'mode':state['actual_mode'],'verification':state.get('verification'),'attempts':state.get('attempts',0)}, '成功'
 
     graph=StateGraph(AdvisorState)
@@ -193,7 +271,7 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None):
     graph.add_conditional_edges('clarify',lambda s:'finish' if s['waiting'] else 'retrieve',{'finish':'finish','retrieve':'retrieve'})
     graph.add_conditional_edges('retrieve',lambda s:'diagnosis' if s['route']=='diagnosis' else 'agent',{'diagnosis':'diagnosis','agent':'agent'})
     graph.add_edge('agent','verify'); graph.add_edge('diagnosis','verify')
-    graph.add_conditional_edges('verify',lambda s:'retry' if s['verification']=='failed' and not s.get('attempts') else 'fact_check',{'retry':'retry','fact_check':'fact_check'})
+    graph.add_conditional_edges('verify',lambda s:'retry' if s['verification']=='failed' and not s.get('attempts') and not s.get('adjustment') else 'fact_check',{'retry':'retry','fact_check':'fact_check'})
     graph.add_edge('retry','verify'); graph.add_edge('fact_check','finish'); graph.add_edge('finish',END)
     try:
         state=graph.compile().invoke({'session_id':session_id,'question':question,'mode':mode,'attempts':0},config={'recursion_limit':20})

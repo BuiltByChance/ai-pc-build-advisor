@@ -213,7 +213,7 @@ if len(subpages) > 1:
 TOOL_LABELS = {'get_user_profile': '读取历史记忆', 'update_profile': '保存需求画像',
                'search_hardware_knowledge': '检索硬件知识库', 'query_hardware': '查询硬件目录',
                'set_build_constraints': '应用装机约束', 'configure_upgrade': '设置旧机与可换配件', 'compare_hardware': '对比硬件单品',
-               'recommend_builds': '优化多套配置', 'calculate_price': '复核预算与价格',
+               'recommend_builds': '优化多套配置', 'adjust_component_price': '定向配件调整', 'calculate_price': '复核预算与价格',
                'check_compatibility': '执行兼容性检测', 'compare_builds': '对比历史与当前方案',
                'export_build': '生成配置清单', 'diagnose_pc': '整机瓶颈诊断'}
 
@@ -231,12 +231,14 @@ def show_sources(sources):
 def run_with_progress(session, question, mode, target=None):
     events = Queue()
     current = {}
+    history=database.build_history(session)
+    selected_strategy=st.session_state.get('strategy-'+history[0]['id']) if history else None
     with (target.container() if target is not None else nullcontext()), st.status('正在执行装机工作流…', expanded=True) as status:
         workflow_slot = st.empty()
         display = st.empty()
         with ThreadPoolExecutor(max_workers=1) as executor:
             future = executor.submit(answer, session, question, mode, events.put,
-                                     lambda event: events.put(event | {'kind': 'workflow'}))
+                                     lambda event: events.put(event | {'kind': 'workflow'}), selected_strategy)
             while not future.done() or not events.empty():
                 try:
                     event = events.get(timeout=.15)
@@ -434,6 +436,12 @@ def configuration_panel(plans, latest, profile):
     else:
         strategy = plans[0]['strategy']
         st.caption(plans[0]['title'])
+    if adjustment:=latest['data'].get('adjustment'):
+        st.caption(f"定向调整 · 保留 {adjustment['retained_count']} 件原方案配件 · 新购价差 ¥{adjustment['price_difference']:+,}")
+        with st.expander('本次配件调整明细'):
+            st.dataframe(pd.DataFrame([{'配件':item['category'],'原型号':item['old'],'新型号':item['new'],
+                                       '原参考价':item['old_price'],'新参考价':item['new_price']}
+                                      for item in adjustment['changes']]),hide_index=True,width='stretch')
     plan_view(by_strategy[strategy], latest['id'], latest['data'])
     with st.expander('全部方案报告'):
         excel_col, pdf_col = st.columns(2, gap='small')

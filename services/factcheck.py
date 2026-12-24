@@ -44,6 +44,7 @@ def source_excerpt(docs):
 def check_reply(text, question, trace, sources, profile, verification=None):
     from stages.offline_demo import format_plan_summary, format_hardware_comparison, component_query
     from services.diagnosis import format_diagnosis
+    from services.configuration_editor import format_component_adjustment
     from services.clarification import is_knowledge_question
     docs=collected_sources(sources,trace)
     # Prefer the exact same retrieval result the Agent used when rendering recommendation summaries.
@@ -52,7 +53,9 @@ def check_reply(text, question, trace, sources, profile, verification=None):
     canonical=None; method='显式陈述与来源检查'; issues=[]
     if verification=='failed':
         return text,{'method':'基础方案校验未通过','corrected':False,'issues':['推荐尚未完成验证'],'citations':[],'scope':'工作流结束时提示重新生成'},'跳过'
-    if isinstance(result,dict) and not is_knowledge_question(question):
+    if (adjusted:=next((event.get('result') for event in reversed(trace) if event['name']=='adjust_component_price'),None)) is not None:
+        canonical=format_component_adjustment(adjusted); method='定向配件调整工具结果对齐'
+    elif isinstance(result,dict) and not is_knowledge_question(question):
         canonical=format_plan_summary(result,profile,agent_docs) if result.get('plans') else result.get('message',text)
         method='结构化推荐结果对齐'
     elif (result:=latest(trace,'compare_hardware')) is not None:

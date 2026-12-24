@@ -1,6 +1,7 @@
 """参考老师 tools/order_tools.py：@tool 封装纯业务服务。"""
 import json
 from time import perf_counter
+from threading import Lock
 from uuid import uuid4
 
 from langchain_core.tools import tool
@@ -11,7 +12,7 @@ from services.hardware_compare import compare_hardware as compare_hardware_servi
 from config.schemas import ConstraintsPatch
 
 
-def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', rag_mode=None):
+def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', rag_mode=None, adjustment=None):
     def record(name, args, func):
         start = perf_counter()
         event = {'id': uuid4().hex[:10], 'name': name, 'args': args, 'origin': origin, 'started_at': start}
@@ -176,5 +177,22 @@ def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', ra
                     'bytes': len(content), 'message': f'已准备 {label}，网页的配置方案区域可直接下载。'}
         return record('export_build', {'strategy': strategy, 'file_format': file_format}, execute)
 
-    return [get_user_profile, search_hardware_knowledge, query_hardware, update_profile, set_build_constraints, configure_upgrade,
-            recommend_builds, calculate_price, check_compatibility, compare_hardware, compare_builds, export_build, diagnose_pc]
+    adjustment_lock = Lock()
+
+    @tool
+    def adjust_component_price() -> str:
+        """按本轮已确认的指定配件类别、价格方向及当前方案自动选择候选。以最少其他配件变化为优先，检查预算、锁定项和兼容性，保存可行的新方案并返回实际价差。"""
+        from services.configuration_editor import adjust_component_price as select_replacement
+        with adjustment_lock:
+            previous = next((event['result'] for event in reversed(trace) if event['name']=='adjust_component_price'),None)
+            if previous is not None:
+                # A second invocation in the same turn must reuse the first outcome.
+                return json.dumps(previous,ensure_ascii=False)
+            args = {key:adjustment[key] for key in ('build_id','strategy','category','direction','keep_others')}
+            return record('adjust_component_price',args,lambda: select_replacement(session_id,**args))
+
+    tools=[get_user_profile, search_hardware_knowledge, query_hardware, update_profile, set_build_constraints, configure_upgrade,
+           recommend_builds, calculate_price, check_compatibility, compare_hardware, compare_builds, export_build, diagnose_pc]
+    if adjustment is not None:
+        tools.append(adjust_component_price)
+    return tools
