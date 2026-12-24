@@ -11,10 +11,13 @@ from services.constraints import meets_constraint
 from services.requirements import infer_patch
 from stages.offline_demo import demo_reply, extract_budget, part_mentions, format_plan_summary
 from tools.hardware_tools import make_tools
+from services.clarification import assess, is_knowledge_question
+from services.factcheck import check_reply
+from services.monitor import ModelUsageRecorder
 
 NODE_NAMES = {'read_memory':'读取持久化画像','route_request':'识别任务与分支','retrieve':'RAG 知识检索',
               'agent':'Agent / 工具编排','diagnosis':'整机诊断工具','verify':'逐方案校验',
-              'retry':'条件重算配置','finish':'生成最终回复'}
+              'retry':'条件重算配置','clarify':'需求澄清','fact_check':'事实与引用校验','finish':'生成最终回复'}
 
 
 class AdvisorState(TypedDict):
@@ -28,10 +31,12 @@ class AdvisorState(TypedDict):
     actual_mode: NotRequired[str]
     verification: NotRequired[str]
     attempts: NotRequired[int]
+    waiting: NotRequired[bool]
 
 
 def run_workflow(session_id, question, mode, on_event=None, on_workflow=None):
     trace, workflow = [], []
+    start=perf_counter(); usage_recorder=ModelUsageRecorder()
 
     def tracked(name, node):
         def execute(state):
@@ -60,13 +65,23 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None):
 
     def route_request(state):
         question=state['question']
-        if any(word in question for word in ('瓶颈','整机诊断','诊断电脑','诊断配置','诊断我的','诊断一下','诊断上次','诊断当前')):
+        if is_knowledge_question(question):
+            route='grounded'
+        elif any(word in question for word in ('瓶颈','整机诊断','诊断电脑','诊断配置','诊断我的','诊断一下','诊断上次','诊断当前')):
             route='diagnosis'
         elif any(word in question for word in ('导出','下载','打印','对比')):
             route='direct'
         else:
             route='grounded'
         return {'route':route}, {'route':route,'question':question}, '成功'
+
+    def clarify(state):
+        result=assess(session_id,state['question'],state['profile'])
+        waiting=result['waiting'] or result.get('cancelled',False)
+        detail={'missing':result['missing'],'resumed':result.get('resumed',False),'waiting':waiting}
+        if waiting:
+            return {'waiting':True,'text':result['reply'],'actual_mode':'需求澄清','profile':result.get('profile',state['profile'])},detail,'待确认' if result['waiting'] else '成功'
+        return {'waiting':False,'question':result['question'],'profile':result.get('profile',state['profile'])},detail,'跳过' if result.get('bypassed') else '成功'
 
     def retrieve(state):
         try:
@@ -78,11 +93,12 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None):
             return {'sources':[]}, {'error':type(error).__name__}, '失败'
 
     def agent(state):
+        question=state['question']
         actual='真实 Agent' if state['mode']=='agent' else '本地规则演示'
         try:
             if state['mode']=='agent':
                 from stages.v6_agent import agent_reply
-                text=agent_reply(session_id,question,trace,on_event,grounding=state.get('sources'))
+                text=agent_reply(session_id,question,trace,on_event,grounding=state.get('sources'),usage_recorder=usage_recorder)
             else:
                 text=demo_reply(session_id,question,trace,on_event)
         except Exception as error:
@@ -159,6 +175,10 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None):
         text=format_plan_summary(result,database.get_profile(session_id),state.get('sources'))
         return {'text':text,'attempts':1}, {'plans':len(result.get('plans',[])),'message':result.get('message') or result.get('error')}, '失败' if result.get('error') else '成功'
 
+    def fact_check(state):
+        text,detail,status=check_reply(state['text'],state['question'],trace,state.get('sources'),database.get_profile(session_id),state.get('verification'))
+        return {'text':text},detail,status
+
     def finish(state):
         text=state['text']
         if state.get('verification')=='failed':
@@ -166,18 +186,20 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None):
         return {'text':text}, {'mode':state['actual_mode'],'verification':state.get('verification'),'attempts':state.get('attempts',0)}, '成功'
 
     graph=StateGraph(AdvisorState)
-    for name,fun in [('read_memory',read_memory),('route_request',route_request),('retrieve',retrieve),('agent',agent),('diagnosis',diagnosis),('verify',verify),('retry',retry),('finish',finish)]:
+    for name,fun in [('read_memory',read_memory),('route_request',route_request),('clarify',clarify),('retrieve',retrieve),('agent',agent),('diagnosis',diagnosis),('verify',verify),('retry',retry),('fact_check',fact_check),('finish',finish)]:
         graph.add_node(name,tracked(name,fun))
     graph.add_edge(START,'read_memory'); graph.add_edge('read_memory','route_request')
-    graph.add_conditional_edges('route_request',lambda s:'agent' if s['route']=='direct' else 'retrieve',{'agent':'agent','retrieve':'retrieve'})
+    graph.add_conditional_edges('route_request',lambda s:'agent' if s['route']=='direct' else 'retrieve' if s['route']=='diagnosis' else 'clarify',{'agent':'agent','retrieve':'retrieve','clarify':'clarify'})
+    graph.add_conditional_edges('clarify',lambda s:'finish' if s['waiting'] else 'retrieve',{'finish':'finish','retrieve':'retrieve'})
     graph.add_conditional_edges('retrieve',lambda s:'diagnosis' if s['route']=='diagnosis' else 'agent',{'diagnosis':'diagnosis','agent':'agent'})
     graph.add_edge('agent','verify'); graph.add_edge('diagnosis','verify')
-    graph.add_conditional_edges('verify',lambda s:'retry' if s['verification']=='failed' and not s.get('attempts') else 'finish',{'retry':'retry','finish':'finish'})
-    graph.add_edge('retry','verify'); graph.add_edge('finish',END)
+    graph.add_conditional_edges('verify',lambda s:'retry' if s['verification']=='failed' and not s.get('attempts') else 'fact_check',{'retry':'retry','fact_check':'fact_check'})
+    graph.add_edge('retry','verify'); graph.add_edge('fact_check','finish'); graph.add_edge('finish',END)
     try:
-        state=graph.compile().invoke({'session_id':session_id,'question':question,'mode':mode,'attempts':0},config={'recursion_limit':16})
+        state=graph.compile().invoke({'session_id':session_id,'question':question,'mode':mode,'attempts':0},config={'recursion_limit':20})
         text,actual=state['text'],state['actual_mode']
     except Exception as error:
         text=f'工作流遇到 {type(error).__name__}，请检查已输入的配件或重试。'; actual='LangGraph 工作流异常'
     trace.sort(key=lambda event:event.get('started_at',0))
-    return text,trace,actual,workflow
+    telemetry={'wall_ms':round((perf_counter()-start)*1000),'model_calls':usage_recorder.calls()}
+    return text,trace,actual,workflow,telemetry

@@ -50,7 +50,7 @@ def export_xlsx(data, strategy=None):
     summary = wb.active
     summary.title = '装机方案总览'
     summary.merge_cells('A1:I1')
-    summary['A1'] = 'AI 电脑装机顾问 V3.0 · ' + ('升级方案' if data.get('upgrade_mode') else '配置方案')
+    summary['A1'] = 'AI 电脑装机顾问 V3.1 · ' + ('升级方案' if data.get('upgrade_mode') else '配置方案')
     summary['A1'].font = Font(name='Microsoft YaHei', size=20, bold=True, color=NAVY)
     summary.row_dimensions[1].height = 35
     demand = data.get('demand', {})

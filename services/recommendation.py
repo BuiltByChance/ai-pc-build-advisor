@@ -43,6 +43,29 @@ def upgrade_index(cpu, gpu, mb, psu, case, cooler):
     return clamp(.42 * platform + .18 * power + .20 * storage + .12 * space + .08 * thermal)
 
 
+def metrics_for(core, upgrade, total, goal, demand):
+    game, creator = core['gaming'], core['creator']
+    weight = goal['creator_weight']
+    quality = .91 * (game * (1 - weight) + creator * weight) + .09 * upgrade
+    fit = min(100, game / max(1, goal['gaming_target']) * 100)
+    if demand['workload'] in ('mixed', 'creator'):
+        fit = .60 * fit + .25 * core['memory_fit'] + .15 * core['storage_fit']
+    if demand['workload'] == 'office':
+        quality = min(65, game) * .65 + min(70, creator) * .25 + upgrade * .10
+    return core | {'upgrade': upgrade, 'overall': quality, 'fit': fit, 'value': quality * 1000 / max(total, 500)}
+
+
+def plan_warnings(metrics, goal, demand):
+    warnings=[]
+    if metrics['gaming'] < goal['gaming_target'] and demand['workload'] != 'office':
+        warnings.append('游戏相对指数低于该分辨率的课堂目标，可增加预算或降低画质需求。')
+    if metrics['memory_fit'] < 100:
+        warnings.append(f"内存低于当前用途的建议目标 {goal['ram_target']}GB。")
+    if metrics['storage_fit'] < 100:
+        warnings.append(f"固态容量低于当前用途的建议目标 {goal['storage_target']}GB。")
+    return warnings
+
+
 def baseline_report(parts, goal, workload):
     by = {p['category']: p for p in parts}
     missing = [CATEGORIES[c] for c in CATEGORIES if c not in by]
@@ -142,15 +165,8 @@ def optimize_builds(budget, owned_ids=None, usage='', demand=None, constraints=N
             if total > available_budget:
                 continue
             game, creator = core['gaming'], core['creator']
-            weight = goal['creator_weight']
-            quality = (.91 * (game * (1 - weight) + creator * weight) + .09 * upgrade)
-            fit = min(100, game / max(1, goal['gaming_target']) * 100)
-            if demand['workload'] in ('mixed', 'creator'):
-                fit = .60 * fit + .25 * core['memory_fit'] + .15 * core['storage_fit']
-            if demand['workload'] == 'office':
-                # 日常任务不需要追求极高的游戏指数。
-                quality = min(65, game) * .65 + min(70, creator) * .25 + upgrade * .10
-            metrics = core | {'upgrade': upgrade, 'overall': quality, 'fit': fit, 'value': quality * 1000 / max(total, 500)}
+            metrics = metrics_for(core, upgrade, total, goal, demand)
+            quality = metrics['overall']
             # 三个排序目标分别权衡性能、创作、成本；高档支撑件只在产生明显升级收益时入选。
             rankings = {'gaming': game + .04 * creator + .055 * upgrade - total / 480,
                         'balanced': quality - total / 750,
@@ -214,13 +230,7 @@ def optimize_builds(budget, owned_ids=None, usage='', demand=None, constraints=N
         if upgrade_mode:
             reasons = {'gaming': '优先提高当前用途的相对性能指数并控制新购支出',
                        'balanced': '兼顾性能改善、电源余量、平台和扩展空间', 'value': '满足相对需求下限后，优先最小化本次升级成本'}
-        warnings = []
-        if metrics['gaming'] < goal['gaming_target'] and demand['workload'] != 'office':
-            warnings.append('游戏相对指数低于该分辨率的课堂目标，可增加预算或降低画质需求。')
-        if metrics['memory_fit'] < 100:
-            warnings.append(f"内存低于当前用途的建议目标 {goal['ram_target']}GB。")
-        if metrics['storage_fit'] < 100:
-            warnings.append(f"固态容量低于当前用途的建议目标 {goal['storage_target']}GB。")
+        warnings = plan_warnings(metrics, goal, demand)
         changes = [{'category': CATEGORIES[p['category']], 'old_id': original[p['category']]['id'],
                     'old_name': original[p['category']]['name'], 'new_id': p['id'], 'new_name': p['name'],
                     'status': '保留' if p['id'] in owned else '更换', 'cost': cost(p)} for p in parts] if upgrade_mode else []

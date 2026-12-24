@@ -67,9 +67,9 @@ def export_pdf(data, strategy=None):
 
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=16*mm, bottomMargin=17*mm, leftMargin=15*mm, rightMargin=15*mm,
-                            title='AI 电脑装机顾问 V3.0 配置报告', author='AI PC Build Advisor')
+                            title='AI 电脑装机顾问 V3.1 配置报告', author='AI PC Build Advisor')
     demand = data.get('demand', {})
-    story = [paragraph('AI 电脑装机顾问 V3.0', 'title'), paragraph('旧电脑升级报告' if data.get('upgrade_mode') else '多方案装机配置报告', 'heading'),
+    story = [paragraph('AI 电脑装机顾问 V3.1', 'title'), paragraph('旧电脑升级报告' if data.get('upgrade_mode') else '多方案装机配置报告', 'heading'),
              paragraph(f"新购预算 ¥{data['budget']:,}    可用购买金额 ¥{data.get('purchase_budget',data['budget']):,}    {RESOLUTIONS.get(demand.get('resolution'),'未填写')} / {WORKLOADS.get(demand.get('workload'),'未填写')}"),
              paragraph('强制约束与偏好：' + ('；'.join(data.get('constraint_labels', [])) or '未设置附加限制')),
              paragraph(PRICE_LABEL + f"。目录修订 {data.get('catalog_revision',0)}。相对评分不是实测 FPS，购买前核对具体 SKU、BIOS、供电和安装空间。"),

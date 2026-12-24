@@ -14,7 +14,7 @@ KB_SOURCE_DIR = ROOT / 'data' / 'kb'
 CATALOG_PATH = ROOT / 'data' / 'hardware.csv'
 PERSIST_DIRECTORY = RUNTIME / 'vector_db'
 PRICE_LABEL = '目录参考价 · 来源与采集日期可管理 · 非实时电商报价'
-VERSION = '3.0.0'
+VERSION = '3.1.0'
 CATALOG_VERSION = '2026-12-24 · 基础课堂参考目录'
 
 

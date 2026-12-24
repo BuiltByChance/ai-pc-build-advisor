@@ -14,7 +14,7 @@ from services.workflow import NODE_NAMES
 
 def workflow_badges(events):
     colors={'成功':('#DCF5E5','#166534'),'失败':('#FDE8E7','#991B1B'),'降级':('#FFF0C5','#854D0E'),
-            '跳过':('#EDF1F6','#475569'),'运行中':('#DCEAFF','#1D4ED8')}
+            '跳过':('#EDF1F6','#475569'),'运行中':('#DCEAFF','#1D4ED8'),'待确认':('#FFF0C5','#854D0E')}
     badges=[]
     for event in events:
         background, foreground=colors.get(event['status'],('#EDF1F6','#475569'))
@@ -31,7 +31,7 @@ def show_workflow(events, compact=False):
         st.markdown(workflow_badges(events),unsafe_allow_html=True)
         return
     states={e['name']:e for e in events}
-    colors={'成功':'#DFF6E7','失败':'#FBE4E3','降级':'#FFF0C5','跳过':'#EEF2F8','运行中':'#DBEAFE'}
+    colors={'成功':'#DFF6E7','失败':'#FBE4E3','降级':'#FFF0C5','跳过':'#EEF2F8','运行中':'#DBEAFE','待确认':'#FFF0C5'}
     dot=['digraph workflow {rankdir=LR; graph [bgcolor="transparent"]; node [shape=box, style="rounded,filled", fontname="Microsoft YaHei", fontsize=13, color="#96A9C4", fontcolor="#142845"]; edge [color="#7990B5"];']
     for name,label in NODE_NAMES.items():
         event=states.get(name)
@@ -39,9 +39,12 @@ def show_workflow(events, compact=False):
         status=f"\\n{event['status']} · {event.get('ms',0)} ms" if event else '\\n未经过'
         dot.append(f'{name} [label="{label}{status}",fillcolor="{fill}"];')
     traversed={(a['name'],b['name']) for a,b in zip(events,events[1:])}
-    for start,end,label in [('read_memory','route_request',''),('route_request','retrieve',''),('route_request','agent','直接任务'),
+    edges=[('read_memory','route_request',''),('route_request','clarify','咨询'),('clarify','retrieve','信息齐全'),('clarify','finish','待确认'),('route_request','retrieve','诊断'),('route_request','agent','直接任务'),
                             ('retrieve','agent',''),('retrieve','diagnosis',''),('agent','verify',''),('diagnosis','verify',''),
-                            ('verify','retry','失败 / 一次'),('retry','verify',''),('verify','finish','通过 / 跳过')]:
+                            ('verify','retry','失败 / 一次'),('retry','verify',''),('verify','fact_check','通过 / 跳过'),('fact_check','finish','')]
+    if ('verify','finish') in traversed:
+        edges.append(('verify','finish','历史流程'))
+    for start,end,label in edges:
         color='#2865E5' if (start,end) in traversed else '#A8B7CB'
         dot.append(f'{start} -> {end} [label="{label}", color="{color}", penwidth={2.5 if (start,end) in traversed else 1}];')
     dot.append('}')

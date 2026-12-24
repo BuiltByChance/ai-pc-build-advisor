@@ -156,22 +156,23 @@ def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', ra
             if not builds:
                 return {'error': '当前会话还没有保存的方案'}
             data = builds[0]['data']
+            selected = data['plans'][0]['strategy'] if len(data['plans'])==1 and strategy!='all' else strategy
             if file_format == 'xlsx':
-                content = export_xlsx(data, None if strategy == 'all' else strategy)
+                content = export_xlsx(data, None if selected == 'all' else selected)
                 label = 'Excel 工作簿'
             elif file_format == 'pdf':
                 from services.pdf_report import export_pdf
-                content = export_pdf(data, None if strategy == 'all' else strategy)
+                content = export_pdf(data, None if selected == 'all' else selected)
                 label = 'PDF 配置报告'
-            elif file_format == 'csv' and strategy != 'all':
-                plan = next((p for p in data['plans'] if p['strategy'] == strategy), None)
+            elif file_format == 'csv' and selected != 'all':
+                plan = next((p for p in data['plans'] if p['strategy'] == selected), None)
                 if not plan:
                     return {'error': '最新配置中没有此方案'}
                 content = hardware_service.export_csv(plan)
                 label = 'CSV 清单'
             else:
                 return {'error': '导出格式须为 xlsx、pdf 或单方案 csv'}
-            return {'build_id': builds[0]['id'], 'strategy': strategy, 'filename': f'配置清单-{strategy}.{file_format}',
+            return {'build_id': builds[0]['id'], 'strategy': 'all' if strategy=='all' else selected, 'filename': f'配置清单-{selected}.{file_format}',
                     'bytes': len(content), 'message': f'已准备 {label}，网页的配置方案区域可直接下载。'}
         return record('export_build', {'strategy': strategy, 'file_format': file_format}, execute)
 

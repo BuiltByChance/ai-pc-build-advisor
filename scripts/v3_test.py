@@ -24,8 +24,8 @@ def verify():
     db.save_profile(sid,{'owned_ids':old,'budget':2000,'usage':'2K游戏','upgrade_mode':True,'replaceable_ids':unlocked})
     events=[]; text,trace,actual=answer(sid,'根据现有旧机和2000元预算重新推荐三套升级方案。','offline',on_workflow=events.append)
     assert actual=='本地规则演示',text
-    wf=db.history(sid)[-1]['workflow']; assert [r['name'] for r in wf]==['read_memory','route_request','retrieve','agent','verify','finish']
-    assert wf[-2]['status']=='成功' and all(p['passed'] for p in wf[-2]['detail']['plans'])
+    wf=db.history(sid)[-1]['workflow']; assert [r['name'] for r in wf]==['read_memory','route_request','clarify','retrieve','agent','verify','fact_check','finish']
+    verification=next(r for r in wf if r['name']=='verify'); assert verification['status']=='成功' and all(p['passed'] for p in verification['detail']['plans'])
     assert len(events)==len(wf)*2 and {e['phase'] for e in events}=={'start','finish'}
     saved=db.build_history(sid)[0]['data']; assert len(saved['plans'])==3
     # Force a one-time discrepancy at the graph boundary, then verify actual recomputation and conditional edge.
@@ -38,7 +38,7 @@ def verify():
     with patch('services.workflow.calculate_price',side_effect=discrepancy):
         answer(sid,'重新推荐三套升级配置。','offline')
     retry=db.history(sid)[-1]['workflow']; names=[r['name'] for r in retry]
-    assert names.count('verify')==2 and names.count('retry')==1 and retry[-2]['status']=='成功'
+    assert names.count('verify')==2 and names.count('retry')==1 and next(r for r in reversed(retry) if r['name']=='verify')['status']=='成功'
     print('通过：LangGraph 实际节点、事件持久化、校验失败的条件重算与再次验证',flush=True)
     report=diagnose_build(old,db.get_profile(sid)['demand'],2000,unlocked)
     assert not report['missing'] and len(report['upgrades'])==3
@@ -47,7 +47,7 @@ def verify():
     assert diagnose_build(['C02','G03'])['missing'] and diagnose_build(['C02','M05'])['compatibility']['status']=='不兼容'
     text,trace,actual=answer(sid,'诊断我的电脑瓶颈和升级路径。','offline')
     assert actual=='LangGraph 规则诊断' and any(e['name']=='diagnose_pc' and e['status']=='成功' for e in trace)
-    assert [r['name'] for r in db.history(sid)[-1]['workflow']]==['read_memory','route_request','retrieve','diagnosis','verify','finish']
+    assert [r['name'] for r in db.history(sid)[-1]['workflow']]==['read_memory','route_request','retrieve','diagnosis','verify','fact_check','finish']
     print('通过：完整/缺失/冲突配置诊断，预算升级路径、LangGraph 诊断分支和真实工具',flush=True)
     original={p['id']:p for p in db.catalog()}; before=original['G11']['price']
     result=catalog_admin.apply_rows([{'id':'G11','price':before-100,'source':'V3 测试参考表','observed_on':'2026-12-24'}]); assert result['updated']==1

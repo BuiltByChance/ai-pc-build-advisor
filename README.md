@@ -1,8 +1,26 @@
-# AI 电脑装机与智能升级决策平台 V3.0
+# AI 电脑装机与智能升级决策平台 V3.1
 
 基于教师的 `clothing-service-gsd2401` 智能客服教学工程改造，使用 Python、LangChain、LangGraph、Chroma、SQLite 和 Streamlit 实现装机推荐、旧机诊断及升级决策平台。
 
-**公开仓库** [BuiltByChance/ai-pc-build-advisor](https://github.com/BuiltByChance/ai-pc-build-advisor)。V1.0、V2.0、V2.0.1 和 V2.1 均保留对应 Git 标签，V3.0 基于 `v2.1.0` 继续迭代。
+**公开仓库** [BuiltByChance/ai-pc-build-advisor](https://github.com/BuiltByChance/ai-pc-build-advisor)。V1.0、V2.0、V2.0.1、V2.1、V3.0 均保留对应 Git 标签。V3.1 基于 `v3.0.0` 继续迭代。
+
+## V3.1 新增功能
+
+| 模块 | 实现 |
+|---|---|
+| 多轮需求澄清 | LangGraph 在规划请求前识别缺失的预算、用途和已声明但未知的配件型号；SQLite 保存待补充状态和已知字段，补齐后恢复推荐。知识问答与导出等任务可独立进行。 |
+| 回答事实与引用校验 | 工具型回答与实际结构化结果对齐；知识型回答检查本轮引用、具体型号、数值单位、型号/数值对应依据和典型兼容声明。发现问题时返回本轮检索原文。常规文字语义由模型生成，仍可通过引用查看依据。 |
+| 交互式配置编辑器 | 枚举同类替代配件并检查当前价格、硬约束、锁定、完整兼容性与评分变化。用户预览、勾选确认并保存时再次核对目录修订、最新方案和画像，以事务生成新快照。 |
+| Agent 监控 | 通过 LangChain `BaseCallbackHandler` 捕获实际模型请求、耗时、成功状态与服务端报告的 Token；同时聚合工具成功率、RAG 预检索耗时、校验修正和重算次数。自填每百万 Token 单价可估算费用。 |
+
+### V3.1 操作示例
+
+1. 输入“我想配一台电脑”，系统询问预算和用途。只回复“5000 元”，再回复“主要玩 CS2，已有 RTX 4060 显卡”，系统保存逐轮信息，自动继续推荐。已有明确预算和用途时直接处理，未指定分辨率使用当前画像默认目标。
+2. 查看“LangGraph 工作流”和聊天右侧“事实与引用校验”，展开实际校验方法、问题、修正状态及引用。知识问答限定 Agent 为读取型工具，防止将知识检索误当成配置生成。
+3. 选择“配置编辑器”，选中最新方案、配件类别和可行替代件。比较价差、性能指数和可用预算，勾选确认后保存新配置。旧方案快照保留，新的方案可直接下载 Excel/PDF。
+4. 打开“Agent 监控”，选择当前会话或本机历史，查看真实 Callback 用量与模型调用。无 Token 回传时用“未返回”表示，成本按操作者填入的单价和已知用量估算。
+
+源码重点：`services/clarification.py`、`services/factcheck.py`、`services/configuration_editor.py`、`services/monitor.py`、`ui_v31.py`。数据库初始化会为已有 V3.0 运行数据补充监控字段与澄清表，历史记录仍可读取。
 
 ## V3.0 新增功能
 
@@ -121,12 +139,14 @@ DASHSCOPE_EMB_MODEL=text-embedding-v4
 python -m scripts.smoke_test
 python -m scripts.v21_test
 python -m scripts.v3_test
+python -m scripts.v31_test
+python -m scripts.v31_live_test
 python -m scripts.evaluate_rag --mode local
 python -m scripts.evaluate_rag --mode dashscope
 python -m scripts.live_test
 ```
 
-前三项测试在独立临时数据库验证 V2/V2.1 回归及 V3 的真实 StateGraph 条件分支和重算、诊断路径、实际 Excel 新型号导入、价格历史与事务回滚、知识编辑及多格式导入、索引刷新和跨进程持久化。云端评估与 Live Test 需要真实 API 密钥。
+离线测试在独立临时数据库验证 V2/V2.1/V3 回归及 V3.1 多轮澄清、事实与引用校验、替换预览和确认、过期价格拦截、实际 Excel/PDF 与监控聚合。`v31_live_test` 验证真实 Agent、Callback Token 和知识问答路由。云端评估与 Live Test 需要真实 API 密钥。
 
 本次真实语义向量实测（30 道课堂人工标注问题，Top-4 知识块按唯一来源统计）：
 

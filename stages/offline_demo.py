@@ -96,6 +96,7 @@ def format_plan_summary(result, profile, sources=None):
 
 
 def demo_reply(session_id, question, trace, on_event=None, origin='本地规则调用', rag_mode='local'):
+    from services.clarification import is_knowledge_question
     tools = {t.name: t for t in make_tools(session_id, trace, on_event=on_event, origin=origin, rag_mode=rag_mode)}
 
     def call(name, **args):
@@ -143,9 +144,9 @@ def demo_reply(session_id, question, trace, on_event=None, origin='本地规则�
         return '请告诉我已有配件的完整型号，例如 RTX 4060 或 Ryzen 5 7500F。我会将其采购成本记为 0，并重新计算剩余预算。'
     remove_request = any(x in question for x in ('卖掉', '不再使用', '移除', '去掉已有'))
     demand_change = infer_patch(question)
-    explanatory = any(question.startswith(word) for word in ('为什么', '什么是', '解释', '原理', '怎么判断'))
+    explanatory = is_knowledge_question(question)
     rules = infer_constraints(question) if not explanatory else {}
-    upgrade = upgrade_request(question, profile, mentioned)
+    upgrade = upgrade_request(question, profile, mentioned) if not explanatory else None
     if rules:
         updated = call('set_build_constraints', constraints=rules)
         if 'error' in updated:
@@ -157,7 +158,7 @@ def demo_reply(session_id, question, trace, on_event=None, origin='本地规则�
             return updated['error']
         profile = updated
     usage = question[:160] if demand_change and not explanatory and (budget or any(x in question for x in ('装机', '主要', '需求', '调整', '想玩', '改为', '改成', '升级'))) else None
-    if budget or own_request or remove_request or usage:
+    if not explanatory and (budget or own_request or remove_request or usage):
         for p in mentioned if own_request or remove_request else []:
             call('query_hardware', query=p['id'])
         profile = call('update_profile', budget=budget, usage=usage, **(demand_change if usage else {}),

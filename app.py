@@ -20,8 +20,9 @@ from services.rag_evaluation import evaluate_rag, sample_questions
 from services.requirements import RESOLUTIONS, WORKLOADS
 from rag.build_kb_index import load_chunks
 from ui_v3 import catalog_page, diagnosis_page, knowledge_page, show_workflow, workflow_badges
+from ui_v31 import editor_page, monitor_page
 
-st.set_page_config(page_title='AI 装机与升级顾问 V3.0', page_icon='🖥️', layout='wide', initial_sidebar_state='auto')
+st.set_page_config(page_title='AI 装机与升级顾问 V3.1', page_icon='🖥️', layout='wide', initial_sidebar_state='auto')
 st.markdown('''<style>
     .block-container {max-width: 1700px; padding-top: 1.2rem; padding-bottom: 3rem;}
     [data-testid="stSidebar"] {background: #111E33;}
@@ -74,7 +75,7 @@ if requested not in ids:
     requested = ids[0]
 
 with st.sidebar:
-    st.markdown('<div class="brand">▣ &nbsp;AI 装机顾问</div><div class="brand-sub">V3.0 · LangChain / LangGraph</div>', unsafe_allow_html=True)
+    st.markdown('<div class="brand">▣ &nbsp;AI 装机顾问</div><div class="brand-sub">V3.1 · LangChain / LangGraph</div>', unsafe_allow_html=True)
     if st.button('＋ 新装机咨询', width='stretch'):
         st.query_params['session'] = database.create_session()
         st.session_state.pop('session_selector', None)
@@ -138,8 +139,8 @@ with st.sidebar:
     st.divider()
     st.caption('数据保存在本机 SQLite，重新打开网页后仍可继续咨询。')
 
-st.markdown('''<div class="hero"><div class="eyebrow">PC BUILD ADVISOR · V3.0</div>
-<h1>从智能装机，到整机诊断。</h1><p>多目标推荐 · LangGraph 工作流 · 瓶颈诊断 · RAG 与硬件目录管理</p></div>''', unsafe_allow_html=True)
+st.markdown('''<div class="hero"><div class="eyebrow">PC BUILD ADVISOR · V3.1</div>
+<h1>从明确需求，到可信配置。</h1><p>主动澄清 · 事实校验 · 配件交互式替换 · Agent 监控</p></div>''', unsafe_allow_html=True)
 
 builds = database.build_history(session_id)
 latest = builds[0] if builds else None
@@ -276,12 +277,16 @@ def plan_view(plan, build_id, data):
                                   key=f'pdf-{build_id}-{plan["strategy"]}', width='stretch', on_click='ignore')
 
 
-chat_tab, compare_tab, upgrade_tab, product_tab, diagnosis_tab, workflow_tab, knowledge_tab, kb_admin_tab, catalog_tab, catalog_admin_tab, history_tab = st.tabs(['装机工作台', '方案对比', '升级与约束', '硬件单品对比', '整机诊断', 'LangGraph 工作流', 'RAG 知识库与评估', '知识库管理', '硬件目录', '数据管理', '方案历史'])
+chat_tab, compare_tab, editor_tab, upgrade_tab, product_tab, diagnosis_tab, workflow_tab, monitor_tab, knowledge_tab, kb_admin_tab, catalog_tab, catalog_admin_tab, history_tab = st.tabs(['装机工作台', '方案对比', '配置编辑器', '升级与约束', '硬件单品对比', '整机诊断', 'LangGraph 工作流', 'Agent 监控', 'RAG 知识库与评估', '知识库管理', '硬件目录', '数据管理', '方案历史'])
 with chat_tab:
     left, right, execution = st.columns([1.03, 1.16, .74], gap='medium')
     with left:
         st.markdown('<div class="section">装机咨询</div>', unsafe_allow_html=True)
         st.caption('说出预算、用途或已有的硬件，也可以直接检查一套配置。')
+        waiting=database.clarification(session_id)
+        if waiting:
+            from services.clarification import QUESTIONS
+            st.warning('待确认：'+'；'.join(QUESTIONS[key] for key in waiting['missing']))
         messages = database.history(session_id)
         if not messages:
             st.markdown('##### 你好，我可以帮你配电脑。')
@@ -320,8 +325,10 @@ with chat_tab:
             if latest['data']['budget'] != profile['budget'] or sorted(latest['data']['owned_ids']) != sorted(profile['owned_ids']) or latest['data'].get('demand') != profile['demand'] or latest['data'].get('constraints') != profile['constraints'] or latest['data'].get('upgrade_mode', False) != profile['upgrade_mode'] or sorted(latest['data'].get('replaceable_ids', [])) != sorted(profile['replaceable_ids'] if profile['upgrade_mode'] else []):
                 st.info('用户画像已更新，当前展示上一次保存的方案。可在聊天中要求重新推荐。')
             stats = latest['data'].get('search_stats', {})
-            if stats:
+            if stats and not latest['data'].get('edit'):
                 st.caption(f"优化搜索：{stats['compatible_candidates']:,} 个兼容候选（含 Pareto 支撑组合），{stats['affordable_candidates']:,} 个预算内候选")
+            if edit := latest['data'].get('edit'):
+                st.caption(f"已确认替换：{edit['old']} → {edit['new']} · 新购价差 ¥{edit['cost_change']:+,}")
             excel_col, pdf_col = st.columns(2)
             excel_col.download_button('↓ 全部 Excel', export_xlsx(latest['data']), file_name=f"全部配置-{latest['id']}.xlsx",
                                       mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', type='primary', width='stretch', on_click='ignore')
@@ -349,6 +356,12 @@ with chat_tab:
                     trace = last_message['trace']
                     st.markdown(f"**{last_message['mode']}** · {len(trace)} 次调用")
                     show_workflow(last_message['workflow'], compact=True)
+                    audit=next((n['detail'] for n in reversed(last_message['workflow']) if n['name']=='fact_check'),None)
+                    if audit:
+                        with st.expander('事实与引用校验 · '+('已修正' if audit.get('corrected') else '已核对')):
+                            st.write(audit.get('method',''))
+                            for issue in audit.get('issues',[]): st.write('• '+issue)
+                            st.caption(audit.get('scope',''))
                     for event in trace:
                         marker = '✓' if event['status'] == '成功' else '✗'
                         st.markdown(f"{marker} **{TOOL_LABELS.get(event['name'],event['name'])}**")
@@ -415,6 +428,9 @@ with compare_tab:
             st.dataframe(pd.DataFrame([{'方案': p['title'], '游戏变化': p.get('gains',{}).get('gaming'),
                                        '创作变化': p.get('gains',{}).get('creator'), '升级变化': p.get('gains',{}).get('upgrade'),
                                        '更换件数': sum(r['status']=='更换' for r in p.get('changes',[]))} for p in plans]), hide_index=True, width='stretch')
+
+with editor_tab:
+    editor_page(session_id,latest)
 
 with upgrade_tab:
     st.markdown('### 旧电脑升级顾问')
@@ -530,6 +546,9 @@ with workflow_tab:
         show_workflow(workflow_messages[selected_run]['workflow'])
     else:
         show_workflow([])
+
+with monitor_tab:
+    monitor_page(session_id)
 
 with knowledge_tab:
     st.markdown('### 硬件知识库与混合检索')

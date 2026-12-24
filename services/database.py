@@ -49,10 +49,14 @@ def initialize():
                 source TEXT NOT NULL, observed_on TEXT NOT NULL, created TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS knowledge_overlays(id TEXT PRIMARY KEY, filename TEXT NOT NULL,
                 content TEXT NOT NULL, enabled INTEGER NOT NULL, updated TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS clarifications(session_id TEXT PRIMARY KEY REFERENCES sessions(id),
+                state TEXT NOT NULL);
         ''')
         db.execute('BEGIN IMMEDIATE')
         if 'workflow' not in {r['name'] for r in db.execute('PRAGMA table_info(messages)')}:
             db.execute("ALTER TABLE messages ADD COLUMN workflow TEXT NOT NULL DEFAULT '[]'")
+        if 'telemetry' not in {r['name'] for r in db.execute('PRAGMA table_info(messages)')}:
+            db.execute("ALTER TABLE messages ADD COLUMN telemetry TEXT NOT NULL DEFAULT '{}'")
         with CATALOG_PATH.open(encoding='utf-8', newline='') as file:
             rows = []
             for row in csv.DictReader(file):
@@ -157,27 +161,61 @@ def save_profile(session_id, patch):
     return profile
 
 
-def add_message(session_id, role, content, trace=None, mode='', workflow=None):
+def clarification(session_id):
+    with connect() as db:
+        row = db.execute('SELECT state FROM clarifications WHERE session_id=?', (session_id,)).fetchone()
+        return json.loads(row['state']) if row else None
+
+
+def save_clarification(session_id, state):
+    with connect() as db:
+        if state is None:
+            db.execute('DELETE FROM clarifications WHERE session_id=?', (session_id,))
+        else:
+            db.execute('INSERT INTO clarifications VALUES (?,?) ON CONFLICT(session_id) DO UPDATE SET state=excluded.state',
+                       (session_id, json.dumps(state, ensure_ascii=False)))
+
+
+def add_message(session_id, role, content, trace=None, mode='', workflow=None, telemetry=None):
     with connect() as db:
         if role == 'user':
             first = db.execute('SELECT 1 FROM messages WHERE session_id=? LIMIT 1', (session_id,)).fetchone()
             if not first:
                 db.execute('UPDATE sessions SET title=? WHERE id=?', (content[:22], session_id))
-        db.execute('INSERT INTO messages(session_id,role,content,created,trace,mode,workflow) VALUES (?,?,?,?,?,?,?)',
+        db.execute('INSERT INTO messages(session_id,role,content,created,trace,mode,workflow,telemetry) VALUES (?,?,?,?,?,?,?,?)',
                    (session_id, role, content, now(), json.dumps(trace or [], ensure_ascii=False), mode,
-                    json.dumps(workflow or [], ensure_ascii=False)))
+                    json.dumps(workflow or [], ensure_ascii=False), json.dumps(telemetry or {}, ensure_ascii=False)))
         db.execute('UPDATE sessions SET updated=? WHERE id=?', (now(), session_id))
 
 
 def history(session_id):
     with connect() as db:
-        return [dict(row) | {'trace': json.loads(row['trace']), 'workflow': json.loads(row['workflow'])} for row in db.execute(
+        return [dict(row) | {'trace': json.loads(row['trace']), 'workflow': json.loads(row['workflow']), 'telemetry': json.loads(row['telemetry'])} for row in db.execute(
             'SELECT * FROM messages WHERE session_id=? ORDER BY id', (session_id,))]
 
 
-def save_builds(session_id, data):
+def monitor_runs(session_id=None, limit=200):
+    where = ' AND m.session_id=?' if session_id else ''
+    args = (session_id, limit) if session_id else (limit,)
+    with connect() as db:
+        rows = db.execute('SELECT m.id,m.session_id,s.title,m.created,m.mode,m.trace,m.workflow,m.telemetry FROM messages m JOIN sessions s ON s.id=m.session_id WHERE m.role=\'assistant\''+where+' ORDER BY m.id DESC LIMIT ?', args)
+        return [dict(row) | {'trace':json.loads(row['trace']), 'workflow':json.loads(row['workflow']), 'telemetry':json.loads(row['telemetry'])} for row in rows]
+
+
+def save_builds(session_id, data, expected_revision=None, source_build=None, expected_profile=None):
     build_id = uuid4().hex[:12]
     with connect() as db:
+        if expected_revision is not None:
+            db.execute('BEGIN IMMEDIATE')
+            if db.execute("SELECT value FROM revisions WHERE name='catalog'").fetchone()[0] != expected_revision:
+                raise ValueError('目录价格已更新，请重新预览。')
+            latest=db.execute('SELECT id FROM builds WHERE session_id=? ORDER BY rowid DESC LIMIT 1',(session_id,)).fetchone()
+            if not latest or latest['id']!=source_build:
+                raise ValueError('当前配置已变化，请重新预览最新方案。')
+            saved=db.execute('SELECT profile FROM sessions WHERE id=?',(session_id,)).fetchone()
+            current=json.loads(saved['profile'])
+            if any(current.get(key)!=value for key,value in expected_profile.items()):
+                raise ValueError('用户画像已变化，请重新生成方案后编辑。')
         db.execute('INSERT INTO builds VALUES (?,?,?,?)',
                    (build_id, session_id, now(), json.dumps(data, ensure_ascii=False)))
     return build_id

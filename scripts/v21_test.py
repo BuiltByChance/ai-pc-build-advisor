@@ -63,7 +63,7 @@ def verify():
     file = export_pdf(saved)
     pages = PdfReader(BytesIO(file)).pages
     assert len(pages) >= 4 and '升级配件变化' in pages[1].extract_text()
-    assert 'AI 电脑装机顾问 V3.0' in pages[0].extract_text()
+    assert 'AI 电脑装机顾问 V3.1' in pages[0].extract_text()
     workbook = load_workbook(BytesIO(export_xlsx(saved)))
     assert len(workbook.sheetnames)==7
     assert workbook['装机方案总览']['B6'].value == saved['plans'][0]['pricing']['total']
