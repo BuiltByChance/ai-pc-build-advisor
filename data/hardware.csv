@@ -1,0 +1,53 @@
+id,category,name,price,game,creator,socket,memory,form,watts,length,height,connectors,capacity,notes
+C01,cpu,AMD Ryzen 5 5500,479,48,43,AM4,,,65,,,,,6核12线程
+C02,cpu,AMD Ryzen 5 5600,599,58,51,AM4,,,65,,,,,6核12线程
+C03,cpu,AMD Ryzen 7 5700X,899,67,71,AM4,,,65,,,,,8核16线程
+C04,cpu,AMD Ryzen 5 7500F,799,75,63,AM5,,,65,,,,,6核12线程
+C05,cpu,AMD Ryzen 5 7600,999,78,68,AM5,,,65,,,,,6核12线程
+C06,cpu,AMD Ryzen 7 7700,1499,87,89,AM5,,,65,,,,,8核16线程
+C07,cpu,Intel Core i3-12100F,459,50,36,LGA1700,,,89,,,,,4核8线程
+C08,cpu,Intel Core i5-12400F,679,61,56,LGA1700,,,117,,,,,6核12线程
+C09,cpu,Intel Core i5-13400F,949,71,76,LGA1700,,,148,,,,,10核16线程
+C10,cpu,Intel Core i5-13600KF,1499,85,92,LGA1700,,,181,,,,,14核20线程
+C11,cpu,AMD Ryzen 7 7800X3D,2299,100,84,AM5,,,120,,,,,8核16线程
+M01,motherboard,A520M DDR4 主板,329,0,0,AM4,DDR4,mATX,,,,,1,基础型
+M02,motherboard,B550M DDR4 主板,459,0,0,AM4,DDR4,mATX,,,,,2,双M.2槽
+M03,motherboard,B650M DDR5 主板,679,0,0,AM5,DDR5,mATX,,,,,2,AM5平台
+M04,motherboard,B650 ATX DDR5 主板,899,0,0,AM5,DDR5,ATX,,,,,3,扩展型
+M05,motherboard,H610M DDR4 主板,349,0,0,LGA1700,DDR4,mATX,,,,,1,基础型
+M06,motherboard,B760M DDR4 主板,559,0,0,LGA1700,DDR4,mATX,,,,,2,DDR4版本
+M07,motherboard,B760M DDR5 主板,649,0,0,LGA1700,DDR5,mATX,,,,,2,DDR5版本
+M08,motherboard,Z790 ATX DDR5 主板,1099,0,0,LGA1700,DDR5,ATX,,,,,3,扩展型
+G01,gpu,AMD Radeon RX 6600 8GB,999,49,40,,,,132,193,,1,8,1080P入门
+G02,gpu,AMD Radeon RX 6650 XT 8GB,1299,57,43,,,,176,240,,1,8,1080P游戏
+G03,gpu,NVIDIA GeForce RTX 3060 12GB,1599,54,67,,,,170,242,,1,12,12GB显存
+G04,gpu,NVIDIA GeForce RTX 4060 8GB,1799,67,73,,,,115,250,,1,8,1080P游戏
+G05,gpu,AMD Radeon RX 7600 8GB,1499,63,52,,,,165,242,,1,8,1080P游戏
+G06,gpu,AMD Radeon RX 7700 XT 12GB,2499,83,68,,,,245,280,,2,12,1440P游戏
+G07,gpu,NVIDIA GeForce RTX 4060 Ti 16GB,2899,80,90,,,,165,267,,1,16,创作与游戏
+G08,gpu,AMD Radeon RX 7800 XT 16GB,3199,94,76,,,,263,320,,2,16,1440P游戏
+G09,gpu,NVIDIA GeForce RTX 4070 SUPER 12GB,4099,100,100,,,,220,300,,2,12,高性能游戏
+G10,gpu,NVIDIA GeForce RTX 3050 6GB,899,36,39,,,,70,180,,0,6,低功耗入门
+R01,ram,DDR4 16GB (2×8GB) 3200,189,4,5,,DDR4,,,,,,16,双通道
+R02,ram,DDR4 32GB (2×16GB) 3200,329,7,13,,DDR4,,,,,,32,双通道
+R03,ram,DDR4 64GB (2×32GB) 3200,639,8,19,,DDR4,,,,,,64,双通道
+R04,ram,DDR5 16GB (2×8GB) 5600,269,5,6,,DDR5,,,,,,16,双通道
+R05,ram,DDR5 32GB (2×16GB) 6000,449,9,15,,DDR5,,,,,,32,双通道
+R06,ram,DDR5 64GB (2×32GB) 6000,799,10,21,,DDR5,,,,,,64,双通道
+S01,ssd,NVMe M.2 500GB SSD,189,1,2,,,,,,,,500,系统盘
+S02,ssd,NVMe M.2 1TB SSD,329,4,6,,,,,,,,1000,通用游戏盘
+S03,ssd,NVMe M.2 2TB SSD,599,6,12,,,,,,,,2000,大容量游戏和项目盘
+S04,ssd,NVMe M.2 4TB SSD,1099,7,15,,,,,,,,4000,素材存储
+P01,psu,450W 80Plus 铜牌电源,189,0,0,,,,450,,,1,,ATX电源
+P02,psu,550W 80Plus 铜牌电源,269,0,0,,,,550,,,2,,ATX电源
+P03,psu,650W 80Plus 金牌电源,369,0,0,,,,650,,,2,,ATX电源
+P04,psu,750W 80Plus 金牌电源,469,0,0,,,,750,,,3,,ATX电源
+P05,psu,850W 80Plus 金牌电源,599,0,0,,,,850,,,3,,ATX电源
+K01,case,紧凑 mATX 机箱,129,0,0,,,mATX,,240,145,,,紧凑型
+K02,case,标准 mATX 网孔机箱,199,0,0,,,mATX,,330,160,,,风道型
+K03,case,标准 ATX 网孔机箱,269,0,0,,,ATX|mATX,,350,165,,,通用型
+K04,case,宽体 ATX 机箱,399,0,0,,,ATX|mATX,,390,180,,,扩展型
+H01,cooler,单塔 4热管 散热器,79,0,0,AM4|AM5|LGA1700,,,120,,148,,,风冷
+H02,cooler,双塔 6热管 散热器,159,0,0,AM4|AM5|LGA1700,,,200,,157,,,风冷
+H03,cooler,紧凑型 4热管 散热器,89,0,0,AM4|AM5|LGA1700,,,100,,135,,,风冷
+H04,cooler,高性能双塔散热器,239,0,0,AM4|AM5|LGA1700,,,250,,165,,,风冷
