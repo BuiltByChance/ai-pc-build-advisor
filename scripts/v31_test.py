@@ -71,5 +71,5 @@ def verify():
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory(prefix='pc-advisor-v31-test-') as directory:
-        env=os.environ|{'PC_ADVISOR_RUNTIME':directory,'EMBEDDING_MODE':'local'}
+        env=os.environ|{'PC_ADVISOR_BASELINE_CATALOG':'1', 'PC_ADVISOR_RUNTIME':directory,'EMBEDDING_MODE':'local'}
         subprocess.run([sys.executable,'-c','from scripts.v31_test import verify; verify()'],env=env,check=True)

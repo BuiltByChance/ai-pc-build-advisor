@@ -93,5 +93,5 @@ assert d.build_history('upgrade-test')[0]['data']['upgrade_mode']
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(prefix='pc-advisor-v21-test-') as directory:
-        env = os.environ | {'PC_ADVISOR_RUNTIME':directory, 'EMBEDDING_MODE':'local'}
+        env = os.environ | {'PC_ADVISOR_BASELINE_CATALOG':'1', 'PC_ADVISOR_RUNTIME':directory, 'EMBEDDING_MODE':'local'}
         subprocess.run([sys.executable, '-c', 'from scripts.v21_test import verify; verify()'], env=env, check=True)

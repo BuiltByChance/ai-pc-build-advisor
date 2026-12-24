@@ -9,7 +9,7 @@ import streamlit as st
 import altair as alt
 
 from config.constants import CATEGORIES
-from config.settings import CATALOG_VERSION, PRICE_LABEL, VERSION, model_settings, provider_name
+from config.settings import CATALOG_VERSION, PRICE_LABEL, VERSION, REAL_CATALOG_DIR, USE_REAL_CATALOG, model_settings, provider_name
 from services import database, hardware_service, rag_service
 from services.advisor import answer
 from services.export_service import export_xlsx
@@ -616,6 +616,39 @@ with catalog_tab:
     frame = pd.DataFrame([{'ID': p['id'], '分类': CATEGORIES[p['category']], '型号': p['name'], '参考价/元': p['price'],
                            '价格来源': p['price_source'], '采集日期': p['price_date'], '插槽': p['socket'], '内存': p['memory'], '功耗/容量 W': p['watts'] or None, '说明': p['notes']} for p in parts])
     st.dataframe(frame, hide_index=True, width='stretch')
+
+    if USE_REAL_CATALOG:
+        st.markdown('### 真实市场硬件数据')
+        st.caption('Pricify 开放数据 · 美国零售市场 2026-W41 至 W51 · 按 SKU 去重保留最近一周记录。'
+                   '人民币列统一按 2026-12-18 中间价 6.7060 折算，空白表示该周无价格。下方目录用于查询参考。')
+        market = pd.read_csv(REAL_CATALOG_DIR / 'market_latest.csv', dtype={'part_number': str, 'upc': str})
+        labels = CATEGORIES | {'hdd': '机械硬盘 / 外置硬盘', 'ecc': '服务器 ECC 内存'}
+        x1, x2 = st.columns([1, 2])
+        mc = x1.selectbox('真实市场分类', [''] + sorted(market['category'].unique()),
+                          format_func=lambda value: labels.get(value, '全部'))
+        mk = x2.text_input('搜索真实型号 / 品牌 / SKU', placeholder='9800X3D、Samsung、DUAL-RTX5060')
+        shown = market
+        if mc:
+            shown = shown[shown['category'] == mc]
+        if mk.strip():
+            from services.hardware_service import normalize
+            query = normalize(mk)
+            mask = shown[['name', 'maker', 'part_number']].fillna('').apply(
+                lambda column: column.map(lambda value: query in normalize(str(value)))).any(axis=1)
+            shown = shown[mask]
+        st.caption(f'共 {len(market):,} 个市场条目 · 当前显示 {len(shown):,} 条 · 可通过来源链接核查')
+        shown = shown.assign(category=shown['category'].map(labels))
+        columns = {'category': '分类', 'name': '真实型号', 'maker': '品牌', 'part_number': 'SKU',
+                   'observed_on': '记录日期', 'price_usd': '美元参考价', 'price_cny_ref': '人民币折算',
+                   'lowest_store': '报价商家', 'source_url': '来源链接'}
+        st.dataframe(shown[list(columns)].rename(columns=columns), hide_index=True, width='stretch',
+                     column_config={'来源链接': st.column_config.LinkColumn('来源链接')})
+        st.download_button('下载完整真实硬件数据 CSV', (REAL_CATALOG_DIR / 'market_latest.csv').read_bytes(),
+                           file_name='真实硬件目录-2026W51.csv', mime='text/csv', on_click='ignore')
+        with st.expander('详细规格数据（TechFuelHQ）'):
+            spec = pd.read_csv(REAL_CATALOG_DIR / 'verified_specs.csv')
+            st.dataframe(spec, hide_index=True, width='stretch',
+                         column_config={'source_url': st.column_config.LinkColumn('规格来源')})
 
 with catalog_admin_tab:
     catalog_page(all_parts)

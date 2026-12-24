@@ -89,5 +89,5 @@ assert d.get_profile('smoke')['demand']['resolution']=='1440p'
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(prefix='pc-advisor-test-') as directory:
         # Chroma 在 Windows 上持有文件句柄，使用子进程确保测试完成后可以清理。
-        env = os.environ | {'PC_ADVISOR_RUNTIME': directory}
+        env = os.environ | {'PC_ADVISOR_BASELINE_CATALOG':'1', 'PC_ADVISOR_RUNTIME': directory}
         subprocess.run([sys.executable, '-c', 'from scripts.smoke_test import verify; verify()'], env=env, check=True)

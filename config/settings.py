@@ -12,10 +12,12 @@ DATABASE = RUNTIME / 'advisor.db'
 CHECKPOINT_DB = RUNTIME / 'agent_checkpoints.db'
 KB_SOURCE_DIR = ROOT / 'data' / 'kb'
 CATALOG_PATH = ROOT / 'data' / 'hardware.csv'
+REAL_CATALOG_DIR = ROOT / 'data' / 'real_catalog'
+USE_REAL_CATALOG = os.getenv('PC_ADVISOR_BASELINE_CATALOG') != '1'
 PERSIST_DIRECTORY = RUNTIME / 'vector_db'
-PRICE_LABEL = '目录参考价 · 来源与采集日期可管理 · 非实时电商报价'
+PRICE_LABEL = '目录参考价 · 美国零售价按汇率换算及课程参考价 · 非中国大陆实时电商报价'
 VERSION = '3.1.0'
-CATALOG_VERSION = '2026-12-24 · 基础课堂参考目录'
+CATALOG_VERSION = '2026-W51 · 真实硬件数据快照' if USE_REAL_CATALOG else '2026-12-24 · 基础课堂参考目录'
 
 
 def provider_name():

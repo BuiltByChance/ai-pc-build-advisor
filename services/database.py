@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from uuid import uuid4
 
-from config.settings import CATALOG_PATH, DATABASE
+from config.settings import CATALOG_PATH, DATABASE, REAL_CATALOG_DIR, USE_REAL_CATALOG
 from config.constants import BOARD_CPU_LIMITS, GPU_PSU_MINIMUM
 from services.requirements import demand_profile
 from services.constraints import constraints_dict
@@ -71,6 +71,40 @@ def initialize():
         db.execute('''INSERT INTO price_history(hardware_id,price,source,observed_on,created)
                       SELECT h.id,h.price,m.source,m.observed_on,? FROM hardware h JOIN hardware_metadata m ON h.id=m.id
                       WHERE h.id NOT IN (SELECT hardware_id FROM price_history)''', (now(),))
+
+        if USE_REAL_CATALOG:
+            seed_real_catalog(db)
+
+
+def seed_real_catalog(db):
+    """Apply the dated public snapshot once, preserving user edits and retained IDs."""
+    from services.catalog_admin import NUMERIC, new_part, price_record
+
+    marker = 'public_market_2026w51'
+    if db.execute('SELECT 1 FROM revisions WHERE name=?', (marker,)).fetchone():
+        return
+    with (REAL_CATALOG_DIR / 'active_import.csv').open(encoding='utf-8-sig', newline='') as file:
+        for raw in csv.DictReader(file):
+            row = {key: int(value) if value and key in ('price', *NUMERIC) else value
+                   for key, value in raw.items()}
+            code, price, source, observed = price_record(row)
+            existing = db.execute('SELECT h.name,m.source FROM hardware h JOIN hardware_metadata m ON h.id=m.id WHERE h.id=?',
+                                  (code,)).fetchone()
+            if existing:
+                if row['category'] or existing['source'] != '课程参考目录':
+                    continue
+                db.execute('UPDATE hardware SET price=? WHERE id=?', (price, code))
+                db.execute('UPDATE hardware_metadata SET source=?,observed_on=? WHERE id=?', (source, observed, code))
+            else:
+                category, name, specs = new_part(row, code)
+                db.execute('INSERT INTO hardware VALUES (?,?,?,?,?)',
+                           (code, category, name, price, json.dumps(specs, ensure_ascii=False)))
+                db.execute('INSERT INTO hardware_metadata VALUES (?,?,?)', (code, source, observed))
+            db.execute('INSERT INTO price_history(hardware_id,price,source,observed_on,created) VALUES (?,?,?,?,?)',
+                       (code, price, source, observed, now()))
+    db.execute('INSERT INTO revisions VALUES (?,1)', (marker,))
+    bump_revision(db, 'catalog')
+
 
 
 def catalog():
