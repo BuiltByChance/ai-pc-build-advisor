@@ -40,7 +40,19 @@ def initialize():
                 content TEXT NOT NULL, created TEXT NOT NULL, trace TEXT NOT NULL, mode TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS builds(id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id),
                 created TEXT NOT NULL, data TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS revisions(name TEXT PRIMARY KEY, value INTEGER NOT NULL);
+            INSERT OR IGNORE INTO revisions VALUES ('catalog',0),('knowledge',0);
+            CREATE TABLE IF NOT EXISTS hardware_metadata(id TEXT PRIMARY KEY REFERENCES hardware(id),
+                source TEXT NOT NULL, observed_on TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS price_history(id INTEGER PRIMARY KEY AUTOINCREMENT,
+                hardware_id TEXT NOT NULL REFERENCES hardware(id), price INTEGER NOT NULL,
+                source TEXT NOT NULL, observed_on TEXT NOT NULL, created TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS knowledge_overlays(id TEXT PRIMARY KEY, filename TEXT NOT NULL,
+                content TEXT NOT NULL, enabled INTEGER NOT NULL, updated TEXT NOT NULL);
         ''')
+        db.execute('BEGIN IMMEDIATE')
+        if 'workflow' not in {r['name'] for r in db.execute('PRAGMA table_info(messages)')}:
+            db.execute("ALTER TABLE messages ADD COLUMN workflow TEXT NOT NULL DEFAULT '[]'")
         with CATALOG_PATH.open(encoding='utf-8', newline='') as file:
             rows = []
             for row in csv.DictReader(file):
@@ -49,14 +61,33 @@ def initialize():
                 specs['board_limit'] = BOARD_CPU_LIMITS.get(row['id'], 0)
                 specs['psu_minimum'] = GPU_PSU_MINIMUM.get(row['id'], 0)
                 rows.append((row['id'], row['category'], row['name'], int(row['price']), json.dumps(specs, ensure_ascii=False)))
-            db.executemany('''INSERT INTO hardware VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET
-                              category=excluded.category,name=excluded.name,price=excluded.price,specs=excluded.specs''', rows)
+            db.executemany('INSERT OR IGNORE INTO hardware VALUES (?,?,?,?,?)', rows)
+        db.execute('''INSERT INTO hardware_metadata SELECT id, '课程参考目录', '2026-12-24'
+                      FROM hardware WHERE id NOT IN (SELECT id FROM hardware_metadata)''')
+        db.execute('''INSERT INTO price_history(hardware_id,price,source,observed_on,created)
+                      SELECT h.id,h.price,m.source,m.observed_on,? FROM hardware h JOIN hardware_metadata m ON h.id=m.id
+                      WHERE h.id NOT IN (SELECT hardware_id FROM price_history)''', (now(),))
 
 
 def catalog():
     with connect() as db:
         return [dict(id=r['id'], category=r['category'], name=r['name'], price=r['price'],
-                     **json.loads(r['specs'])) for r in db.execute('SELECT * FROM hardware ORDER BY id')]
+                     price_source=r['source'], price_date=r['observed_on'], **json.loads(r['specs'])) for r in db.execute(
+                     'SELECT h.*,m.source,m.observed_on FROM hardware h LEFT JOIN hardware_metadata m ON h.id=m.id ORDER BY h.id')]
+
+
+def revision(name):
+    try:
+        with connect() as db:
+            return db.execute('SELECT value FROM revisions WHERE name=?', (name,)).fetchone()[0]
+    except sqlite3.OperationalError:
+        initialize()
+        with connect() as db:
+            return db.execute('SELECT value FROM revisions WHERE name=?', (name,)).fetchone()[0]
+
+
+def bump_revision(db, name):
+    db.execute('UPDATE revisions SET value=value+1 WHERE name=?', (name,))
 
 
 def create_session(title='新装机咨询', session_id=None):
@@ -126,20 +157,21 @@ def save_profile(session_id, patch):
     return profile
 
 
-def add_message(session_id, role, content, trace=None, mode=''):
+def add_message(session_id, role, content, trace=None, mode='', workflow=None):
     with connect() as db:
         if role == 'user':
             first = db.execute('SELECT 1 FROM messages WHERE session_id=? LIMIT 1', (session_id,)).fetchone()
             if not first:
                 db.execute('UPDATE sessions SET title=? WHERE id=?', (content[:22], session_id))
-        db.execute('INSERT INTO messages(session_id,role,content,created,trace,mode) VALUES (?,?,?,?,?,?)',
-                   (session_id, role, content, now(), json.dumps(trace or [], ensure_ascii=False), mode))
+        db.execute('INSERT INTO messages(session_id,role,content,created,trace,mode,workflow) VALUES (?,?,?,?,?,?,?)',
+                   (session_id, role, content, now(), json.dumps(trace or [], ensure_ascii=False), mode,
+                    json.dumps(workflow or [], ensure_ascii=False)))
         db.execute('UPDATE sessions SET updated=? WHERE id=?', (now(), session_id))
 
 
 def history(session_id):
     with connect() as db:
-        return [dict(row) | {'trace': json.loads(row['trace'])} for row in db.execute(
+        return [dict(row) | {'trace': json.loads(row['trace']), 'workflow': json.loads(row['workflow'])} for row in db.execute(
             'SELECT * FROM messages WHERE session_id=? ORDER BY id', (session_id,))]
 
 

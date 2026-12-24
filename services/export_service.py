@@ -50,14 +50,14 @@ def export_xlsx(data, strategy=None):
     summary = wb.active
     summary.title = '装机方案总览'
     summary.merge_cells('A1:I1')
-    summary['A1'] = 'AI 电脑装机顾问 V2.1 · ' + ('升级方案' if data.get('upgrade_mode') else '配置方案')
+    summary['A1'] = 'AI 电脑装机顾问 V3.0 · ' + ('升级方案' if data.get('upgrade_mode') else '配置方案')
     summary['A1'].font = Font(name='Microsoft YaHei', size=20, bold=True, color=NAVY)
     summary.row_dimensions[1].height = 35
     demand = data.get('demand', {})
     summary.append(['新购预算', data['budget'], '分辨率', RESOLUTIONS.get(demand.get('resolution'), '未填写'),
                     '用途', WORKLOADS.get(demand.get('workload'), data.get('usage', ''))])
     summary['B2'].number_format = CURRENCY
-    summary.append(['数据说明', data.get('catalog_version', CATALOG_VERSION), PRICE_LABEL])
+    summary.append(['数据说明', data.get('catalog_version', CATALOG_VERSION), PRICE_LABEL + f" · 目录修订 {data.get('catalog_revision', 0)}"])
     summary.merge_cells('C3:I3')
     summary.append(['所有指标为课程相对评分，非实测帧率；实物选购请核对具体 SKU 与厂商规格。'])
     summary.merge_cells('A4:I4')
@@ -85,15 +85,15 @@ def export_xlsx(data, strategy=None):
 
     for i, plan in enumerate(plans, 1):
         sheet = wb.create_sheet(f'{i}-{plan["title"]}')
-        sheet.merge_cells('A1:F1')
+        sheet.merge_cells('A1:H1')
         sheet['A1'] = plan['title'] + ' · 配件清单'
         sheet['A1'].font = Font(name='Microsoft YaHei', size=17, bold=True, color=NAVY)
         sheet.row_dimensions[1].height = 32
-        sheet.append(['ID', '配件类别', '型号', '参考单价（元）', '新购支出（元）', '采购状态'])
+        sheet.append(['ID', '配件类别', '型号', '参考单价（元）', '新购支出（元）', '采购状态', '价格来源', '采集日期'])
         format_header(sheet, 2)
         for item in plan['pricing']['items']:
             sheet.append([item['id'], item['category'], item['name'], item['reference_price'], item['cost'],
-                          '已有' if item['owned'] else '新购'])
+                          '已有' if item['owned'] else '新购', item.get('price_source'), item.get('price_date')])
             if item['owned']:
                 for cell in sheet[sheet.max_row]:
                     cell.fill = PatternFill('solid', fgColor=GREEN)
@@ -105,8 +105,8 @@ def export_xlsx(data, strategy=None):
             cell.fill = PatternFill('solid', fgColor=GRAY)
             cell.font = Font(name='Microsoft YaHei', bold=True, color=NAVY, size=11)
         sheet.freeze_panes = 'C3'
-        sheet.auto_filter.ref = f'A2:F{total_row-1}'
-        widths(sheet, (13, 20, 39, 19, 19, 14))
+        sheet.auto_filter.ref = f'A2:H{total_row-1}'
+        widths(sheet, (13, 20, 39, 19, 19, 14, 28, 16))
         sheet.append(['推荐依据', plan['reason']])
         sheet.merge_cells(start_row=sheet.max_row, start_column=2, end_row=sheet.max_row, end_column=6)
         for warning in plan.get('warnings', []):
@@ -136,6 +136,12 @@ def export_xlsx(data, strategy=None):
         widths(check, (31, 18, 75))
         check.freeze_panes = 'A2'
 
+    # Imported reference sources and SKU names are literal data, not workbook formulas.
+    for worksheet in wb.worksheets:
+        for row in worksheet.iter_rows():
+            for cell in row:
+                if cell.data_type == 'f':
+                    cell.data_type = 's'
     buffer = BytesIO()
     wb.save(buffer)
     return buffer.getvalue()

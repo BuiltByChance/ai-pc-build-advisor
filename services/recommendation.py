@@ -4,8 +4,8 @@ from itertools import product
 
 from config.constants import CATEGORIES, STRATEGIES
 from config.settings import CATALOG_VERSION
-from services.database import catalog
-from services.hardware_service import calculate_price, check_parts, power_requirement, resolve_parts
+from services.database import catalog, revision
+from services.hardware_service import quote_parts, check_parts, power_requirement, resolve_parts
 from services.requirements import RESOLUTIONS, WORKLOADS, demand_profile, targets
 from services.constraints import constraints_dict, describe_constraints, meets_constraint, preference_bonus
 
@@ -65,6 +65,7 @@ def optimize_builds(budget, owned_ids=None, usage='', demand=None, constraints=N
     demand = demand or demand_profile(usage)
     goal = targets(demand)
     rules = constraints_dict(constraints)
+    catalog_revision = revision('catalog')
     available_budget = max(0, budget - rules['reserve'])
     owned_parts = resolve_parts(owned_ids or [])
     owned = {p['id'] for p in owned_parts}
@@ -77,7 +78,7 @@ def optimize_builds(budget, owned_ids=None, usage='', demand=None, constraints=N
     base = {'budget': budget, 'purchase_budget': available_budget, 'usage': usage, 'demand': demand, 'targets': goal,
             'owned_ids': sorted(owned), 'constraints': rules, 'constraint_labels': describe_constraints(rules),
             'upgrade_mode': upgrade_mode, 'replaceable_ids': sorted(unlocked), 'baseline': baseline,
-            'catalog_version': CATALOG_VERSION, 'minimum_budget': None,
+            'catalog_version': CATALOG_VERSION, 'catalog_revision': catalog_revision, 'minimum_budget': None,
             'search_stats': {'compatible_candidates': 0, 'affordable_candidates': 0}}
     if upgrade_mode and baseline['missing']:
         return base | {'plans': [], 'message': '升级前请补齐旧电脑的' + '、'.join(baseline['missing']) + '型号，以免把已有配件误算为新购。'}
@@ -204,7 +205,7 @@ def optimize_builds(budget, owned_ids=None, usage='', demand=None, constraints=N
         ids = [p['id'] for p in parts]
         selected_ids.add(tuple(ids))
         selected_cores.add(tuple(ids[i] for i in (0, 2, 3, 4)))
-        pricing = calculate_price(ids, list(owned), budget)
+        pricing = quote_parts(parts, list(owned), budget)
         report = check_parts(parts)
         assert report['status'] == '基础规则通过' and pricing['within_budget'] and pricing['total'] <= available_budget
         reasons = {'gaming': f"针对 {RESOLUTIONS[demand['resolution']]} {'电竞高刷' if demand['workload'] == 'esports' else '游戏'}平衡 CPU / 显卡，限制过度配置",

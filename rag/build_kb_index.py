@@ -9,20 +9,26 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_chroma import Chroma
 
 from config.llm_factory import get_embeddings_model, preferred_embedding_mode
-from config.settings import KB_SOURCE_DIR, PERSIST_DIRECTORY
+from config.settings import PERSIST_DIRECTORY
+from services.database import revision
+from services.knowledge_admin import active_documents
 
 
-@lru_cache(maxsize=1)
-def load_chunks():
+def load_chunks(version=None):
+    return _load_chunks(revision('knowledge') if version is None else version)
+
+
+@lru_cache(maxsize=4)
+def _load_chunks(version):
     chunks = []
     splitter = RecursiveCharacterTextSplitter(chunk_size=420, chunk_overlap=65,
                                               separators=['\n\n', '\n', '。', ' ', ''])
-    files = sorted(KB_SOURCE_DIR.glob('*.md'))
-    if not files:
+    docs = active_documents()
+    if not docs:
         raise RuntimeError('知识库没有 Markdown 文档')
-    for path in files:
-        content = path.read_text(encoding='utf-8')
-        title = next((line[2:].strip() for line in content.splitlines() if line.startswith('# ')), path.stem)
+    for doc in docs:
+        content = doc['content']
+        title = next((line[2:].strip() for line in content.splitlines() if line.startswith('# ')), doc['filename'])
         sections = re.split(r'(?m)^##\s+', content)
         for index, section in enumerate(sections):
             if index == 0:
@@ -33,15 +39,15 @@ def load_chunks():
             if not body.strip():
                 continue
             for chunk_no, text in enumerate(splitter.split_text(body.strip()), 1):
-                citation = f'{path.stem.split("-")[0]}-{index:02d}-{chunk_no:02d}'
+                citation = f'{doc["id"]}-{index:02d}-{chunk_no:02d}'
                 chunks.append(Document(page_content=f'{title}\n{heading}\n{text}', metadata={
-                    'source': path.name, 'title': title, 'section': heading.strip(), 'citation': citation}))
+                    'source': doc['filename'], 'title': title, 'section': heading.strip(), 'citation': citation}))
     return chunks
 
 
-def build_and_save_index(mode=None):
+def build_and_save_index(mode=None, version=None):
     mode = mode or preferred_embedding_mode()
-    chunks = load_chunks()
+    chunks = load_chunks(version)
     signature = hashlib.sha256(f'v2-section-chunks:{mode}'.encode())
     if mode == 'dashscope':
         signature.update((os.getenv('DASHSCOPE_EMB_MODEL') or 'text-embedding-v4').encode())

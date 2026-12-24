@@ -74,6 +74,28 @@ def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', ra
         return record('compare_hardware', {'ids': ids}, lambda: compare_hardware_service(ids, database.get_profile(session_id)['owned_ids']))
 
     @tool
+    def diagnose_pc(ids: list[str] | None = None, budget: int | None = None, replaceable_ids: list[str] | None = None,
+                    resolution: str | None = None, workload: str | None = None) -> str:
+        """诊断当前已有或指定配件的相对 CPU/GPU 匹配、容量、供电和兼容性；指定升级预算时返回预算内升级路径。"""
+        from services.diagnosis import diagnose_build
+        from services.requirements import RESOLUTIONS, WORKLOADS
+        args = {'ids': ids, 'budget': budget, 'replaceable_ids': replaceable_ids, 'resolution': resolution, 'workload': workload}
+        def execute():
+            profile = database.get_profile(session_id)
+            demand = profile['demand'].copy()
+            if resolution is not None:
+                if resolution not in RESOLUTIONS:
+                    raise ValueError('未知分辨率。')
+                demand['resolution'] = resolution
+            if workload is not None:
+                if workload not in WORKLOADS:
+                    raise ValueError('未知用途。')
+                demand['workload'] = workload
+            chosen = ids if ids is not None else profile['owned_ids']
+            return diagnose_build(chosen, demand, budget, replaceable_ids, profile['constraints'])
+        return record('diagnose_pc', args, execute)
+
+    @tool
     def recommend_builds() -> str:
         """读取当前持久化画像，生成并保存预算内的游戏优先、均衡与性价比方案。返回真实配件 ID、价格和兼容性摘要。"""
         def execute():
@@ -154,4 +176,4 @@ def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', ra
         return record('export_build', {'strategy': strategy, 'file_format': file_format}, execute)
 
     return [get_user_profile, search_hardware_knowledge, query_hardware, update_profile, set_build_constraints, configure_upgrade,
-            recommend_builds, calculate_price, check_compatibility, compare_hardware, compare_builds, export_build]
+            recommend_builds, calculate_price, check_compatibility, compare_hardware, compare_builds, export_build, diagnose_pc]

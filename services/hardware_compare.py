@@ -70,4 +70,4 @@ def compare_hardware(ids, owned_ids=None):
         row['compatibility'] = check_parts(existing + [p]) if existing else None
         rows.append(row)
     return {'category': CATEGORIES[category], 'parts': rows,
-            'price_note': '课程参考价和相对评分，兼容性基于已登记其他配件；待补齐时只能判断当前已知规则。'}
+            'price_note': '目录参考价和课堂相对评分，兼容性基于已登记其他配件；待补齐时只能判断当前已知规则。'}

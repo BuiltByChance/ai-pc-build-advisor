@@ -19,8 +19,9 @@ from services.hardware_compare import compare_hardware
 from services.rag_evaluation import evaluate_rag, sample_questions
 from services.requirements import RESOLUTIONS, WORKLOADS
 from rag.build_kb_index import load_chunks
+from ui_v3 import catalog_page, diagnosis_page, knowledge_page, show_workflow, workflow_badges
 
-st.set_page_config(page_title='AI 装机顾问 V2.1', page_icon='🖥️', layout='wide', initial_sidebar_state='auto')
+st.set_page_config(page_title='AI 装机与升级顾问 V3.0', page_icon='🖥️', layout='wide', initial_sidebar_state='auto')
 st.markdown('''<style>
     .block-container {max-width: 1700px; padding-top: 1.2rem; padding-bottom: 3rem;}
     [data-testid="stSidebar"] {background: #111E33;}
@@ -73,7 +74,7 @@ if requested not in ids:
     requested = ids[0]
 
 with st.sidebar:
-    st.markdown('<div class="brand">▣ &nbsp;AI 装机顾问</div><div class="brand-sub">V2.1 · LangChain 装机与升级工作台</div>', unsafe_allow_html=True)
+    st.markdown('<div class="brand">▣ &nbsp;AI 装机顾问</div><div class="brand-sub">V3.0 · LangChain / LangGraph</div>', unsafe_allow_html=True)
     if st.button('＋ 新装机咨询', width='stretch'):
         st.query_params['session'] = database.create_session()
         st.session_state.pop('session_selector', None)
@@ -137,8 +138,8 @@ with st.sidebar:
     st.divider()
     st.caption('数据保存在本机 SQLite，重新打开网页后仍可继续咨询。')
 
-st.markdown('''<div class="hero"><div class="eyebrow">PC BUILD ADVISOR · V2.1</div>
-<h1>从首次装机，到精准升级。</h1><p>个性化约束 · 多目标推荐 · 单品对比 · 实时 Agent · RAG 评估</p></div>''', unsafe_allow_html=True)
+st.markdown('''<div class="hero"><div class="eyebrow">PC BUILD ADVISOR · V3.0</div>
+<h1>从智能装机，到整机诊断。</h1><p>多目标推荐 · LangGraph 工作流 · 瓶颈诊断 · RAG 与硬件目录管理</p></div>''', unsafe_allow_html=True)
 
 builds = database.build_history(session_id)
 latest = builds[0] if builds else None
@@ -155,7 +156,7 @@ TOOL_LABELS = {'get_user_profile': '读取历史记忆', 'update_profile': '保�
                'set_build_constraints': '应用装机约束', 'configure_upgrade': '设置旧机与可换配件', 'compare_hardware': '对比硬件单品',
                'recommend_builds': '优化多套配置', 'calculate_price': '复核预算与价格',
                'check_compatibility': '执行兼容性检测', 'compare_builds': '对比历史与当前方案',
-               'export_build': '生成配置清单'}
+               'export_build': '生成配置清单', 'diagnose_pc': '整机瓶颈诊断'}
 
 
 def show_sources(sources):
@@ -172,9 +173,11 @@ def run_with_progress(session, question, mode, target=None):
     events = Queue()
     current = {}
     with (target.container() if target is not None else nullcontext()), st.status('正在执行装机工作流…', expanded=True) as status:
+        workflow_slot = st.empty()
         display = st.empty()
         with ThreadPoolExecutor(max_workers=1) as executor:
-            future = executor.submit(answer, session, question, mode, events.put)
+            future = executor.submit(answer, session, question, mode, events.put,
+                                     lambda event: events.put(event | {'kind': 'workflow'}))
             while not future.done() or not events.empty():
                 try:
                     event = events.get(timeout=.15)
@@ -182,10 +185,16 @@ def run_with_progress(session, question, mode, target=None):
                     continue
                 current[event['id']] = event
                 lines = []
+                workflow_events = []
                 for item in current.values():
                     marker = '✓' if item['status'] == '成功' else '✗' if item['status'] == '失败' else '⏳'
                     duration = f" · {item['ms']} ms" if 'ms' in item else ''
-                    lines.append(f"{marker} **{TOOL_LABELS.get(item['name'], item['name'])}** · {item['origin']}{duration}")
+                    if item.get('kind') == 'workflow':
+                        workflow_events.append(item)
+                    else:
+                        lines.append(f"{marker} **{TOOL_LABELS.get(item['name'], item['name'])}** · {item['origin']}{duration}")
+                if workflow_events:
+                    workflow_slot.markdown(workflow_badges(workflow_events), unsafe_allow_html=True)
                 display.markdown('\n\n'.join(lines))
             text, trace, actual_mode = future.result()
         status.update(label=f'{actual_mode} · {sum(e["status"] == "成功" for e in trace)}/{len(trace)} 个工具成功', state='complete', expanded=False)
@@ -229,6 +238,9 @@ def plan_view(plan, build_id, data):
                            '状态': '已有' if r['owned'] else '新购'} for r in pricing['items']])
     st.dataframe(frame, hide_index=True, width='stretch', height=320,
                  column_config={'新购/元': st.column_config.NumberColumn(format='¥%d')})
+    with st.expander('报价来源与日期'):
+        st.dataframe(pd.DataFrame([{'型号':r['name'],'参考价/元':r['reference_price'],'来源':r.get('price_source') or '历史参考目录',
+                                    '采集日期':r.get('price_date') or '未登记'} for r in pricing['items']]), hide_index=True, width='stretch')
     metrics = plan.get('metrics', {})
     if metrics:
         score_cols = st.columns(3)
@@ -264,7 +276,7 @@ def plan_view(plan, build_id, data):
                                   key=f'pdf-{build_id}-{plan["strategy"]}', width='stretch', on_click='ignore')
 
 
-chat_tab, compare_tab, upgrade_tab, product_tab, knowledge_tab, catalog_tab, history_tab = st.tabs(['装机工作台', '方案对比', '升级与约束', '硬件单品对比', 'RAG 知识库与评估', '硬件目录', '方案历史'])
+chat_tab, compare_tab, upgrade_tab, product_tab, diagnosis_tab, workflow_tab, knowledge_tab, kb_admin_tab, catalog_tab, catalog_admin_tab, history_tab = st.tabs(['装机工作台', '方案对比', '升级与约束', '硬件单品对比', '整机诊断', 'LangGraph 工作流', 'RAG 知识库与评估', '知识库管理', '硬件目录', '数据管理', '方案历史'])
 with chat_tab:
     left, right, execution = st.columns([1.03, 1.16, .74], gap='medium')
     with left:
@@ -295,12 +307,16 @@ with chat_tab:
         question = st.chat_input('例如：预算 5000 元，主要打游戏…', key='chat-' + session_id)
         if st.button('按当前升级 / 约束设置重新推荐', key='rebuild-current', width='stretch'):
             pending = '根据当前已保存的升级模式、装机约束和预算，重新推荐配置。' if profile['upgrade_mode'] else '根据当前已保存的装机约束和预算，重新推荐配置。'
+        if st.button('诊断当前电脑的瓶颈', key='diagnose-current', width='stretch'):
+            pending = '请诊断我的电脑瓶颈，并分析适合的升级路径。'
     with right:
         st.markdown('<div class="section">配置方案</div>', unsafe_allow_html=True)
         st.caption(PRICE_LABEL)
         if latest and not plans:
             st.warning(latest['data']['message'])
         elif plans:
+            if latest['data'].get('catalog_revision', 0) != database.revision('catalog'):
+                st.info('参考目录价格已更新。当前报告为历史快照，可重新推荐获取新价格。')
             if latest['data']['budget'] != profile['budget'] or sorted(latest['data']['owned_ids']) != sorted(profile['owned_ids']) or latest['data'].get('demand') != profile['demand'] or latest['data'].get('constraints') != profile['constraints'] or latest['data'].get('upgrade_mode', False) != profile['upgrade_mode'] or sorted(latest['data'].get('replaceable_ids', [])) != sorted(profile['replaceable_ids'] if profile['upgrade_mode'] else []):
                 st.info('用户画像已更新，当前展示上一次保存的方案。可在聊天中要求重新推荐。')
             stats = latest['data'].get('search_stats', {})
@@ -325,20 +341,22 @@ with chat_tab:
         st.caption('实时调用状态、输入和实际工具输出。')
         flow_slot = st.empty()
         if not (pending or question):
-            last_message = next((m for m in reversed(messages) if m['role'] == 'assistant' and m['trace']), None)
+            last_message = next((m for m in reversed(messages) if m['role'] == 'assistant' and (m['trace'] or m['workflow'])), None)
             with flow_slot.container(border=True):
                 if not last_message:
                     st.info('等待用户发起任务')
                 else:
                     trace = last_message['trace']
                     st.markdown(f"**{last_message['mode']}** · {len(trace)} 次调用")
+                    show_workflow(last_message['workflow'], compact=True)
                     for event in trace:
                         marker = '✓' if event['status'] == '成功' else '✗'
                         st.markdown(f"{marker} **{TOOL_LABELS.get(event['name'],event['name'])}**")
                         st.caption(f"{event.get('origin',last_message['mode'])} · {event['ms']} ms")
-                    event_id = st.selectbox('查看单次工具结果', range(len(trace)), format_func=lambda i: TOOL_LABELS.get(trace[i]['name'],trace[i]['name']), key=f'event-{last_message["id"]}')
-                    event = trace[event_id]
-                    st.json({'输入':event['args'],'结果':event['result']}, expanded=False)
+                    if trace:
+                        event_id = st.selectbox('查看单次工具结果', range(len(trace)), format_func=lambda i: TOOL_LABELS.get(trace[i]['name'],trace[i]['name']), key=f'event-{last_message["id"]}')
+                        event = trace[event_id]
+                        st.json({'输入':event['args'],'结果':event['result']}, expanded=False)
     if pending or question:
         run_with_progress(session_id, pending or question, mode, flow_slot)
         st.rerun()
@@ -500,9 +518,27 @@ with product_tab:
                     st.caption('待补齐：' + '、'.join(part['compatibility']['missing']) if part['compatibility']['missing'] else '已提供完整目录配件。')
         st.caption(result['price_note'])
 
+with diagnosis_tab:
+    diagnosis_page(session_id, profile, builds, all_parts)
+
+with workflow_tab:
+    st.markdown('### LangGraph 状态图与执行记录')
+    st.caption('绿色为已通过节点，黄色为降级，红色为失败，灰色为跳过或未经过。条件分支依照实际请求和校验结果执行。')
+    workflow_messages = [m for m in reversed(database.history(session_id)) if m.get('workflow')]
+    if workflow_messages:
+        selected_run = st.selectbox('历史工作流', range(len(workflow_messages)), format_func=lambda i: workflow_messages[i]['created'].replace('T',' ')+' · '+workflow_messages[i]['mode']+' · '+str(workflow_messages[i]['id']))
+        show_workflow(workflow_messages[selected_run]['workflow'])
+    else:
+        show_workflow([])
+
 with knowledge_tab:
     st.markdown('### 硬件知识库与混合检索')
     chunks = load_chunks()
+    current_revision = database.revision('knowledge')
+    if st.session_state.get('rag_revision') != current_revision:
+        st.session_state.pop('rag_result', None)
+        st.session_state.pop('rag_evaluation', None)
+        st.session_state['rag_revision'] = current_revision
     sources = sorted({d.metadata['source'] for d in chunks})
     stats_cols = st.columns(3)
     stats_cols[0].metric('知识文档', f'{len(sources)} 篇')
@@ -521,6 +557,7 @@ with knowledge_tab:
     st.divider()
     st.markdown('### RAG 检索质量评估')
     st.caption(f'{len(sample_questions())} 道人工标注题目，统一取 Top-4 知识块，比较真实关键词、向量和混合 RRF。')
+    st.caption(f'当前知识修订 {current_revision}。评估标注基于内置文档来源，编辑、停用或新增文档会影响评估结果。')
     evaluation_mode = st.radio('评估向量模式', ['local','dashscope'], format_func=lambda x:'本地向量（无需 API）' if x=='local' else '真实语义 Embedding', horizontal=True)
     if st.button('运行 30 题检索评估', type='primary'):
         with st.spinner('正在实际召回全部问题并计算指标…'):
@@ -546,6 +583,9 @@ with knowledge_tab:
             st.markdown(f"**{chunk.metadata['section']} [{chunk.metadata['citation']}]**")
             st.write(chunk.page_content)
 
+with kb_admin_tab:
+    knowledge_page()
+
 with catalog_tab:
     st.markdown('### 硬件参考目录')
     st.caption(CATALOG_VERSION + ' · ' + PRICE_LABEL + '。同型号不同 SKU 的尺寸、供电与价格可能变化。')
@@ -555,8 +595,11 @@ with catalog_tab:
     max_price = st.slider('参考价格上限（元）', 100, 5000, 5000, 100)
     parts = hardware_service.search_hardware(keyword, category, max_price)
     frame = pd.DataFrame([{'ID': p['id'], '分类': CATEGORIES[p['category']], '型号': p['name'], '参考价/元': p['price'],
-                           '插槽': p['socket'], '内存': p['memory'], '功耗/容量 W': p['watts'] or None, '说明': p['notes']} for p in parts])
+                           '价格来源': p['price_source'], '采集日期': p['price_date'], '插槽': p['socket'], '内存': p['memory'], '功耗/容量 W': p['watts'] or None, '说明': p['notes']} for p in parts])
     st.dataframe(frame, hide_index=True, width='stretch')
+
+with catalog_admin_tab:
+    catalog_page(all_parts)
 
 with history_tab:
     st.markdown('### 当前会话的配置历史')

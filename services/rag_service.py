@@ -7,6 +7,7 @@ from functools import lru_cache
 
 from config.llm_factory import preferred_embedding_mode
 from rag.build_kb_index import build_and_save_index, load_chunks
+from services.database import revision
 
 
 def tokenize(text):
@@ -21,16 +22,17 @@ def tokenize(text):
     return Counter(terms)
 
 
-@lru_cache(maxsize=1)
-def lexical_corpus():
-    chunks = load_chunks()
+@lru_cache(maxsize=4)
+def lexical_corpus(version):
+    chunks = load_chunks(version)
     terms = [tokenize(doc.page_content) for doc in chunks]
     frequency = Counter(term for counter in terms for term in counter)
     return chunks, terms, frequency
 
 
-def lexical_rank(question):
-    chunks, terms, frequency = lexical_corpus()
+def lexical_rank(question, version=None):
+    version = revision('knowledge') if version is None else version
+    chunks, terms, frequency = lexical_corpus(version)
     query = tokenize(question)
     def score(counter):
         return sum((1 + math.log(counter[term])) * math.log(1 + len(chunks) / (1 + frequency[term]))
@@ -39,17 +41,21 @@ def lexical_rank(question):
     return [doc.metadata['citation'] for doc, counts in ranked[:10] if score(counts) > 0]
 
 
-@lru_cache(maxsize=2)
-def _index(mode):
-    return build_and_save_index(mode)
+def _index(mode, version=None):
+    return _versioned_index(mode, revision('knowledge') if version is None else version)
+
+
+@lru_cache(maxsize=4)
+def _versioned_index(mode, version):
+    return build_and_save_index(mode, version)
 
 
 def _label(mode):
     return (os.getenv('DASHSCOPE_EMB_MODEL') or 'text-embedding-v4') if mode == 'dashscope' else '本地中文 n-gram'
 
 
-def _vector_rank(question, mode):
-    retriever = _index(mode).as_retriever(search_kwargs={'k': min(10, len(load_chunks()))})
+def _vector_rank(question, mode, version):
+    retriever = _index(mode, version).as_retriever(search_kwargs={'k': min(10, len(load_chunks(version)))})
     return [doc.metadata['citation'] for doc in retriever.invoke(question)]
 
 
@@ -62,8 +68,8 @@ def rank_fusion(vector, lexical):
     return ranked, vector_positions, lexical_positions, fusion
 
 
-def diverse_top(ranked, limit=4):
-    docs = {d.metadata['citation']: d for d in load_chunks()}
+def diverse_top(ranked, limit=4, version=None):
+    docs = {d.metadata['citation']: d for d in load_chunks(version)}
     per_source = Counter()
     results = []
     for citation in ranked:
@@ -77,37 +83,38 @@ def diverse_top(ranked, limit=4):
 
 
 def warm_index(mode=None):
+    version = revision('knowledge')
     actual = mode or preferred_embedding_mode()
     fallback = False
     try:
-        _index(actual)
-        _vector_rank('CPU 主板 兼容性', actual)
+        _index(actual, version)
+        _vector_rank('CPU 主板 兼容性', actual, version)
     except Exception:
         if actual == 'local':
             raise
         actual, fallback = 'local', True
-        _index(actual)
-    chunks = load_chunks()
+        _index(actual, version)
+    chunks = load_chunks(version)
     return {'embedding': _label(actual), 'mode': actual, 'fallback': fallback,
-            'documents': len({d.metadata['source'] for d in chunks}), 'chunks': len(chunks)}
+            'documents': len({d.metadata['source'] for d in chunks}), 'chunks': len(chunks), 'revision': version}
 
 
 @lru_cache(maxsize=100)
-def _cached_retrieval(question, mode):
+def _cached_retrieval(question, mode, version):
     actual = mode
     fallback = False
     try:
-        vector = _vector_rank(question, actual)
+        vector = _vector_rank(question, actual, version)
     except Exception:
         if actual == 'local':
             raise
         actual, fallback = 'local', True
-        vector = _vector_rank(question, actual)
-    lexical = lexical_rank(question)
-    docs = {d.metadata['citation']: d for d in load_chunks()}
+        vector = _vector_rank(question, actual, version)
+    lexical = lexical_rank(question, version)
+    docs = {d.metadata['citation']: d for d in load_chunks(version)}
     ranked, vector_positions, lexical_positions, fusion = rank_fusion(vector, lexical)
     results = []
-    for citation in diverse_top(ranked):
+    for citation in diverse_top(ranked, version=version):
         doc = docs[citation]
         results.append(doc.metadata | {'content': doc.page_content, 'embedding': _label(actual), 'mode': actual,
                        'fallback': fallback, 'vector_rank': vector_positions.get(citation),
@@ -116,4 +123,4 @@ def _cached_retrieval(question, mode):
 
 
 def retrieve_hardware_knowledge(question: str, mode=None) -> list[dict]:
-    return _cached_retrieval(question.strip()[:600], mode or preferred_embedding_mode())
+    return _cached_retrieval(question.strip()[:600], mode or preferred_embedding_mode(), revision('knowledge'))

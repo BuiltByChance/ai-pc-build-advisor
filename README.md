@@ -1,8 +1,42 @@
-# AI 电脑装机顾问 V2.1
+# AI 电脑装机与智能升级决策平台 V3.0
 
-基于教师的 `clothing-service-gsd2401` 智能客服教学工程改造，使用 Python、LangChain、Chroma、SQLite 和 Streamlit 实现装机及旧机升级推荐系统。
+基于教师的 `clothing-service-gsd2401` 智能客服教学工程改造，使用 Python、LangChain、LangGraph、Chroma、SQLite 和 Streamlit 实现装机推荐、旧机诊断及升级决策平台。
 
-**公开仓库** [BuiltByChance/ai-pc-build-advisor](https://github.com/BuiltByChance/ai-pc-build-advisor)。原始 V1.0、V2.0 和 V2.0.1 仍保留对应 Git 标签，V2.1 从 `v2.0.1` 继续迭代。
+**公开仓库** [BuiltByChance/ai-pc-build-advisor](https://github.com/BuiltByChance/ai-pc-build-advisor)。V1.0、V2.0、V2.0.1 和 V2.1 均保留对应 Git 标签，V3.0 基于 `v2.1.0` 继续迭代。
+
+## V3.0 新增功能
+
+| 模块 | 实现 |
+|---|---|
+| LangGraph 工作流 | `StateGraph` 读取画像、按请求路由、RAG 预检索、Agent 或诊断工具执行、逐套验证及至多一次条件重算。记录各节点状态、输入输出摘要和耗时，实时高亮路径并持久化历史状态图 |
+| 整机瓶颈诊断 | `diagnose_pc` 工具对已知 CPU/GPU 参考指数、容量、电源余量和兼容性进行解释；完整旧机可按预算、可换清单计算兼容升级路径 |
+| RAG 文档管理 | Markdown、TXT、文字型 PDF 上传，编辑、停用、删除上传文档、恢复内置文档。修订号使分块、关键词、向量检索及评估缓存随文档变化更新 |
+| 硬件与价格管理 | 单品价格及来源日期维护、历史价格查询、Excel 批量更新及新增 SKU。整批校验并在 SQLite 事务中提交。已有型号规格保持稳定，历史配置使用原快照，新推荐使用当前目录 |
+
+V3.0 在真实 LangChain Agent 的 12 个原有业务工具基础上增加 `diagnose_pc`，共 13 个工具。网页新增四个对应入口。
+
+```mermaid
+flowchart LR
+    A[读取画像] --> B{路由任务}
+    B --> |知识增强| C[RAG 检索]
+    B --> |导出或对比| D[Agent / Tools]
+    C --> D
+    C --> E[整机诊断工具]
+    D --> F{逐方案校验}
+    E --> F
+    F --> |通过或无方案| H[最终回复]
+    F --> |失败且未重算| G[条件重算]
+    G --> F
+```
+
+### V3.0 操作
+
+1. 在“升级与约束”载入 2000 元旧机示例并生成推荐，查看“LangGraph 工作流”中的实际经过节点、耗时及验证结果。
+2. 在“整机诊断”选择已有电脑或某个最新配置，选择目标分辨率、用途和升级预算，执行分析。也可在聊天输入“诊断我的电脑瓶颈和升级路径”。
+3. 在“知识库管理”上传知识文件，编辑正文和启用状态，选择向量模式构建索引，再回到 RAG 检索页面验证新文档的引用。PDF 要求可提取文本，扫描件需要先 OCR。内置文档支持恢复原文。
+4. 在“数据管理”编辑单品参考价格和来源日期，查看记录。下载 Excel 模板修改价格或添加新 ID 后上传并提交。已有 ID 的型号及兼容性字段固定，新增 SKU 须填写完整规格。导入时全部校验，任一行失败会回滚整批更新。旧方案提示目录已变更，重新推荐后应用新版价格。
+
+所有管理操作作用于本机运行时数据库。数据和用户知识文件不随源码发布。诊断采用教学参考指标和兼容规则，未使用实测 FPS；基准测试和实时市场接口属于未来扩展。
 
 ## V2.1 新增功能
 
@@ -61,14 +95,17 @@ DASHSCOPE_EMB_MODEL=text-embedding-v4
 | 候选组合、Pareto 筛选、升级收益 | `services/recommendation.py` |
 | 价格与兼容性 | `services/hardware_service.py` |
 | 硬件单品对比 | `services/hardware_compare.py` |
-| LangChain Tools | `tools/hardware_tools.py`（12 个工具） |
+| LangChain Tools | `tools/hardware_tools.py`（13 个工具） |
 | Agent、持久化检查点 | `stages/v6_agent.py`（`create_agent`、`SqliteSaver`） |
+| LangGraph 条件工作流 | `services/workflow.py`（`StateGraph`、conditional edges、实际节点事件） |
+| 整机瓶颈诊断 | `services/diagnosis.py` |
+| 知识文档和硬件管理 | `services/knowledge_admin.py`、`services/catalog_admin.py` |
 | 本地规则与业务保障 | `stages/offline_demo.py`、`services/advisor.py` |
 | RAG 知识库构建及混合检索 | `rag/build_kb_index.py`、`services/rag_service.py` |
 | 检索评价 | `services/rag_evaluation.py`、`data/rag_evaluation.json` |
 | SQLite 画像、对话与方案 | `services/database.py` |
 | Excel、PDF 报告 | `services/export_service.py`、`services/pdf_report.py` |
-| 三栏网页工作台 | `app.py` |
+| 三栏网页工作台及管理界面 | `app.py`、`ui_v3.py` |
 
 ### 推荐及升级算法
 
@@ -83,12 +120,13 @@ DASHSCOPE_EMB_MODEL=text-embedding-v4
 ```powershell
 python -m scripts.smoke_test
 python -m scripts.v21_test
+python -m scripts.v3_test
 python -m scripts.evaluate_rag --mode local
 python -m scripts.evaluate_rag --mode dashscope
 python -m scripts.live_test
 ```
 
-前两项测试在独立临时数据库验证 V2 回归及 V2.1 的强制约束冲突、成本、升级锁定、同类单品判断、PDF/Excel 实际数值、跨进程持久化和 30 题 RAG 评估；后两项中的云端评估与 Live Test 需要真实 API 密钥。
+前三项测试在独立临时数据库验证 V2/V2.1 回归及 V3 的真实 StateGraph 条件分支和重算、诊断路径、实际 Excel 新型号导入、价格历史与事务回滚、知识编辑及多格式导入、索引刷新和跨进程持久化。云端评估与 Live Test 需要真实 API 密钥。
 
 本次真实语义向量实测（30 道课堂人工标注问题，Top-4 知识块按唯一来源统计）：
 

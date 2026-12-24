@@ -10,6 +10,8 @@ def verify_live():
     from services import database as db
     from services.advisor import answer
     from services.rag_service import warm_index
+    from services.rag_service import retrieve_hardware_knowledge
+    from services.knowledge_admin import upload_document, remove_document
 
     assert model_settings(), '需要配置支持 Tools 的大模型 API'
     info = warm_index('dashscope')
@@ -25,6 +27,9 @@ def verify_live():
         autonomous += sum(e['name'] == 'recommend_builds' and e['origin'] == 'Agent 自主调用' and e['status'] == '成功' for e in trace)
         assert any(e['name'] == 'search_hardware_knowledge' and e['status'] == '成功' and e['result'][0]['mode'] == 'dashscope' for e in trace)
         assert len(db.build_history(sid)[0]['data']['plans']) == 3
+        workflow=db.history(sid)[-1]['workflow']
+        assert any(n['name']=='retrieve' and n['detail']['embedding']=='text-embedding-v4' and not n['detail']['fallback'] for n in workflow)
+        assert next(n for n in reversed(workflow) if n['name']=='verify')['status']=='成功'
         print('Agent 调用成功：' + ' → '.join(e['name'] + '(' + e['origin'] + ')' for e in trace), flush=True)
     assert db.get_profile(sid)['budget'] == 5000
     assert db.get_profile(sid)['owned_ids'] == ['G04']
@@ -43,7 +48,15 @@ def verify_live():
     assert mode == '真实 Agent' and any(e['name']=='compare_hardware' and e['status']=='成功' for e in trace)
     text, trace, mode = answer(upgrade_id, '导出全部方案 PDF','agent')
     assert mode == '真实 Agent' and any(e['name']=='export_build' and e['status']=='成功' and e['result']['filename'].endswith('.pdf') for e in trace)
-    print('通过：真实 Agent、text-embedding-v4、结构化画像、旧机升级、连续调用、单品对比及 PDF。')
+    text, trace, mode = answer(upgrade_id,'请诊断我的电脑瓶颈和升级路径。','agent')
+    assert mode=='LangGraph 规则诊断' and any(e['name']=='diagnose_pc' and e['status']=='成功' for e in trace)
+    phrase='星轨导热模块 QX739 是用于检索测试的课堂知识记录。'
+    doc_id=upload_document('live-rag-test.txt',phrase.encode())
+    docs=retrieve_hardware_knowledge(phrase,'dashscope')
+    assert any(d['citation'].startswith(doc_id) and d['mode']=='dashscope' and not d['fallback'] for d in docs)
+    remove_document(doc_id)
+    assert not any(d['citation'].startswith(doc_id) for d in retrieve_hardware_knowledge(phrase,'dashscope'))
+    print('通过：真实 Agent、text-embedding-v4、LangGraph 校验、旧机升级、持久化记忆、对比、PDF、诊断和真实语义索引更新。')
 
 
 if __name__ == '__main__':

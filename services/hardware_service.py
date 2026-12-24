@@ -39,10 +39,14 @@ def resolve_parts(ids):
 
 
 def calculate_price(ids, owned_ids=None, budget=None):
-    parts = resolve_parts(ids)
+    return quote_parts(resolve_parts(ids), owned_ids, budget)
+
+
+def quote_parts(parts, owned_ids=None, budget=None):
     owned = set(owned_ids or [])
     lines = [{'id': p['id'], 'category': CATEGORIES[p['category']], 'name': p['name'],
               'reference_price': p['price'], 'cost': 0 if p['id'] in owned else p['price'],
+              'price_source': p.get('price_source'), 'price_date': p.get('price_date'),
               'owned': p['id'] in owned} for p in parts]
     total = sum(p['cost'] for p in lines)
     return {'items': lines, 'total': total, 'reference_total': sum(p['reference_price'] for p in lines),
