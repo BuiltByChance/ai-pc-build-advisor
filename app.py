@@ -323,7 +323,11 @@ with compare_tab:
                 color=alt.Color('指标:N', scale=alt.Scale(domain=metric_labels, range=['#2865E5', '#18A4A3', '#806AD7', '#E7A83E']), title=None),
                 tooltip=['方案', '指标', alt.Tooltip('相对指数:Q', format='.1f')]).properties(height=240)
             st.altair_chart(score_chart, width='stretch')
-        allocation_plan = st.selectbox('查看配件支出分布', plans, format_func=lambda p: p['title'], key='allocation-plan')
+        allocation_plans = {p['strategy']: p for p in plans}
+        selected_strategy = st.selectbox('查看配件支出分布', list(allocation_plans),
+                                         format_func=lambda strategy: allocation_plans[strategy]['title'],
+                                         key=f'allocation-plan-{latest["id"]}')
+        allocation_plan = allocation_plans[selected_strategy]
         allocations = pd.DataFrame(allocation_plan.get('allocation', []) or [{'name': p['category'], 'cost': p['cost']} for p in allocation_plan['pricing']['items']])
         st.bar_chart(allocations, x='name', y='cost', x_label='配件', y_label='新购支出 / 元', color='#2865E5', height=280, sort=False)
         if len(builds) > 1:

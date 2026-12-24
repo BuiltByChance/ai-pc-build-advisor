@@ -2,7 +2,7 @@
 
 基于教师的 `clothing-service-gsd2401` 智能客服教学工程改造，使用 Python、LangChain、Chroma、SQLite 和 Streamlit 实现可解释的智能装机推荐系统。
 
-**公开仓库** [BuiltByChance/ai-pc-build-advisor](https://github.com/BuiltByChance/ai-pc-build-advisor)。V1.0 在 `v1.0.0` 标签保留。V2.0 为独立升级版本。
+**公开仓库** [BuiltByChance/ai-pc-build-advisor](https://github.com/BuiltByChance/ai-pc-build-advisor)。V1.0 在 `v1.0.0` 标签保留，V2.0 使用 `v2.0.0` 及后续补丁标签（当前 `v2.0.1`）。
 
 ## 版本亮点
 
