@@ -92,6 +92,31 @@ def select_consultation():
     st.query_params.from_dict({'session': selected, 'view': st.query_params.get('view', 'workbench')})
 
 
+@st.dialog('删除会话', width='small')
+def confirm_session_deletion(target_id, title):
+    st.write(f'确定删除「{title}」吗？')
+    st.caption('该会话的聊天记录、需求记忆、配置历史及 Agent 检查点将永久删除。')
+    cancel, confirm = st.columns(2, gap='small')
+    if cancel.button('取消', width='stretch'):
+        st.rerun()
+    if confirm.button('确认删除', type='primary', width='stretch'):
+        try:
+            database.delete_session(target_id)
+        except Exception as error:
+            st.error(f'删除失败，请重试。{error}')
+            return
+        remaining = database.list_sessions()
+        next_id = remaining[0]['id'] if remaining else database.create_session()
+        st.session_state.pop('session_selector', None)
+        st.session_state.active_url = next_id
+        st.session_state.pop('product_comparison', None)
+        st.session_state.pop('diagnosis_report', None)
+        st.session_state.pop('editor_notice', None)
+        st.session_state['session_deleted'] = True
+        st.query_params.from_dict({'session': next_id, 'view': 'workbench'})
+        st.rerun()
+
+
 with st.sidebar:
     st.markdown('<div class="brand-row"><div class="brand-mark">PC</div><div><div class="brand-title">AI 装机顾问</div>'
                 '<div class="brand-sub">V3.1 · 智能装机与升级</div></div></div>', unsafe_allow_html=True)
@@ -117,6 +142,12 @@ with st.sidebar:
         st.rerun()
     if 'session' not in st.query_params:
         st.query_params.from_dict({'session': session_id, 'view': view})
+    if st.button('删除当前会话', icon=':material/delete_outline:', type='tertiary',
+                 key='delete-current-session', width='stretch'):
+        title = next(session['title'] for session in sessions if session['id'] == session_id)
+        confirm_session_deletion(session_id, title)
+    if st.session_state.pop('session_deleted', False):
+        st.toast('会话已删除', icon=':material/check:')
 
     profile = database.get_profile(session_id)
     demand = profile['demand']

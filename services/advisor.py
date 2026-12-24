@@ -7,7 +7,9 @@ def answer(session_id, question, mode='agent', on_event=None, on_workflow=None):
     question=question.strip()
     if not question:
         raise ValueError('请输入问题')
-    database.add_message(session_id,'user',question)
-    text,trace,actual,workflow,telemetry=run_workflow(session_id,question,mode,on_event,on_workflow)
-    database.add_message(session_id,'assistant',text,trace,actual,workflow,telemetry)
-    return text,trace,actual
+    with database.session_lock(session_id):
+        database.get_profile(session_id)
+        database.add_message(session_id,'user',question)
+        text,trace,actual,workflow,telemetry=run_workflow(session_id,question,mode,on_event,on_workflow)
+        database.add_message(session_id,'assistant',text,trace,actual,workflow,telemetry)
+        return text,trace,actual

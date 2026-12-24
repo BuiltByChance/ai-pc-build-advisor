@@ -4,9 +4,11 @@ import json
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime
+from threading import Lock
+from weakref import WeakValueDictionary
 from uuid import uuid4
 
-from config.settings import CATALOG_PATH, DATABASE, REAL_CATALOG_DIR, USE_REAL_CATALOG
+from config.settings import CATALOG_PATH, CHECKPOINT_DB, DATABASE, REAL_CATALOG_DIR, USE_REAL_CATALOG
 from config.constants import BOARD_CPU_LIMITS, GPU_PSU_MINIMUM
 from services.requirements import demand_profile
 from services.constraints import constraints_dict
@@ -140,6 +142,42 @@ def create_session(title='新装机咨询', session_id=None):
 def list_sessions():
     with connect() as db:
         return [dict(row) for row in db.execute('SELECT id,title,updated FROM sessions ORDER BY updated DESC')]
+
+
+# Serialize replies and deletion for the same conversation in this process.
+_session_locks = WeakValueDictionary()
+_session_locks_guard = Lock()
+
+
+def session_lock(session_id):
+    with _session_locks_guard:
+        lock = _session_locks.get(session_id)
+        if lock is None:
+            lock = Lock()
+            _session_locks[session_id] = lock
+        return lock
+
+
+def delete_session(session_id):
+    """Delete exclusively the selected conversation and its persisted Agent memory."""
+    with session_lock(session_id), connect() as db:
+        checkpoint_exists = CHECKPOINT_DB.is_file()
+        if checkpoint_exists:
+            db.execute('ATTACH DATABASE ? AS agent_memory', (str(CHECKPOINT_DB.resolve()),))
+        db.execute('BEGIN IMMEDIATE')
+        if not db.execute('SELECT 1 FROM sessions WHERE id=?', (session_id,)).fetchone():
+            return False
+        for table in ('messages', 'builds', 'clarifications'):
+            db.execute(f'DELETE FROM {table} WHERE session_id=?', (session_id,))
+        if checkpoint_exists:
+            # Same SQLite transaction as the business tables; missing tables are
+            # expected if this runtime has never used the actual Agent.
+            tables = {row['name'] for row in db.execute("SELECT name FROM agent_memory.sqlite_master WHERE type='table'")}
+            for table in ('checkpoints', 'writes'):
+                if table in tables:
+                    db.execute(f'DELETE FROM agent_memory.{table} WHERE thread_id=?', (session_id,))
+        db.execute('DELETE FROM sessions WHERE id=?', (session_id,))
+        return True
 
 
 def get_profile(session_id):
