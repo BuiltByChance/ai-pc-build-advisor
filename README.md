@@ -215,6 +215,7 @@ python -m scripts.smoke_test
 python -m scripts.v21_test
 python -m scripts.v3_test
 python -m scripts.v31_test
+python -m scripts.consultation_intent_test
 python -m scripts.v31_live_test
 python -m scripts.evaluate_rag --mode local
 python -m scripts.evaluate_rag --mode dashscope

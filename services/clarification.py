@@ -14,6 +14,40 @@ QUESTIONS={'budget':'本次新购预算是多少元？','usage':'主要用来玩
            'case':'已有机箱的具体型号是什么？','cooler':'已有散热器的型号是什么？'}
 CATEGORY_WORDS={'gpu':('显卡','gpu','rtx','rx','gtx'),'cpu':('cpu','处理器','ryzen','锐龙','i3','i5','i7','i9'),'motherboard':('主板',),'ram':('内存',),
                 'ssd':('固态','SSD','ssd','硬盘'),'psu':('电源',),'case':('机箱',),'cooler':('散热器',)}
+OWNERSHIP_DECLARATION = re.compile(r'已经有|已有|自带|我有一张|我有一颗|我有一块|我有一个|不用买|忘了说')
+COMPLETED_REPLACEMENT = re.compile(r'更换成了|换成了|更换了|换了一|换了')
+REMOVAL_WORDS = ('卖掉', '移除', '不再使用', '不再用', '去掉已有', '不保留', '不要保留', '不再保留')
+CLEAR_OWNED = ('没有已有配件', '没有旧配件', '没有已有硬件', '清空已有配件')
+
+
+def mentioned_categories(text):
+    return {key for key, words in CATEGORY_WORDS.items() if any(word.lower() in text.lower() for word in words)}
+
+
+def ownership_patch(question, profile, resolving=()):
+    """Resolve explicit additions and removals against the existing inventory."""
+    lookup = {p['id']: p for p in database.catalog()}
+    remembered = {lookup[i]['category']: i for i in profile['owned_ids'] if i in lookup}
+    additions, removals = {}, set()
+    if any(word in question for word in CLEAR_OWNED):
+        removals.update(remembered.values())
+    for clause in re.split(r'[。；;，,！？!?\n]', question):
+        replacement = COMPLETED_REPLACEMENT.search(clause)
+        if any(word in clause for word in REMOVAL_WORDS):
+            parts = part_mentions(clause)
+            if parts:
+                removals.update(p['id'] for p in parts if p['id'] in remembered.values())
+            else:
+                removals.update(remembered[c] for c in mentioned_categories(clause) if c in remembered)
+        elif replacement or OWNERSHIP_DECLARATION.search(clause):
+            target = clause[replacement.end():] if replacement else clause
+            for part in part_mentions(target):
+                additions[part['category']] = part['id']
+        elif resolving:
+            for part in part_mentions(clause):
+                if part['category'] in resolving:
+                    additions[part['category']] = part['id']
+    return {'owned_ids': list(additions.values()), 'remove_owned_ids': sorted(removals)}
 
 
 def is_knowledge_question(question):
@@ -32,7 +66,7 @@ def classify_request(question, pending=None):
     if len(mentioned)>=2 and any(w in question for w in ('兼容','搭配','检查','能一起')):
         return 'other'
     if component_query(question): return 'other'
-    if pending or any(w in question for w in ('装机','配电脑','配一台','配台','整机','配置','预算','升级','已有','已经有','自带','忘了说','重新推荐','想玩','主要玩','攒机','电脑推荐','配主机','电脑')) or extract_budget(question):
+    if pending or COMPLETED_REPLACEMENT.search(question) or any(w in question for w in REMOVAL_WORDS) or any(w in question for w in ('装机','配电脑','配一台','配台','整机','配置','预算','升级','已有','已经有','自带','忘了说','重新推荐','想玩','主要玩','攒机','电脑推荐','配主机','电脑')) or extract_budget(question):
         return 'planning'
     return 'other'
 
@@ -51,16 +85,22 @@ def short_budget(question):
 
 def ownership_requirements(question, mentioned, profile):
     """Distinguish a new ownership declaration from retaining a remembered part."""
-    mentioned_categories = {p['category'] for p in mentioned}
+    recognized_categories = {p['category'] for p in mentioned}
     owned_ids = set(profile.get('owned_ids', []))
     known_categories = {p['category'] for p in database.catalog() if p['id'] in owned_ids} if owned_ids else set()
     missing, retained = set(), set()
     for clause in re.split(r'[。；;，,！？!?\n]', question):
-        declarations = re.findall(r'(?:已经有|已有|自带|我有一张|我有一颗|忘了说)(.{0,45})', clause)
+        if any(word in clause for word in REMOVAL_WORDS):
+            continue
+        replacement = COMPLETED_REPLACEMENT.search(clause)
+        if replacement:
+            target = clause[replacement.end():]
+            missing.update(mentioned_categories(clause) - {p['category'] for p in part_mentions(target)})
+            continue
+        declarations = OWNERSHIP_DECLARATION.findall(clause)
         if not declarations:
             continue
-        categories = {key for key, words in CATEGORY_WORDS.items()
-                      if any(word.lower() in text.lower() for text in declarations for word in words)} - mentioned_categories
+        categories = mentioned_categories(clause[OWNERSHIP_DECLARATION.search(clause).end():]) - recognized_categories
         keep_requested = re.search(r'保留(?!预算|金额|资金|余量)|继续(?:使用|用)|沿用|不(?:再|要)?(?:更换|换|变)|别换|保持(?:原样|不变|不动)', clause)
         new_or_removed = any(word in clause for word in ('新买', '新换', '新入手', '换了', '新显卡', '新配件', '新增', '另一张', '另一块', '换掉', '换成', '不保留', '不要保留', '不再保留', '不再使用', '卖掉', '移除', '去掉'))
         if keep_requested and not new_or_removed:
@@ -82,8 +122,8 @@ def assess(session_id, question, profile):
     patch=infer_patch(question)
     budget=short_budget(question) if pending else extract_budget(question)
     missing_parts, retained_parts = ownership_requirements(question, mentioned, profile)
-    required=(set(pending.get('missing_owned',[])) if pending else set())|missing_parts
-    required-=set(p['category'] for p in mentioned)|retained_parts
+    required=(set(pending.get('missing_owned',[])) if pending else set()) - (set(p['category'] for p in mentioned)|retained_parts)
+    required |= missing_parts
     if any(word in question for word in ('没有已有配件','全新配件','没有旧配件','没有显卡','没有已有硬件')):
         required.clear()
     effective_budget=budget or profile['budget']
@@ -91,10 +131,8 @@ def assess(session_id, question, profile):
     missing=(['budget'] if not effective_budget else [])+(['usage'] if not has_usage else [])+sorted(required)
     if not missing and not pending and not retained_parts:
         return {'waiting':False,'question':question,'missing':[]}
-    explicit_ownership=bool(pending and pending.get('missing_owned')) or any(x in question for x in ('已有','已经有','自带','我有一张','忘了说'))
     fields={'budget':budget,'usage':question[:160] if patch.get('workload') else None, **patch}
-    if explicit_ownership:
-        fields['owned_ids']=[p['id'] for p in mentioned]
+    fields.update(ownership_patch(question, profile, (pending or {}).get('missing_owned', [])))
     constraints=infer_constraints(question)
     if constraints: fields['constraints']=constraints
     upgrade=upgrade_request(question,profile,mentioned)

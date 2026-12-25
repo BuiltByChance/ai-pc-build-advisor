@@ -96,7 +96,7 @@ def format_plan_summary(result, profile, sources=None):
 
 
 def demo_reply(session_id, question, trace, on_event=None, origin='本地规则调用', rag_mode='local'):
-    from services.clarification import is_knowledge_question
+    from services.clarification import is_knowledge_question, ownership_patch, CLEAR_OWNED
     tools = {t.name: t for t in make_tools(session_id, trace, on_event=on_event, origin=origin, rag_mode=rag_mode)}
 
     def call(name, **args):
@@ -139,10 +139,11 @@ def demo_reply(session_id, question, trace, on_event=None, origin='本地规则�
     if component and ids:
         rows = [r for p in mentioned for r in call('query_hardware', query=p['id'])]
         return '\n'.join(f"- {p['name']}：¥{p['price']:,}（课程参考价），{p['notes']}。" for p in rows)
-    own_request = any(x in question for x in ('已有', '已经有', '自带', '我有一张', '我有一个', '不用买', '忘了说'))
-    if own_request and not mentioned:
+    inventory = ownership_patch(question, profile)
+    own_request = bool(inventory['owned_ids']) or any(x in question for x in ('已有', '已经有', '自带', '我有一张', '我有一个', '不用买', '忘了说'))
+    remove_request = bool(inventory['remove_owned_ids']) or any(x in question for x in CLEAR_OWNED)
+    if own_request and not mentioned and not remove_request:
         return '请告诉我已有配件的完整型号，例如 RTX 4060 或 Ryzen 5 7500F。我会将其采购成本记为 0，并重新计算剩余预算。'
-    remove_request = any(x in question for x in ('卖掉', '不再使用', '移除', '去掉已有'))
     demand_change = infer_patch(question)
     explanatory = is_knowledge_question(question)
     rules = infer_constraints(question) if not explanatory else {}
@@ -161,9 +162,7 @@ def demo_reply(session_id, question, trace, on_event=None, origin='本地规则�
     if not explanatory and (budget or own_request or remove_request or usage):
         for p in mentioned if own_request or remove_request else []:
             call('query_hardware', query=p['id'])
-        profile = call('update_profile', budget=budget, usage=usage, **(demand_change if usage else {}),
-                       owned_ids=ids if own_request and not remove_request else [],
-                       remove_owned_ids=ids if remove_request else [])
+        profile = call('update_profile', budget=budget, usage=usage, **(demand_change if usage else {}), **inventory)
         if 'error' in profile:
             return profile['error']
     build_request = not explanatory and bool(budget or own_request or remove_request or usage or rules or upgrade or any(x in question for x in ('装机', '配置', '推荐一套', '推荐三套', '升级', '重新', '方案')))

@@ -11,6 +11,7 @@ def mentioned_parts(question):
     # Monetary amounts can share the digits of a short CPU model (e.g. Ryzen 5500).
     question_without_prices = re.sub(r'(?<![A-Za-z0-9])(?:[¥￥]\s*)?\d+(?:[,，]\d{3})*(?:\.\d+)?\s*[万千kK]?\s*(?:元|块|人民币)', '金额', question)
     question_without_prices = re.sub(r'(预算\s*(?:为|是|提高到|提升到|调整为|调整到|改为|改成|增加到|降到|控制在|上限|不超过|大约|约|只有)?\s*)\d+(?:[,，]\d{3})*(?:\.\d+)?\s*[万千kK]?', r'\1金额', question_without_prices)
+    question_without_prices = re.sub(r'(?<![A-Za-z0-9])\d+(?:[,，]\d{3})*(?:\.\d+)?\s*[万千kK]?\s*(?=预算)', '金额', question_without_prices)
     text = normalize(question_without_prices)
     matches = []
     for part in catalog():

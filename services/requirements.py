@@ -20,22 +20,24 @@ def infer_patch(text):
         patch['resolution'] = '1440p'
     elif re.search(r'1080p?|fhd', text):
         patch['resolution'] = '1080p'
-    games = [name for name, aliases in GAMES.items() if any(alias in text for alias in aliases)]
-    if games:
+    no_games = re.compile(r'(?:不再|基本不|完全不|从不|不)(?:打|玩)?(?:任何)?游戏')
+    gaming_text = no_games.sub('', text)
+    games = [name for name, aliases in GAMES.items() if any(alias in gaming_text for alias in aliases)]
+    if games or no_games.search(text):
         patch['games'] = games
     editing = any(x in text for x in ('剪辑', '剪视频', '渲染', '建模', '创作', '视频', 'davinci')) or bool(re.search(r'\bpr\b', text))
-    gaming_text=re.sub(r'(?:不|基本不)(?:打|玩)?游戏','',text)
     gaming = any(x in gaming_text for x in ('游戏', '打游戏', '3a', '电竞', '高刷', 'fps', '玩')) or bool(games)
     if editing and gaming:
         patch['workload'] = 'mixed'
     elif editing:
         patch['workload'] = 'creator' if any(x in text for x in ('专业', '重度', '主要', '渲染', '建模', '4k')) else 'mixed'
-    elif any(x in text for x in ('电竞', '高刷', 'fps', 'cs2', '无畏契约', '瓦罗兰特', 'valorant')):
+    elif any(x in gaming_text for x in ('电竞', '高刷', 'fps', 'cs2', '无畏契约', '瓦罗兰特', 'valorant')):
         patch['workload'] = 'esports'
     elif gaming:
         patch['workload'] = 'gaming'
     elif any(x in text for x in ('办公', '上网', '文档', '学习','编程','写代码','wps','office')):
         patch['workload'] = 'office'
+        patch['games'] = []
     return patch
 
 

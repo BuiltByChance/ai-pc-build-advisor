@@ -12,7 +12,20 @@ from services.hardware_compare import compare_hardware as compare_hardware_servi
 from config.schemas import ConstraintsPatch
 
 
-def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', rag_mode=None, adjustment=None):
+def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', rag_mode=None, adjustment=None,
+               confirmed_owned_ids=None, protected_constraints=None, protected_profile=None):
+    confirmed = set(confirmed_owned_ids) if confirmed_owned_ids is not None else None
+
+    def save_profile(args):
+        if confirmed is not None and (set(args.get('owned_ids', [])) - confirmed or set(args.get('remove_owned_ids', [])) & confirmed):
+            raise ValueError('已有配件的变更必须由用户明确确认；请使用当前已登记的型号。')
+        if protected_profile is not None:
+            expected = protected_profile | protected_profile['demand']
+            for key in ('budget', 'usage', 'resolution', 'workload', 'games', 'upgrade_mode', 'replaceable_ids'):
+                if args.get(key) is not None and args[key] != expected[key]:
+                    raise ValueError('本轮需求已保存，请按当前画像推荐配置。')
+        return database.save_profile(session_id, args)
+
     def record(name, args, func):
         start = perf_counter()
         event = {'id': uuid4().hex[:10], 'name': name, 'args': args, 'origin': origin, 'started_at': start}
@@ -55,19 +68,23 @@ def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', ra
         """保存用户明确给出的预算、用途、已有硬件 ID、游戏及分辨率（1080p/1440p/2160p）。workload 可为 gaming/esports/mixed/creator/office；未提及的维度不覆盖。"""
         args = {'budget': budget, 'usage': usage, 'owned_ids': owned_ids or [], 'remove_owned_ids': remove_owned_ids or [],
                 'resolution': resolution, 'workload': workload, 'games': games}
-        return record('update_profile', args, lambda: database.save_profile(session_id, args))
+        return record('update_profile', args, lambda: save_profile(args))
 
     @tool
     def set_build_constraints(constraints: ConstraintsPatch) -> str:
         """保存用户明确指定的强制容量、品牌、内存类型、机箱规格、预留预算及软品牌偏好。未给出的字段保持不变。"""
         args = ConstraintsPatch.model_validate(constraints).model_dump(exclude_none=True)
-        return record('set_build_constraints', args, lambda: database.save_profile(session_id, {'constraints': args}))
+        def execute():
+            if protected_constraints is not None and any(k in protected_constraints and v != protected_constraints[k] for k, v in args.items()):
+                raise ValueError('本轮已明确保存的装机约束必须保留，请按当前画像重新推荐。')
+            return save_profile({'constraints': args})
+        return record('set_build_constraints', args, execute)
 
     @tool
     def configure_upgrade(owned_ids: list[str] | None = None, replaceable_ids: list[str] | None = None, enabled: bool = True) -> str:
         """保存旧电脑已有配件和明确允许更换的型号 ID。其余型号锁定；enabled=False 恢复新装模式。"""
         args = {'owned_ids': owned_ids or [], 'upgrade_mode': enabled, 'replaceable_ids': replaceable_ids}
-        return record('configure_upgrade', args, lambda: database.save_profile(session_id, args))
+        return record('configure_upgrade', args, lambda: save_profile(args))
 
     @tool
     def compare_hardware(ids: list[str]) -> str:

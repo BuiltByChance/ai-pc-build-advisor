@@ -53,14 +53,25 @@ def preference_bonus(cpu, gpu, rules):
 
 def infer_constraints(text):
     """只自动读取明确约束，不把普通硬件咨询误当成偏好修改。"""
-    text = (text or '').lower()
     result = {}
+    for clause in re.split(r'[。；;，,！？!?\n]', (text or '').lower()):
+        result.update(_infer_constraint_clause(clause))
+    return result
+
+
+def _infer_constraint_clause(text):
+    result = {}
+    cancel = r'(?:取消|解除|撤销|不再要求|不再限制|不限制|不限)'
+    cancelled = r'(?:的)?(?:限制|要求|约束)(?:也|都|全部)?(?:取消|解除|撤销|不限)'
     for key, noun in (('min_ram_gb', '内存'), ('min_ssd_gb', '(?:ssd|固态(?:硬盘)?|硬盘)')):
-        patterns = [rf'{noun}\s*(?:必须|至少|不低于|最少|要求|要)\s*(\d+(?:\.\d+)?)\s*(tb|gb|t|g)',
+        patterns = [rf'{noun}\s*(?:仍然?|继续)?\s*(?:必须|至少|不低于|最少|要求|要)\s*(\d+(?:\.\d+)?)\s*(tb|gb|t|g)',
                     rf'(?:必须|至少|不低于|最少|要求)\s*(\d+(?:\.\d+)?)\s*(tb|gb|t|g)\s*(?:的)?{noun}']
         match = next((m for pattern in patterns if (m := re.search(pattern, text))), None)
         if match:
             result[key] = int(float(match[1]) * (1000 if match[2] in ('tb', 't') else 1))
+        capacity = rf'{noun}(?:的)?(?:最低|最小)?(?:容量|大小)?'
+        if re.search(rf'{cancel}\s*(?:原来的|之前的)?{capacity}(?:的)?(?:限制|要求|约束)|{capacity}{cancelled}|{capacity}(?:不再限制|不限|不限制)', text):
+            result[key] = 0
     reserve = re.search(r'(?:预留(?:预算)?|留出(?:预算)?|保留预算)\s*(\d+)\s*(?:元|块)', text)
     if reserve:
         result['reserve'] = int(reserve[1])
@@ -74,8 +85,11 @@ def infer_constraints(text):
             continue
         key = f'{"preferred_" if match[1].startswith(("偏好", "更喜欢", "优先")) else ""}{category}_brand'
         result[key] = brand
-    if match := re.search(r'(?:必须|只用|只选|限定|要求)\s*(ddr[45])', text):
+    if match := re.search(r'(?:必须(?:使用|用|选择|选)?|只用|只选|限定|要求(?:使用|用)?)\s*(ddr[45])', text):
         result['memory_type'] = match[1].upper()
+    memory_type = r'(?:ddr[45]|内存类型|内存代数)'
+    if re.search(rf'{cancel}\s*(?:原来的|之前的)?{memory_type}(?:的)?(?:限制|要求|约束)?|{memory_type}{cancelled}|{memory_type}(?:不限|不限制)', text):
+        result['memory_type'] = 'any'
     if re.search(r'(?:必须|只用|只选|要求)\s*(?:小型|紧凑|matx)\s*(?:的)?机箱', text):
         result['case_size'] = 'compact'
     return result
