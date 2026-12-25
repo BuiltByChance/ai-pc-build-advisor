@@ -49,11 +49,26 @@ def short_budget(question):
     return None
 
 
-def missing_owned(question, mentioned):
-    # Only explicit possession clauses are considered, not general component preferences.
-    clauses=re.findall(r'(?:已经有|已有|自带|我有一张|我有一颗|忘了说)([^。；，,\n]{0,45})',question)
-    categories={p['category'] for p in mentioned}
-    return {key for key,words in CATEGORY_WORDS.items() if any(any(word.lower() in clause.lower() for word in words) for clause in clauses) and key not in categories}
+def ownership_requirements(question, mentioned, profile):
+    """Distinguish a new ownership declaration from retaining a remembered part."""
+    mentioned_categories = {p['category'] for p in mentioned}
+    owned_ids = set(profile.get('owned_ids', []))
+    known_categories = {p['category'] for p in database.catalog() if p['id'] in owned_ids} if owned_ids else set()
+    missing, retained = set(), set()
+    for clause in re.split(r'[。；;，,！？!?\n]', question):
+        declarations = re.findall(r'(?:已经有|已有|自带|我有一张|我有一颗|忘了说)(.{0,45})', clause)
+        if not declarations:
+            continue
+        categories = {key for key, words in CATEGORY_WORDS.items()
+                      if any(word.lower() in text.lower() for text in declarations for word in words)} - mentioned_categories
+        keep_requested = re.search(r'保留(?!预算|金额|资金|余量)|继续(?:使用|用)|沿用|不(?:再|要)?(?:更换|换|变)|别换|保持(?:原样|不变|不动)', clause)
+        new_or_removed = any(word in clause for word in ('新买', '新换', '新入手', '换了', '新显卡', '新配件', '新增', '另一张', '另一块', '换掉', '换成', '不保留', '不要保留', '不再保留', '不再使用', '卖掉', '移除', '去掉'))
+        if keep_requested and not new_or_removed:
+            retained.update(categories & known_categories)
+            missing.update(categories - known_categories)
+        else:
+            missing.update(categories)
+    return missing, retained - missing
 
 
 def assess(session_id, question, profile):
@@ -66,14 +81,15 @@ def assess(session_id, question, profile):
     mentioned=part_mentions(question)
     patch=infer_patch(question)
     budget=short_budget(question) if pending else extract_budget(question)
-    required=(set(pending.get('missing_owned',[])) if pending else set())|missing_owned(question,mentioned)
-    required-=set(p['category'] for p in mentioned)
+    missing_parts, retained_parts = ownership_requirements(question, mentioned, profile)
+    required=(set(pending.get('missing_owned',[])) if pending else set())|missing_parts
+    required-=set(p['category'] for p in mentioned)|retained_parts
     if any(word in question for word in ('没有已有配件','全新配件','没有旧配件','没有显卡','没有已有硬件')):
         required.clear()
     effective_budget=budget or profile['budget']
     has_usage=bool(profile.get('usage') or patch.get('workload'))
     missing=(['budget'] if not effective_budget else [])+(['usage'] if not has_usage else [])+sorted(required)
-    if not missing and not pending:
+    if not missing and not pending and not retained_parts:
         return {'waiting':False,'question':question,'missing':[]}
     explicit_ownership=bool(pending and pending.get('missing_owned')) or any(x in question for x in ('已有','已经有','自带','我有一张','忘了说'))
     fields={'budget':budget,'usage':question[:160] if patch.get('workload') else None, **patch}
@@ -98,4 +114,4 @@ def assess(session_id, question, profile):
     # All explicit fields are already in the durable profile. Avoid concatenating contradictory older requests.
     effective='根据当前已保存的预算、用途和装机约束，重新推荐三套配置。'
     if stored['upgrade_mode']: effective='根据当前已保存的旧机升级设置和预算，重新推荐三套升级方案。'
-    return {'waiting':False,'question':effective,'missing':[],'resumed':True,'profile':stored}
+    return {'waiting':False,'question':effective,'missing':[],'resumed':bool(pending),'profile':stored}

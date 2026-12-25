@@ -66,14 +66,40 @@ def verify():
 
     session2=db.create_session('锁定已有配件')
     answer(session2,'5000元预算，主要打游戏，我已有一张RTX 4060显卡。','offline')
+    for question, expected in [('预算减少500元，已有显卡继续保留。', 4500),
+                               ('预算再加1000元，保留已有显卡。', 5500),
+                               ('预算减少1000元，已有显卡保持不变。', 4500)]:
+        previous_id = db.build_history(session2)[0]['id']
+        text, trace, mode = answer(session2, question, 'offline')
+        assert mode == '本地规则演示' and db.clarification(session2) is None, text
+        assert db.get_profile(session2)['budget'] == expected and db.get_profile(session2)['owned_ids'] == ['G04']
+        latest = db.build_history(session2)[0]
+        assert latest['id'] != previous_id and len(latest['data']['plans']) == 3
+        for plan in latest['data']['plans']:
+            assert plan['pricing']['total'] <= expected and plan['compatibility']['status'] == '基础规则通过'
+            assert any(i['id'] == 'G04' and i['owned'] and i['cost'] == 0 for i in plan['pricing']['items'])
     prior_id=db.build_history(session2)[0]['id']
     text,_,_=answer(session2,'把显卡换便宜一点。','offline')
     assert '锁定' in text and db.build_history(session2)[0]['id']==prior_id
+    # Resume a saved clarification produced by the old repeated-question behavior.
+    db.save_clarification(session2, {'missing': ['gpu'], 'missing_owned': ['gpu'], 'original': '已有显卡继续保留。'})
+    text, _, mode = answer(session2, '已有显卡继续保留。', 'offline')
+    assert mode == '本地规则演示' and db.clarification(session2) is None, text
+    assert db.get_profile(session2)['owned_ids'] == ['G04']
+    # A new unconfirmed card must still trigger clarification even with a remembered GPU.
+    text, _, mode = answer(session2, '我已经有一张新显卡了，重新推荐。', 'offline')
+    assert mode == '需求澄清' and 'gpu' in db.clarification(session2)['missing']
+    assert db.get_profile(session2)['owned_ids'] == ['G04']
+
+    unknown = db.create_session('首次已有显卡型号缺失')
+    text, _, mode = answer(unknown, '4000元预算，主要打游戏，已有显卡继续保留。', 'offline')
+    assert mode == '需求澄清' and 'gpu' in db.clarification(unknown)['missing']
+    assert not db.build_history(unknown)
 
     empty=db.create_session('缺少原预算')
     text,_,_=answer(empty,'再加500元','offline')
     assert db.get_profile(empty)['budget'] is None and '还没有' in text
-    print('通过：相对预算、组合调整、严格保留、最少联动、锁定已有硬件、无效预算及导出。')
+    print('通过：相对预算、组合调整、严格保留、最少联动、锁定已有硬件、记忆复用与未知型号澄清、无效预算及导出。')
 
 
 if __name__ == '__main__':
