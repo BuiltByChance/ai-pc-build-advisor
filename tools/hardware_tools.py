@@ -13,7 +13,7 @@ from config.schemas import ConstraintsPatch
 
 
 def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', rag_mode=None, adjustment=None,
-               confirmed_owned_ids=None, protected_constraints=None, protected_profile=None):
+               confirmed_owned_ids=None, protected_constraints=None, protected_profile=None, recommendation_reranker=None):
     confirmed = set(confirmed_owned_ids) if confirmed_owned_ids is not None else None
 
     def save_profile(args):
@@ -57,9 +57,9 @@ def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', ra
 
     @tool
     def query_hardware(query: str = '', category: str = '', max_price: int | None = None) -> str:
-        """查询型号或硬件 ID，返回示例参数与价格。category 可为 cpu、motherboard、gpu、ram、ssd、psu、case、cooler 或空。"""
+        """查询型号、料号或硬件 ID，返回匹配参数与价格（最多 40 项）；可缩小关键词继续查询。"""
         return record('query_hardware', {'query': query, 'category': category, 'max_price': max_price},
-                      lambda: hardware_service.search_hardware(query, category, max_price))
+                      lambda: hardware_service.search_hardware(query, category, max_price)[:40])
 
     @tool
     def update_profile(budget: int | None = None, usage: str | None = None,
@@ -120,18 +120,30 @@ def make_tools(session_id, trace, on_event=None, origin='Agent 自主调用', ra
             profile = database.get_profile(session_id)
             if profile['budget'] is None:
                 return {'error': '必须先确认本次新购预算'}
-            data = hardware_service.recommend_builds(profile['budget'], profile['owned_ids'], profile['usage'], profile['demand'],
-                                                     profile['constraints'], profile['upgrade_mode'], profile['replaceable_ids'])
-            build_id = database.save_builds(session_id, data)
+            args = (profile['budget'], profile['owned_ids'], profile['usage'], profile['demand'],
+                    profile['constraints'], profile['upgrade_mode'], profile['replaceable_ids'])
+            if recommendation_reranker is None:
+                data = hardware_service.recommend_builds(*args)
+                build_id = database.save_builds(session_id, data)
+            else:
+                previous = database.build_history(session_id)
+                source = previous[0]['id'] if previous else None
+                data = hardware_service.recommend_builds(*args, reranker=recommendation_reranker)
+                expected = {key: profile[key] for key in ('budget', 'demand', 'owned_ids', 'constraints', 'upgrade_mode', 'replaceable_ids')}
+                build_id = database.save_builds(session_id, data, expected_revision=data['catalog_revision'],
+                                                source_build=source, expected_profile=expected)
             return {'build_id': build_id, 'budget': data['budget'], 'message': data['message'],
                     'minimum_budget': data['minimum_budget'], 'demand': data['demand'], 'owned_ids': data['owned_ids'],
                     'constraints': data['constraints'], 'constraint_labels': data['constraint_labels'], 'purchase_budget': data['purchase_budget'],
-                    'upgrade_mode': data['upgrade_mode'], 'replaceable_ids': data['replaceable_ids'], 'baseline': data['baseline'], 'search_stats': data['search_stats'], 'plans': [
+                    'upgrade_mode': data['upgrade_mode'], 'replaceable_ids': data['replaceable_ids'], 'baseline': data['baseline'], 'search_stats': data['search_stats'],
+                    'rerank': {key: data['rerank'][key] for key in ('status', 'model', 'candidate_count', 'changed_count', 'ms', 'message')} if 'rerank' in data else None,
+                    'plans': [
                         {'title': p['title'], 'strategy': p['strategy'], 'ids': p['ids'],
                          'items': [(r['name'], r['cost']) for r in p['pricing']['items']],
                          'total': p['pricing']['total'], 'remaining': p['pricing']['remaining'],
                          'compatibility': p['compatibility']['status'], 'reason': p['reason'],
-                         'metrics': p['metrics'], 'warnings': p['warnings'], 'changes': p['changes'], 'gains': p['gains']} for p in data['plans']]}
+                        'metrics': p['metrics'], 'warnings': p['warnings'], 'changes': p['changes'], 'gains': p['gains'],
+                        'benchmark_evidence': p.get('benchmark_evidence', [])} for p in data['plans']]}
         return record('recommend_builds', {}, execute)
 
     @tool

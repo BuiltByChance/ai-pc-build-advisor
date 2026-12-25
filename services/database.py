@@ -1,6 +1,7 @@
 """由教师的 SQLite 演示数据库改造：硬件、用户画像、方案与对话。"""
 import csv
 import json
+import re
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime
@@ -8,7 +9,7 @@ from threading import Lock
 from weakref import WeakValueDictionary
 from uuid import uuid4
 
-from config.settings import CATALOG_PATH, CHECKPOINT_DB, DATABASE, REAL_CATALOG_DIR, USE_REAL_CATALOG
+from config.settings import CATALOG_PATH, CHECKPOINT_DB, DATABASE, REAL_CATALOG_DIR, USE_REAL_CATALOG, USE_EXPANDED_CATALOG
 from config.constants import BOARD_CPU_LIMITS, GPU_PSU_MINIMUM, STRATEGIES
 from services.requirements import demand_profile
 from services.constraints import constraints_dict
@@ -46,6 +47,7 @@ def initialize():
             INSERT OR IGNORE INTO revisions VALUES ('catalog',0),('knowledge',0);
             CREATE TABLE IF NOT EXISTS hardware_metadata(id TEXT PRIMARY KEY REFERENCES hardware(id),
                 source TEXT NOT NULL, observed_on TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS hardware_archive(id TEXT PRIMARY KEY REFERENCES hardware(id));
             CREATE TABLE IF NOT EXISTS price_history(id INTEGER PRIMARY KEY AUTOINCREMENT,
                 hardware_id TEXT NOT NULL REFERENCES hardware(id), price INTEGER NOT NULL,
                 source TEXT NOT NULL, observed_on TEXT NOT NULL, created TEXT NOT NULL);
@@ -59,9 +61,17 @@ def initialize():
             db.execute("ALTER TABLE messages ADD COLUMN workflow TEXT NOT NULL DEFAULT '[]'")
         if 'telemetry' not in {r['name'] for r in db.execute('PRAGMA table_info(messages)')}:
             db.execute("ALTER TABLE messages ADD COLUMN telemetry TEXT NOT NULL DEFAULT '{}'")
+        retained_ids = set()
+        if USE_EXPANDED_CATALOG:
+            with (REAL_CATALOG_DIR / 'active_import.csv').open(encoding='utf-8-sig', newline='') as file:
+                retained_ids = {row['id'] for row in csv.DictReader(file) if not row['category']}
+        retired_ids = []
         with CATALOG_PATH.open(encoding='utf-8', newline='') as file:
             rows = []
             for row in csv.DictReader(file):
+                if USE_EXPANDED_CATALOG and row['id'] not in retained_ids:
+                    retired_ids.append(row['id'])
+                    continue
                 specs = {key: int(row[key] or 0) for key in ('game', 'creator', 'watts', 'length', 'height', 'connectors', 'capacity')}
                 specs.update({key: row[key] for key in ('socket', 'memory', 'form', 'notes')})
                 specs['board_limit'] = BOARD_CPU_LIMITS.get(row['id'], 0)
@@ -76,6 +86,9 @@ def initialize():
 
         if USE_REAL_CATALOG:
             seed_real_catalog(db)
+        if USE_EXPANDED_CATALOG:
+            seed_expanded_catalog(db)
+            retire_reference_catalog(db, retired_ids)
 
 
 def seed_real_catalog(db):
@@ -109,11 +122,73 @@ def seed_real_catalog(db):
 
 
 
-def catalog():
+def seed_expanded_catalog(db):
+    """Import identified, priced SKUs once, preserving every previously issued hardware ID."""
+    from services.catalog_admin import new_part, price_record
+
+    marker = 'public_expanded_2026w51_v1'
+    if db.execute('SELECT 1 FROM revisions WHERE name=?', (marker,)).fetchone():
+        return
+    with (REAL_CATALOG_DIR / 'expanded_catalog.json').open(encoding='utf8') as file:
+        snapshot = json.load(file)
+    for row in snapshot['parts']:
+        code, price, source, observed = price_record(row)
+        if db.execute('SELECT 1 FROM hardware WHERE id=?', (code,)).fetchone():
+            continue
+        category, name, specs = new_part(row, code)
+        specs.update(row['details'])
+        db.execute('INSERT INTO hardware VALUES (?,?,?,?,?)', (code, category, name, price, json.dumps(specs, ensure_ascii=False)))
+        db.execute('INSERT INTO hardware_metadata VALUES (?,?,?)', (code, source, observed))
+        db.execute('INSERT INTO price_history(hardware_id,price,source,observed_on,created) VALUES (?,?,?,?,?)',
+                   (code, price, source, observed, now()))
+    for code, details in snapshot['legacy_benchmarks'].items():
+        existing = db.execute('SELECT specs FROM hardware WHERE id=?', (code,)).fetchone()
+        if existing:
+            specs = json.loads(existing['specs']) | details
+            db.execute('UPDATE hardware SET specs=? WHERE id=?', (json.dumps(specs, ensure_ascii=False), code))
+    with (REAL_CATALOG_DIR / 'active_provenance.csv').open(encoding='utf-8-sig', newline='') as file:
+        for row in csv.DictReader(file):
+            existing = db.execute('SELECT specs FROM hardware WHERE id=?', (row['id'],)).fetchone()
+            if not existing:
+                continue
+            specs = json.loads(existing['specs'])
+            specs['price_source_url'] = row['price_source_url']
+            specs['price_usd'] = float(row['price_usd'])
+            specs['price_currency'] = 'USD'
+            specs['fx_cny'] = 6.706
+            specs['price_observed_on'] = row['observed_on']
+            urls = [url.rstrip('；。，') for url in re.findall(r'https?://[^\s；]+', specs.get('notes','')+' '+row['specification_basis'])]
+            if urls and not specs.get('specification_url'):
+                specs['specification_url'] = urls[0]
+            db.execute('UPDATE hardware SET specs=? WHERE id=?', (json.dumps(specs, ensure_ascii=False), row['id']))
+    db.execute('INSERT INTO revisions VALUES (?,1)', (marker,))
+    bump_revision(db, 'catalog')
+
+
+def retire_reference_catalog(db, retired_ids):
+    """Exclude the unsupported teaching records, preserving references only for old sessions."""
+    archived = db.executemany('INSERT OR IGNORE INTO hardware_archive SELECT id FROM hardware WHERE id=?',
+                              [(code,) for code in retired_ids]).rowcount
+    removed_prices = db.execute("DELETE FROM price_history WHERE source='课程参考目录'").rowcount
+    if not db.execute('SELECT 1 FROM sessions LIMIT 1').fetchone():
+        db.execute('DELETE FROM price_history WHERE hardware_id IN (SELECT id FROM hardware_archive)')
+        db.execute('DELETE FROM hardware_metadata WHERE id IN (SELECT id FROM hardware_archive)')
+        ids = [row['id'] for row in db.execute('SELECT id FROM hardware_archive')]
+        db.execute('DELETE FROM hardware_archive')
+        db.executemany('DELETE FROM hardware WHERE id=?', [(code,) for code in ids])
+    if archived or removed_prices:
+        bump_revision(db, 'catalog')
+
+
+def catalog(include_archived=False):
     with connect() as db:
+        query = ('SELECT h.*,m.source,m.observed_on,a.id AS archived_id FROM hardware h '
+                 'LEFT JOIN hardware_metadata m ON h.id=m.id LEFT JOIN hardware_archive a ON h.id=a.id ')
+        if not include_archived:
+            query += 'WHERE a.id IS NULL '
         return [dict(id=r['id'], category=r['category'], name=r['name'], price=r['price'],
-                     price_source=r['source'], price_date=r['observed_on'], **json.loads(r['specs'])) for r in db.execute(
-                     'SELECT h.*,m.source,m.observed_on FROM hardware h LEFT JOIN hardware_metadata m ON h.id=m.id ORDER BY h.id')]
+                     price_source=r['source'], price_date=r['observed_on'], archived=bool(r['archived_id']),
+                     **json.loads(r['specs'])) for r in db.execute(query+'ORDER BY h.id')]
 
 
 def revision(name):
@@ -196,7 +271,7 @@ def get_profile(session_id):
 def save_profile(session_id, patch):
     from config.schemas import ProfilePatch
     patch = ProfilePatch.model_validate(patch)
-    parts = {part['id']: part for part in catalog()}
+    parts = {part['id']: part for part in catalog(include_archived=True)}
     invalid = set(patch.owned_ids + patch.remove_owned_ids) - parts.keys()
     if invalid:
         raise ValueError(f'未知硬件 ID：{", ".join(sorted(invalid))}')
@@ -282,7 +357,7 @@ def save_builds(session_id, data, expected_revision=None, source_build=None, exp
             if db.execute("SELECT value FROM revisions WHERE name='catalog'").fetchone()[0] != expected_revision:
                 raise ValueError('目录价格已更新，请重新预览。')
             latest=db.execute('SELECT id FROM builds WHERE session_id=? ORDER BY rowid DESC LIMIT 1',(session_id,)).fetchone()
-            if not latest or latest['id']!=source_build:
+            if (latest['id'] if latest else None)!=source_build:
                 raise ValueError('当前配置已变化，请重新预览最新方案。')
             saved=db.execute('SELECT profile FROM sessions WHERE id=?',(session_id,)).fetchone()
             current=json.loads(saved['profile'])

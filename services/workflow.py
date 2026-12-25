@@ -16,6 +16,7 @@ from services.factcheck import check_reply
 from services.conversation_adjustments import component_intent, relative_budget, explicit_total_budget
 from services.configuration_editor import format_component_adjustment
 from services.monitor import ModelUsageRecorder
+from services.recommendation_rerank import make_reranker
 
 NODE_NAMES = {'read_memory':'读取持久化画像','route_request':'识别任务与分支','retrieve':'RAG 知识检索',
               'agent':'Agent / 工具编排','diagnosis':'整机诊断工具','verify':'逐方案校验',
@@ -43,6 +44,7 @@ class AdvisorState(TypedDict):
 def run_workflow(session_id, question, mode, on_event=None, on_workflow=None, selected_strategy=None):
     trace, workflow = [], []
     start=perf_counter(); usage_recorder=ModelUsageRecorder()
+    reranker = make_reranker(question, usage_recorder) if mode == 'agent' else None
 
     def tracked(name, node):
         def execute(state):
@@ -173,7 +175,8 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None, se
         try:
             if state['mode']=='agent':
                 from stages.v6_agent import agent_reply
-                text=agent_reply(session_id,question,trace,on_event,grounding=state.get('sources'),usage_recorder=usage_recorder)
+                text=agent_reply(session_id,question,trace,on_event,grounding=state.get('sources'),usage_recorder=usage_recorder,
+                                 recommendation_reranker=reranker)
             else:
                 text=demo_reply(session_id,question,trace,on_event)
         except Exception as error:
@@ -189,7 +192,11 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None, se
                     text=f'本次处理遇到 {type(error).__name__}，请检查模型配置或重新尝试。'
             else:
                 actual='本地处理异常'; text=f'本次处理遇到 {type(error).__name__}，请检查本地索引与数据。'
-        return {'text':text,'actual_mode':actual}, {'mode':actual,'tools':[e['name'] for e in trace]}, '成功' if actual in ('真实 Agent','本地规则演示') else '降级'
+        detail = {'mode': actual, 'tools': [e['name'] for e in trace]}
+        ranking = next((e['result'].get('rerank') for e in reversed(trace) if e['name']=='recommend_builds' and e['status']=='成功'), None)
+        if ranking:
+            detail['rerank'] = ranking
+        return {'text':text,'actual_mode':actual}, detail, '成功' if actual in ('真实 Agent','本地规则演示') else '降级'
 
     def diagnosis(state):
         from services.diagnosis import format_diagnosis
@@ -199,7 +206,7 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None, se
         if use_plan and builds and builds[0]['data']['plans']:
             ids=builds[0]['data']['plans'][0]['ids']
         if mentioned:
-            chosen={p['category']:p['id'] for p in database.catalog() if p['id'] in ids}
+            chosen={p['category']:p['id'] for p in database.catalog(include_archived=True) if p['id'] in ids}
             chosen.update({p['category']:p['id'] for p in mentioned}); ids=list(chosen.values())
         elif not ids and builds and builds[0]['data']['plans']:
             ids=builds[0]['data']['plans'][0]['ids']
@@ -229,7 +236,14 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None, se
         else:
             if snapshot.get('catalog_revision', 0)!=database.revision('catalog'):
                 faults.append('目录修订已变化')
-            parts={p['id']:p for p in database.catalog()}
+            if ranking := snapshot.get('rerank'):
+                groups = {group['strategy']: group for group in ranking['groups']}
+                for plan in snapshot['plans']:
+                    group = groups.get(plan['strategy'], {})
+                    selected = next((candidate for candidate in group.get('candidates', []) if candidate['id']==group.get('selected')), None)
+                    if not selected or selected.get('ids') != plan['ids'] or selected['price'] != plan['pricing']['total'] or group.get('selected') != plan.get('rerank_candidate_id'):
+                        faults.append(plan['title']+' 与候选重排序选择不一致')
+            parts={p['id']:p for p in database.catalog(include_archived=True)}
             locked=set(profile['owned_ids'])-set(profile['replaceable_ids'] if profile['upgrade_mode'] else [])
             for plan in snapshot['plans']:
                 pricing=calculate_price(plan['ids'],profile['owned_ids'],profile['budget'])
@@ -237,7 +251,8 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None, se
                 same_prices=len(pricing['items'])==len(plan['pricing']['items']) and all(
                     a['id']==b['id'] and a['reference_price']==b['reference_price'] and a['cost']==b['cost']
                     for a,b in zip(pricing['items'],plan['pricing']['items']))
-                constraints_ok=locked.issubset(plan['ids']) and all(meets_constraint(parts[i],profile['constraints']) for i in plan['ids'])
+                constraints_ok=locked.issubset(plan['ids']) and all(meets_constraint(parts[i],profile['constraints']) and
+                    (not parts[i].get('archived') or i in profile['owned_ids']) for i in plan['ids'])
                 passed=same_prices and constraints_ok and pricing['total']==plan['pricing']['total'] and pricing['total']<=snapshot['purchase_budget'] and compatibility['status']=='基础规则通过'
                 rows.append({'name':plan['title'],'total':pricing['total'],'compatibility':compatibility['status'],'passed':passed})
                 if not passed:
@@ -245,7 +260,8 @@ def run_workflow(session_id, question, mode, on_event=None, on_workflow=None, se
         return {'verification':'failed' if faults else 'passed'}, {'plans':rows,'issues':faults}, '失败' if faults else '成功'
 
     def retry(state):
-        tools={t.name:t for t in make_tools(session_id,trace,on_event=on_event,origin='LangGraph 条件重算')}
+        tools={t.name:t for t in make_tools(session_id,trace,on_event=on_event,origin='LangGraph 条件重算',
+                                           recommendation_reranker=None if state.get('adjustment') else reranker)}
         result=json.loads(tools['recommend_builds'].invoke({}))
         text=format_plan_summary(result,database.get_profile(session_id),state.get('sources'))
         return {'text':text,'attempts':1}, {'plans':len(result.get('plans',[])),'message':result.get('message') or result.get('error')}, '失败' if result.get('error') else '成功'

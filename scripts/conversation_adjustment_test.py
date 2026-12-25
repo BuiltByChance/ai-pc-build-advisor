@@ -104,5 +104,5 @@ def verify():
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(prefix='pc-advisor-adjustment-') as directory:
-        env=os.environ | {'PC_ADVISOR_RUNTIME':directory,'PC_ADVISOR_BASELINE_CATALOG':'0','EMBEDDING_MODE':'local'}
+        env=os.environ | {'PC_ADVISOR_RUNTIME':directory,'PC_ADVISOR_BASELINE_CATALOG':'0','PC_ADVISOR_EXPANDED_CATALOG':'0','EMBEDDING_MODE':'local'}
         subprocess.run([sys.executable,'-c','from scripts.conversation_adjustment_test import verify; verify()'],env=env,check=True)

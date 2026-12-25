@@ -17,16 +17,17 @@ from stages.offline_demo import part_mentions, extract_budget, component_query, 
 
 
 def build_v6_agent(session_id, trace, checkpointer, on_event=None, knowledge_only=False,
-                   confirmed_owned_ids=None, protected_constraints=None, protected_profile=None):
+                   confirmed_owned_ids=None, protected_constraints=None, protected_profile=None, recommendation_reranker=None):
     tools=make_tools(session_id, trace, on_event=on_event, confirmed_owned_ids=confirmed_owned_ids,
-                     protected_constraints=protected_constraints, protected_profile=protected_profile)
+                     protected_constraints=protected_constraints, protected_profile=protected_profile,
+                     recommendation_reranker=recommendation_reranker)
     if knowledge_only:
         tools=[t for t in tools if t.name in ('get_user_profile','search_hardware_knowledge','query_hardware','check_compatibility')]
     return create_agent(get_chat_model(), tools,
                         system_prompt=SYSTEM_PROMPT, checkpointer=checkpointer)
 
 
-def agent_reply(session_id, question, trace, on_event=None, grounding=None, usage_recorder=None):
+def agent_reply(session_id, question, trace, on_event=None, grounding=None, usage_recorder=None, recommendation_reranker=None):
     from services.clarification import is_knowledge_question, ownership_patch
     prefetch = {t.name: t for t in make_tools(session_id, trace, on_event=on_event, origin='服务端记忆读取')}
     profile = json.loads(prefetch['get_user_profile'].invoke({}))
@@ -71,7 +72,7 @@ def agent_reply(session_id, question, trace, on_event=None, grounding=None, usag
         protected_constraints = profile['constraints'] if saved_request else rules
         agent = build_v6_agent(session_id, trace, checkpointer, on_event, knowledge_only=explanatory,
                                confirmed_owned_ids=profile['owned_ids'], protected_constraints=protected_constraints,
-                               protected_profile=profile if saved_request else None)
+                               protected_profile=profile if saved_request else None, recommendation_reranker=recommendation_reranker)
         config={'configurable': {'thread_id': session_id}, 'recursion_limit': 26}
         if usage_recorder is not None:
             config['callbacks']=[usage_recorder]
@@ -122,7 +123,8 @@ def agent_reply(session_id, question, trace, on_event=None, grounding=None, usag
         verified_comparison = next((e for e in reversed(trace) if e['name'] == 'compare_hardware' and e['status'] == '成功'
                                     and set(comparison_ids).issubset(e['args'].get('ids', []))), None) if comparison_ids else None
         if (needs_check and not verified_check and not comparison_ids) or needs_rebuild or needs_export or needs_compare or (comparison_ids and not verified_comparison):
-            content = demo_reply(session_id, question, trace, on_event=on_event, origin='服务端业务保障', rag_mode=None)
+            content = demo_reply(session_id, question, trace, on_event=on_event, origin='服务端业务保障', rag_mode=None,
+                                 recommendation_reranker=recommendation_reranker)
         if explanatory and not any(e['name']=='search_hardware_knowledge' and e['status']=='成功' for e in trace):
             knowledge_tools={t.name:t for t in make_tools(session_id,trace,on_event=on_event,origin='服务端知识依据复核')}
             knowledge_tools['search_hardware_knowledge'].invoke({'question':question})

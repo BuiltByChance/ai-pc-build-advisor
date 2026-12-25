@@ -9,6 +9,18 @@
 | verified_specs.csv | 126 | CPU/GPU/主板/内存/存储/电源/机箱详细规格及核验日期 |
 | active_import.csv | 60 | 51 个新增具体型号、9 个原有 CPU 的价格更新，自动初始化数据用 |
 | active_provenance.csv | 60 | 推荐目录导入记录的原始美元金额、价格链接及规格依据 |
+| expanded_catalog.json | 679 新增型号 | 具体规格、价格、Blender 测量、部分游戏测量与来源链接 |
+
+## 扩展推荐库（2026-12-25）
+
+默认目录共 739 款，包括 60 个早期有公开价格来源的型号及 679 个扩展型号。排除 66 个仅有课程模拟价格的历史条目和对应的课程模拟价格历史。仅在历史数据库已有会话需要时保留不可新购的旧 ID。用于回归原课程版本的 `hardware.csv` 仍可通过显式测试模式加载。
+
+- **BuildCores OpenDB** — [固定规格快照](https://github.com/buildcores/buildcores-open-db/tree/c179cc38e279fef02162d75b94bd9630fc7e5cb0)。按 UPC/EAN 或制造商料号精确连接 Pricify 的具体 SKU，限制必要兼容性字段齐全的产品。OpenDB 数据及其衍生规格适用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)，适合署名的非商业课程用途。
+- **Blender Open Data** — [CPU 数据查询](https://opendata.blender.org/benchmarks/query/?compute_type=CPU&blender_version=4.5.0&group_by=device_name) 和 [GPU 数据查询](https://opendata.blender.org/benchmarks/query/?compute_type=OPTIX&compute_type=CUDA&compute_type=HIP&compute_type=ONEAPI&blender_version=4.5.0&group_by=device_name)。按芯片设备匹配，至少 3 份公开提交，保留中位数、样本数和来源链接。这是渲染基准，同芯片不同品牌 SKU 的成绩可能不同。相对游戏指数依然是模型估计。
+- **Open GPU Benchmarks** — [公开游戏测量记录](https://opengpubenchmarks.com/api/v1/official.json)，CC BY 4.0。选取无帧生成桌面 GPU 匹配芯片的记录，保留游戏、分辨率、画质、CPU、缩放方式、平均 FPS、低位帧率及日期。
+- 官方散热器规格及美国列价取自 [UX400 ARGB Sync](https://thermaltakeusa.com/products/ux400-argb-sync-cpu-cooler-cl-p142-al12sw-a)、[UX200 SE](https://thermaltakeusa.com/products/ux200-se-argb-lighting-cpu-cooler-cl-p105-al12sw-a)、[ASTRIA 400](https://thermaltakeusa.com/products/astria-400-argb-lighting-cpu-cooler-white-cl-p138-ca12sw-a)，采集时官网列价显示缺货。RTX 4060 V2 OC 补充由 [ASUS 规格](https://www.asus.com/sg/motherboards-components/graphics-cards/dual/dual-rtx4060-o8g-v2/techspec/)、[NVIDIA 芯片功耗](https://gcp-cdnx.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4060-4060ti/) 和 [Newegg 第三方单品列价](https://www.newegg.com/asus-dual-rtx4060-o8g-v2-geforce-rtx-4060-8gb-graphics-card-double-fans/p/N82E16814126725) 对应。该旧型号第三方列价偏高，主要补充已有配件咨询场景。
+
+`expanded_catalog.json` 中的 OpenDB 衍生数据依照 CC BY-NC-SA 4.0 发布。署名与上游许可保留如下。Data from [BuildCores OpenDB](https://github.com/buildcores/buildcores-open-db), source commit `c179cc38e279fef02162d75b94bd9630fc7e5cb0`, licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode). Changes include selecting compatible product records, joining prices and benchmarks, normalizing units and fields, and adding derived recommendation metrics. See the upstream [licensing notice](https://github.com/buildcores/buildcores-open-db/blob/c179cc38e279fef02162d75b94bd9630fc7e5cb0/NOTICE.md). 其他数据来源的署名及许可分别见本页相应条目。
 
 ## 出处及许可
 
@@ -21,7 +33,7 @@
 
 市场表中的 price_usd 为来源 week_close，即周末当天最低报价。price_cny_ref 是固定汇率折算，未含运费、税费等，也不代表中国大陆电商实时价格。空白表示该周无报价，不补 0，不从其他型号推算。历史数据并不保证同一款硬件今天还有库存。按站点与产品 ID 区分不同 SKU，未将同芯片的多种品牌/型号合并。
 
-市场记录只含公开源提供的字段，产品名称可能注明容量与类型，不能据此补造未公布的供电、尺寸等信息。推荐库仅导入必要字段充足的型号及指定的参考模型参数。旧有课程型通用部件仍有各自课程参考价格来源。新增 CPU/GPU 排名为课堂相对分数，AMD CPU 功耗为 TDP 上浮约 35% 的保守估算，主板负载上限也是课堂兼容性模型参数，均不是厂商实测或承诺。散热器厂家标称功率也受具体工况影响。
+市场记录只含公开源提供的字段，产品名称可能注明容量与类型，不能据此补造未公布的供电、尺寸等信息。推荐库仅导入必要字段充足的型号及指定的参考模型参数。CPU/GPU 评分属于相对指数，真实性能测量另附原始分值。缺少 PPT 的部分 CPU 按 TDP 进行保守功耗估算，主板负载上限也是课堂兼容性模型参数。散热器厂家标称功率受具体工况影响。
 
 新安装或既有 V3.1 数据库会自动一次性应用快照。已有硬件 ID 的价格仅在原始课程来源时更新，其他手工维护价格及历史方案均保留。历史版本回归可设置 PC_ADVISOR_BASELINE_CATALOG=1 在新的临时数据库中加载原课程数据。
 

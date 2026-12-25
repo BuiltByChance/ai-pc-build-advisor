@@ -26,6 +26,8 @@ def describe_constraints(values):
 
 
 def hardware_brand(part):
+    if part.get('chip_vendor') in ('AMD', 'Intel', 'NVIDIA'):
+        return part['chip_vendor']
     return next((brand for brand in ('AMD', 'Intel', 'NVIDIA') if part['name'].lower().startswith(brand.lower())), '')
 
 

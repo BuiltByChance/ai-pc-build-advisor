@@ -25,7 +25,8 @@ def _context(session_id, build_id, strategy, allow_budget_change=False):
             same=set(actual)==set(saved or [])
         else: same=actual==saved
         if not same: raise ValueError('当前用户画像已更新，请先重新生成配置，再编辑新方案。')
-    revision=db.revision('catalog'); lookup={p['id']:p for p in db.catalog()}
+    revision=db.revision('catalog'); lookup={p['id']:p for p in db.catalog(include_archived=True)
+                                           if not p.get('archived') or p['id'] in profile['owned_ids']}
     if not set(plan['ids']).issubset(lookup): raise ValueError('当前目录缺少历史配件，请重新生成方案。')
     return data,profile,plan,revision,lookup
 
@@ -100,10 +101,14 @@ def _save_preview(session_id,build_id,strategy,category,data,profile,revision,lo
           'metrics':preview['metrics'],'warnings':plan_warnings(preview['metrics'],goal,data['demand']),'changes':changes,'gains':gains,
           'allocation':[{'category':p['category'],'name':CATEGORIES[p['category']],'cost':0 if p['id'] in owned else p['price'],
                          'share':round((0 if p['id'] in owned else p['price'])/max(preview['new_total'],1)*100,1)} for p in parts]}
+    plan['benchmark_evidence']=[{'id':p['id'],'name':p['name'],'render_benchmark':p['benchmark'],
+                                 'game_measurements':p.get('game_measurements',[]),'score_basis':p.get('score_basis')}
+                                for p in parts if p.get('benchmark')]
     snapshot=deepcopy(data); snapshot.update(plans=[plan],budget=profile['budget'],usage=profile['usage'],catalog_revision=revision,purchase_budget=preview['purchase_budget'],baseline=baseline,
         message=message,search_stats={},minimum_budget=None,
         edit={'source_build':build_id,'source_strategy':strategy,'category':category,'old':preview['old'],'new':preview['new'],'cost_change':preview['cost_change']})
     snapshot.pop('adjustment',None)
+    snapshot.pop('rerank',None)
     if adjustment is not None:
         snapshot['adjustment']=adjustment
     expected={key:profile[key] for key in ('budget','demand','owned_ids','constraints','upgrade_mode','replaceable_ids')}

@@ -26,7 +26,7 @@ def mentioned_categories(text):
 
 def ownership_patch(question, profile, resolving=()):
     """Resolve explicit additions and removals against the existing inventory."""
-    lookup = {p['id']: p for p in database.catalog()}
+    lookup = {p['id']: p for p in database.catalog(include_archived=True)}
     remembered = {lookup[i]['category']: i for i in profile['owned_ids'] if i in lookup}
     additions, removals = {}, set()
     if any(word in question for word in CLEAR_OWNED):
@@ -87,7 +87,7 @@ def ownership_requirements(question, mentioned, profile):
     """Distinguish a new ownership declaration from retaining a remembered part."""
     recognized_categories = {p['category'] for p in mentioned}
     owned_ids = set(profile.get('owned_ids', []))
-    known_categories = {p['category'] for p in database.catalog() if p['id'] in owned_ids} if owned_ids else set()
+    known_categories = {p['category'] for p in database.catalog(include_archived=True) if p['id'] in owned_ids} if owned_ids else set()
     missing, retained = set(), set()
     for clause in re.split(r'[。；;，,！？!?\n]', question):
         if any(word in clause for word in REMOVAL_WORDS):

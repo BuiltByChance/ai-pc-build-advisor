@@ -44,7 +44,7 @@ def upgrade_request(question, profile, mentioned):
     explicit = any(word in question for word in ('旧电脑', '旧机', '旧配置', '原电脑', '只换', '允许更换', '允许替换')) or ('升级' in question and any(word in question for word in ('预算','推荐','想','准备','帮我','换','模式','设置')))
     if not explicit or any(question.startswith(word) for word in ('为什么', '解释', '什么是')) or any(word in question for word in ('导出','下载','打印','对比','比较','检查')):
         return None
-    existing = {p['category']: p for p in database.catalog() if p['id'] in profile.get('owned_ids', [])}
+    existing = {p['category']: p for p in database.catalog(include_archived=True) if p['id'] in profile.get('owned_ids', [])}
     inventory = any(word in question for word in ('旧电脑', '旧机', '原电脑', '旧配置', '我有', '已有', '已经有'))
     if inventory:
         existing.update({p['category']: p for p in mentioned})
@@ -78,7 +78,7 @@ def format_plan_summary(result, profile, sources=None):
     if not result.get('plans'):
         return result.get('message', result.get('error', '暂时无法生成配置'))
     lines = '\n'.join(f"- **{p['title']}**：¥{p['total']:,}，剩余 ¥{p['remaining']:,}，{p['compatibility']}。{p['reason']}。" for p in result['plans'])
-    owned = [p['name'] for p in database.catalog() if p['id'] in profile['owned_ids']]
+    owned = [p['name'] for p in database.catalog(include_archived=True) if p['id'] in profile['owned_ids']]
     demand = profile['demand']
     warning = next((w for p in result['plans'] for w in p.get('warnings', [])), None)
     references = '\n\n**知识库依据**：' + '；'.join(f"{d['source']} / {d['section']} [{d['citation']}]" for d in (sources or [])[:3]) if sources else ''
@@ -88,16 +88,25 @@ def format_plan_summary(result, profile, sources=None):
             gains = plan.get('gains', {})
             lines += f"\n- {plan['title']}更换：{'、'.join(changed)}；游戏指数变化 {gains.get('gaming',0):+.1f}，创作指数变化 {gains.get('creator',0):+.1f}。"
     constraints_text = '\n\n**强制约束与偏好**：' + '；'.join(result.get('constraint_labels', [])) if result.get('constraint_labels') else ''
+    ranking_text = ''
+    if ranking := result.get('rerank'):
+        if ranking['status'] == 'applied':
+            ranking_text = f"\n\n**LLM 候选重排序**：从 {ranking['candidate_count']} 个已验证候选中选择，调整了 {ranking['changed_count']} 套算法默认方案。"
+        elif ranking['status'] == 'fallback':
+            ranking_text = '\n\n**LLM 候选重排序**：本轮排名未通过校验或模型暂不可用，已使用算法默认方案。'
+        else:
+            ranking_text = '\n\n**LLM 候选重排序**：本轮可选候选不足，使用算法方案。'
     return (f"已按 **¥{profile['budget']:,} 新购预算**和 **{RESOLUTIONS[demand['resolution']]} · {WORKLOADS[demand['workload']]}** 生成 {len(result['plans'])} 套参考{'升级' if result.get('upgrade_mode') else '配置'}方案。"
             + (f"已有配件：{'、'.join(owned)}，保留配件新购支出记为零。" if owned else '')
             + constraints_text
-            + f"\n\n{lines}" + (f'\n\n**需求提醒**：{warning}' if warning else '') + references
+            + f"\n\n{lines}" + ranking_text + (f'\n\n**需求提醒**：{warning}' if warning else '') + references
             + '\n\n详细配置及相对指标已保存，可对比方案并下载 Excel 或 PDF。价格为课程参考价。')
 
 
-def demo_reply(session_id, question, trace, on_event=None, origin='本地规则调用', rag_mode='local'):
+def demo_reply(session_id, question, trace, on_event=None, origin='本地规则调用', rag_mode='local', recommendation_reranker=None):
     from services.clarification import is_knowledge_question, ownership_patch, CLEAR_OWNED
-    tools = {t.name: t for t in make_tools(session_id, trace, on_event=on_event, origin=origin, rag_mode=rag_mode)}
+    tools = {t.name: t for t in make_tools(session_id, trace, on_event=on_event, origin=origin, rag_mode=rag_mode,
+                                          recommendation_reranker=recommendation_reranker)}
 
     def call(name, **args):
         return json.loads(tools[name].invoke(args))

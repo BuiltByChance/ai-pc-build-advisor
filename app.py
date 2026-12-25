@@ -151,7 +151,9 @@ with st.sidebar:
 
     profile = database.get_profile(session_id)
     demand = profile['demand']
-    all_parts = database.catalog()
+    active_parts = database.catalog()
+    all_parts = active_parts + [p for p in database.catalog(include_archived=True)
+                                if p.get('archived') and p['id'] in profile['owned_ids']]
     owned_names = [part['name'] for part in all_parts if part['id'] in profile['owned_ids']]
     budget_label = f"¥{profile['budget']:,}" if profile['budget'] else '待确认'
     with st.expander('需求与长期记忆', expanded=False):
@@ -320,7 +322,8 @@ def plan_view(plan, build_id, data):
                 '<th>状态</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table>', unsafe_allow_html=True)
     with st.expander('报价来源与日期'):
         st.dataframe(pd.DataFrame([{'型号':r['name'],'参考价/元':r['reference_price'],'来源':r.get('price_source') or '历史参考目录',
-                                    '采集日期':r.get('price_date') or '未登记'} for r in pricing['items']]), hide_index=True, width='stretch')
+                                    '采集日期':r.get('price_date') or '未登记','价格来源链接':r.get('price_source_url'),'规格来源链接':r.get('specification_url')} for r in pricing['items']]),
+                     hide_index=True, width='stretch', column_config={'价格来源链接':st.column_config.LinkColumn('价格来源链接'),'规格来源链接':st.column_config.LinkColumn('规格来源链接')})
     metrics = plan.get('metrics', {})
     if metrics:
         values = ''.join(f'<div class="score-item"><div class="score-label">{label}<strong>{metrics[key]:.1f}</strong></div>'
@@ -328,6 +331,17 @@ def plan_view(plan, build_id, data):
                          for key, label in (('gaming', '游戏'), ('creator', '创作'), ('upgrade', '升级')))
         st.markdown('<div class="score-row">' + values + '</div>', unsafe_allow_html=True)
         st.caption('课堂相对指数 · 0–100')
+    if evidence := plan.get('benchmark_evidence'):
+        with st.expander('真实性能数据与来源'):
+            st.caption('Blender 4.5.0 的社区实测渲染中位分；GPU 数据按芯片关联，游戏相对指数为课堂代理模型。')
+            st.dataframe(pd.DataFrame([{'型号':x['name'], '实测设备':x['render_benchmark']['device'],
+                                       '渲染中位分':x['render_benchmark']['median_score'], '样本数':x['render_benchmark']['samples'],
+                                       '来源':x['render_benchmark']['source_url']} for x in evidence]), hide_index=True,width='stretch',
+                         column_config={'来源':st.column_config.LinkColumn('跑分来源')})
+            game_rows=[r for x in evidence for r in x.get('game_measurements',[])]
+            if game_rows:
+                st.caption('以下为原测试平台的实测记录，测试条件与当前推荐整机可能不同。')
+                st.dataframe(pd.DataFrame(game_rows),hide_index=True,width='stretch',column_config={'source_url':st.column_config.LinkColumn('游戏跑分来源')})
     if plan.get('warnings'):
         with st.expander('需求与配置提醒'):
             for warning in plan['warnings']:
@@ -442,6 +456,33 @@ def configuration_panel(plans, latest, profile):
             st.dataframe(pd.DataFrame([{'配件':item['category'],'原型号':item['old'],'新型号':item['new'],
                                        '原参考价':item['old_price'],'新参考价':item['new_price']}
                                       for item in adjustment['changes']]),hide_index=True,width='stretch')
+    if audit := latest['data'].get('rerank'):
+        if audit['status'] == 'applied':
+            st.caption(f"LLM 重排序 · {audit['model']} · {audit['candidate_count']} 个候选 · {audit['changed_count']} 套调整")
+        else:
+            st.caption('LLM 重排序 · ' + audit['message'])
+        group = next((item for item in audit['groups'] if item['strategy'] == strategy), None)
+        if group:
+            with st.expander('LLM 候选选择记录'):
+                priorities = {'gaming': '游戏性能', 'creator': '创作性能', 'upgrade': '升级空间',
+                              'fit': '需求匹配', 'value': '性价比', 'cost': '新购成本', 'balance': '综合权衡'}
+                if group['priority']:
+                    st.caption('模型关注指标：' + priorities[group['priority']])
+                ranks = {candidate: i for i, candidate in enumerate(group['model_order'], 1)}
+                rows = []
+                for candidate in group['candidates']:
+                    candidate_id = candidate['id']
+                    labels = []
+                    if candidate_id == group['algorithm_selected']:
+                        labels.append('算法默认')
+                    if candidate_id == group['selected']:
+                        labels.append('最终方案')
+                    rows.append({'候选': candidate_id, '核心配件': ' / '.join(candidate['core']),
+                                 '价格/元': candidate['price'], '算法得分': candidate['score'],
+                                 '模型排名': str(ranks[candidate_id]) if candidate_id in ranks else '—',
+                                 '选择': ' · '.join(labels)})
+                st.dataframe(pd.DataFrame(rows), hide_index=True, width='stretch')
+                st.caption('候选配置均先经过预算、兼容性及强制约束检查，最终方案按候选 ID 读取并复核。')
     plan_view(by_strategy[strategy], latest['id'], latest['data'])
     with st.expander('全部方案报告'):
         excel_col, pdf_col = st.columns(2, gap='small')
@@ -548,9 +589,13 @@ if view == 'upgrade':
     OLD_PC = ['C02','M02','G03','R01','S02','P03','K02','H01']
     preset = st.button('载入 2000 元旧机升级示例（覆盖当前设置）', type='primary')
     if preset:
+        if not set(OLD_PC).issubset(p['id'] for p in active_parts):
+            sample = hardware_service.recommend_builds(4500, usage='1080P游戏')['plans']
+            OLD_PC = sample[-1]['ids'] if sample else []
+        replaceable = [p['id'] for p in active_parts if p['id'] in OLD_PC and p['category'] in ('cpu','gpu','ram')]
         database.save_profile(session_id, {'budget': 2000, 'usage': '旧电脑升级，主要玩2K游戏', 'resolution': '1440p', 'workload': 'gaming',
                           'owned_ids': OLD_PC, 'remove_owned_ids': list(set(profile['owned_ids']) - set(OLD_PC)),
-                          'upgrade_mode': True, 'replaceable_ids': ['C02','G03','R01'], 'constraints': constraints_dict()})
+                          'upgrade_mode': True, 'replaceable_ids': replaceable, 'constraints': constraints_dict()})
         st.rerun()
     names = {p['id']: f"{CATEGORIES[p['category']]} · {p['name']} ({p['id']})" for p in all_parts}
     setup_a, setup_b = st.columns([1,1])
@@ -620,7 +665,8 @@ if view == 'product':
     st.caption('比较价格、相对指数、目录参数以及对当前已有配件可判断的兼容性规则。')
     selected_category = st.selectbox('选择比较类别', list(CATEGORIES), index=list(CATEGORIES).index('gpu'), format_func=CATEGORIES.get)
     products = {p['id']: p['name'] for p in all_parts if p['category'] == selected_category}
-    selected_ids = st.multiselect('选择 2–4 款型号', list(products), default=['G04','G05'] if selected_category == 'gpu' else list(products)[:2],
+    initial = ['G04','G05'] if selected_category == 'gpu' and {'G04','G05'}.issubset(products) else list(products)[:2]
+    selected_ids = st.multiselect('选择 2–4 款型号', list(products), default=initial,
                                   format_func=products.get, max_selections=4, key=f'product-selection-{session_id}-{selected_category}')
     if st.button('对比所选硬件', type='primary', disabled=len(selected_ids)<2):
         result = compare_hardware(selected_ids, profile['owned_ids'])
@@ -721,16 +767,19 @@ if view == 'catalog':
     section = st.segmented_control('目录范围', catalog_sections, default=catalog_sections[0],
                                    required=True, key='catalog-section', label_visibility='collapsed')
     if section == '装机推荐库':
-        st.caption(f'{len(all_parts)} 款当前装机配件 · 参与预算计算、推荐及基础兼容性检查。')
+        st.caption(f'{len(active_parts)} 款当前装机配件 · 参与预算计算、推荐及基础兼容性检查。')
         st.caption(CATALOG_VERSION + ' · ' + PRICE_LABEL + '。同型号不同 SKU 的尺寸、供电与价格可能变化。')
         c1, c2 = st.columns([1, 2])
         category = c1.selectbox('配件类型', [''] + list(CATEGORIES), format_func=lambda c: CATEGORIES.get(c, '全部类型'))
         keyword = c2.text_input('搜索型号或 ID', placeholder='RTX 4060、B650、C04…')
-        max_price = st.slider('参考价格上限（元）', 100, 5000, 5000, 100)
+        price_ceiling = max(5000, ((max(p['price'] for p in active_parts) + 99) // 100) * 100)
+        max_price = st.slider('参考价格上限（元）', 100, price_ceiling, price_ceiling, 100)
         parts = hardware_service.search_hardware(keyword, category, max_price)
         frame = pd.DataFrame([{'ID': p['id'], '分类': CATEGORIES[p['category']], '型号': p['name'], '参考价/元': p['price'],
-                               '价格来源': p['price_source'], '采集日期': p['price_date'], '插槽': p['socket'], '内存': p['memory'], '功耗/容量 W': p['watts'] or None, '说明': p['notes']} for p in parts])
-        st.dataframe(frame, hide_index=True, width='stretch')
+                               '价格来源': p['price_source'], '采集日期': p['price_date'], '插槽': p['socket'], '内存': p['memory'],
+                               '功耗/容量 W': p['watts'] or None, 'Blender中位分':p.get('benchmark',{}).get('median_score'),
+                               '样本数':p.get('benchmark',{}).get('samples'),'规格链接':p.get('specification_url'), '说明': p['notes']} for p in parts])
+        st.dataframe(frame, hide_index=True, width='stretch',column_config={'规格链接':st.column_config.LinkColumn('规格链接')})
     elif section == '真实市场目录':
         st.markdown("#### 真实市场硬件数据")
         st.caption('Pricify 开放数据 · 美国零售市场 2026-W41 至 W51 · 按 SKU 去重保留最近一周记录。'
@@ -760,13 +809,14 @@ if view == 'catalog':
         st.download_button('下载完整真实硬件数据 CSV', (REAL_CATALOG_DIR / 'market_latest.csv').read_bytes(),
                            file_name='真实硬件目录-2026W51.csv', mime='text/csv', on_click='ignore')
     elif section == '详细规格':
-        spec = pd.read_csv(REAL_CATALOG_DIR / 'verified_specs.csv')
-        st.caption(f'{len(spec)} 条详细硬件规格，保留来源及核验日期。')
-        st.dataframe(spec, hide_index=True, width='stretch', height=520,
-                     column_config={'source_url': st.column_config.LinkColumn('规格来源')})
+        st.caption(f'{len(active_parts)} 款当前目录硬件，可查看完整规格、价格来源及测量依据。')
+        by_id = {p['id']:p for p in active_parts}
+        chosen = st.selectbox('选择硬件型号', list(by_id), format_func=lambda k: f"{CATEGORIES[by_id[k]['category']]} · {by_id[k]['name']} ({k})")
+        st.json(by_id[chosen], expanded=True)
+        st.download_button('下载当前装机推荐库 JSON',json.dumps(active_parts,ensure_ascii=False,indent=2),file_name='当前装机推荐库.json',mime='application/json',on_click='ignore')
 
 if view == 'catalog_admin':
-    catalog_page(all_parts)
+    catalog_page(active_parts)
 
 if view == 'history':
     if not builds:
