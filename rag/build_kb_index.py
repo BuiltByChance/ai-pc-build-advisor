@@ -36,24 +36,30 @@ def _load_chunks(version):
                 heading = title
             else:
                 heading, _, body = section.partition('\n')
+            # Keep bibliographic URLs attached to every passage without letting
+            # long link paths contribute unrelated keywords or embedding tokens.
+            reference_lines = [line.strip() for line in body.splitlines() if line.strip().startswith('资料依据：')]
+            references = '\n'.join(line.removeprefix('资料依据：').strip() for line in reference_lines)
+            body = '\n'.join(line for line in body.splitlines() if not line.strip().startswith('资料依据：'))
             if not body.strip():
                 continue
             for chunk_no, text in enumerate(splitter.split_text(body.strip()), 1):
                 citation = f'{doc["id"]}-{index:02d}-{chunk_no:02d}'
                 chunks.append(Document(page_content=f'{title}\n{heading}\n{text}', metadata={
-                    'source': doc['filename'], 'title': title, 'section': heading.strip(), 'citation': citation}))
+                    'source': doc['filename'], 'title': title, 'section': heading.strip(), 'citation': citation,
+                    'references': references}))
     return chunks
 
 
 def build_and_save_index(mode=None, version=None):
     mode = mode or preferred_embedding_mode()
     chunks = load_chunks(version)
-    signature = hashlib.sha256(f'v2-section-chunks:{mode}'.encode())
+    signature = hashlib.sha256(f'v3-sourced-section-chunks:{mode}'.encode())
     if mode == 'dashscope':
         signature.update((os.getenv('DASHSCOPE_EMB_MODEL') or 'text-embedding-v4').encode())
         signature.update((os.getenv('DASHSCOPE_BASE_URL') or 'https://dashscope.aliyuncs.com/compatible-mode/v1').encode())
     for d in chunks:
-        signature.update((d.metadata['source'] + d.metadata['citation'] + d.page_content).encode())
+        signature.update((d.metadata['source'] + d.metadata['citation'] + d.page_content + d.metadata['references']).encode())
     collection = 'kb2_' + signature.hexdigest()[:20]
     vector_db = Chroma(collection_name=collection, persist_directory=str(PERSIST_DIRECTORY),
                        embedding_function=get_embeddings_model(mode), collection_metadata={'hnsw:space': 'cosine'})

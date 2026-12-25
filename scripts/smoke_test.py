@@ -17,7 +17,7 @@ def verify():
     session = db.create_session('smoke', 'smoke')
     assert len(db.catalog()) == 75
     info = warm_index('local')
-    assert info['documents'] == 15 and info['chunks'] >= 30
+    assert info['documents'] == 31 and info['chunks'] == 93
     docs = retrieve_hardware_knowledge('AM5 B760 CPU 主板插槽不兼容', 'local')
     assert docs and any('处理器' in d['source'] for d in docs)
     assert all(d['citation'] and d['section'] and d['mode'] == 'local' for d in docs)
@@ -38,7 +38,7 @@ def verify():
     workbook = load_workbook(BytesIO(export_xlsx(db.build_history(session)[0]['data'])))
     assert len(workbook.sheetnames) == 7
     assert workbook['装机方案总览']['B6'].value == plans[0]['pricing']['total']
-    print('通过：75 款硬件、15 篇 RAG、结构化需求、混合排名、预算内三套方案、工具事件与 Excel')
+    print('通过：基础硬件目录、31 篇 RAG、结构化需求、混合排名、预算内三套方案、工具事件与 Excel')
 
     # 新 Python 进程读取同一个 SQLite 文件，实际验证跨重启的持久化。
     code = '''from services import database as d

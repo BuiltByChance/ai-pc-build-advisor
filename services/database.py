@@ -1,5 +1,6 @@
 """由教师的 SQLite 演示数据库改造：硬件、用户画像、方案与对话。"""
 import csv
+import hashlib
 import json
 import re
 import sqlite3
@@ -9,7 +10,7 @@ from threading import Lock
 from weakref import WeakValueDictionary
 from uuid import uuid4
 
-from config.settings import CATALOG_PATH, CHECKPOINT_DB, DATABASE, REAL_CATALOG_DIR, USE_REAL_CATALOG, USE_EXPANDED_CATALOG
+from config.settings import CATALOG_PATH, CHECKPOINT_DB, DATABASE, KB_SOURCE_DIR, REAL_CATALOG_DIR, USE_REAL_CATALOG, USE_EXPANDED_CATALOG
 from config.constants import BOARD_CPU_LIMITS, GPU_PSU_MINIMUM, STRATEGIES
 from services.requirements import demand_profile
 from services.constraints import constraints_dict
@@ -53,6 +54,7 @@ def initialize():
                 source TEXT NOT NULL, observed_on TEXT NOT NULL, created TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS knowledge_overlays(id TEXT PRIMARY KEY, filename TEXT NOT NULL,
                 content TEXT NOT NULL, enabled INTEGER NOT NULL, updated TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS knowledge_manifest(id INTEGER PRIMARY KEY CHECK(id=1), signature TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS clarifications(session_id TEXT PRIMARY KEY REFERENCES sessions(id),
                 state TEXT NOT NULL);
         ''')
@@ -89,6 +91,20 @@ def initialize():
         if USE_EXPANDED_CATALOG:
             seed_expanded_catalog(db)
             retire_reference_catalog(db, retired_ids)
+        sync_knowledge_revision(db)
+
+
+def sync_knowledge_revision(db):
+    """Invalidate cached retrieval when bundled Markdown changes after an app upgrade."""
+    digest = hashlib.sha256()
+    for path in sorted(KB_SOURCE_DIR.glob('*.md')):
+        digest.update(path.name.encode('utf-8'))
+        digest.update(path.read_bytes())
+    signature = digest.hexdigest()
+    prior = db.execute('SELECT signature FROM knowledge_manifest WHERE id=1').fetchone()
+    if prior is None or prior['signature'] != signature:
+        db.execute('INSERT INTO knowledge_manifest VALUES (1,?) ON CONFLICT(id) DO UPDATE SET signature=excluded.signature', (signature,))
+        bump_revision(db, 'knowledge')
 
 
 def seed_real_catalog(db):

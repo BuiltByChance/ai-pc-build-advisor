@@ -228,6 +228,8 @@ def show_sources(sources):
         st.markdown(f"**[{doc.get('citation', '参考')}] {doc['source']} · {doc.get('section', '')}**")
         st.caption(f"向量排名：{doc.get('vector_rank') or '—'} · 关键词排名：{doc.get('keyword_rank') or '—'} · 融合排序分 {doc.get('fusion_score', '—')}")
         st.write(doc['content'])
+        if doc.get('references'):
+            st.markdown('资料依据：' + doc['references'])
 
 
 def run_with_progress(session, question, mode, target=None):
@@ -724,6 +726,7 @@ if view == 'knowledge':
         with st.form('rag-search'):
             search_query = st.text_input('搜索知识库', value='2K 游戏如何分配 CPU 和显卡预算？')
             selected_mode = st.radio('向量模式', ['auto', 'local'], format_func=lambda x: '自动 / 优先语义向量' if x == 'auto' else '本地向量', horizontal=True)
+            st.caption('真实语义模式会向阿里云 Embedding API 发送待编码的知识文本或查询；向量索引保存在本机。')
             submitted = st.form_submit_button('检索知识库', type='primary')
         if submitted and search_query.strip():
             with st.spinner('执行向量与关键词融合检索…'):
@@ -735,7 +738,8 @@ if view == 'knowledge':
         st.caption(f'{len(sample_questions())} 道人工标注题目，统一取 Top-4 知识块，比较真实关键词、向量和混合 RRF。')
         st.caption(f'当前知识修订 {current_revision}。评估标注基于内置文档来源，编辑、停用或新增文档会影响评估结果。')
         evaluation_mode = st.radio('评估向量模式', ['local','dashscope'], format_func=lambda x:'本地向量（无需 API）' if x=='local' else '真实语义 Embedding', horizontal=True)
-        if st.button('运行 30 题检索评估', type='primary'):
+        st.caption('真实语义评估使用云端 Embedding API；选本地向量可在本机完成检索评估。')
+        if st.button(f'运行 {len(sample_questions())} 题检索评估', type='primary'):
             with st.spinner('正在实际召回全部问题并计算指标…'):
                 st.session_state['rag_evaluation'] = evaluate_rag(evaluation_mode)
         evaluation = st.session_state.get('rag_evaluation')
@@ -752,12 +756,27 @@ if view == 'knowledge':
             inspected = st.selectbox('查看单题评估依据', [q['id'] for q in sample_questions()], format_func=lambda i: next(q['question'] for q in sample_questions() if q['id']==i))
             for row in (r for r in evaluation['details'] if r['id']==inspected):
                 st.write(f"**{row['method']}** · 标注来源 {', '.join(row['expected_sources'])} · 召回引用 {', '.join(row['retrieved_citations']) or '无'} · 召回率 {row['recall']:.0%}")
+        comparison_path = Path(__file__).parent / 'data' / 'rag_evaluation_comparison.json'
+        if comparison_path.is_file():
+            comparison = json.loads(comparison_path.read_text(encoding='utf-8'))
+            with st.expander('内置知识库优化前后实测对比'):
+                st.caption('固定 60 题、相同真实 Embedding 和 Top-4 检索参数的版本快照。新增主题可能在旧知识库中缺失。')
+                rows = [{'知识库':label, '方法':m['method'], '命中率':m['hit']*100, '召回率':m['recall']*100,
+                         '精确率':m['precision']*100, 'MRR':m['mrr']} for label,key in (('优化前','before'),('优化后','after'))
+                        for m in comparison[key]['metrics']]
+                st.dataframe(pd.DataFrame(rows), hide_index=True, width='stretch', column_config={
+                    **{key:st.column_config.NumberColumn(format='%.2f%%') for key in ('命中率','召回率','精确率')},
+                    'MRR':st.column_config.NumberColumn(format='%.4f')})
+                st.download_button('下载完整评估与单题引用', comparison_path.read_bytes(),
+                                   file_name='RAG检索优化对比.json', mime='application/json', on_click='ignore')
     elif rag_view == '原文浏览':
         selected_source = st.selectbox('浏览原始知识文档', sources)
         for chunk in chunks:
             if chunk.metadata['source'] == selected_source:
                 st.markdown(f"**{chunk.metadata['section']} [{chunk.metadata['citation']}]**")
                 st.write(chunk.page_content)
+                if chunk.metadata.get('references'):
+                    st.markdown('资料依据：' + chunk.metadata['references'])
 
 if view == 'kb_admin':
     knowledge_page()

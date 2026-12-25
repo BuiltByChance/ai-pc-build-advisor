@@ -70,7 +70,7 @@ def verify():
     text,trace,mode=answer(sid,'重新推荐三套升级方案。','offline')
     assert db.build_history(sid)[0]['data']['catalog_revision']==revision
     print('通过：价格持久化与历史快照、真实 Excel 新型号导入、批量失败回滚、推荐使用新目录',flush=True)
-    assert len(load_chunks())==30
+    assert len(load_chunks())==93
     phrase='星轨晶格调试模块 SVX948 测试知识。'
     code=knowledge_admin.upload_document('v3-test.md',('# 特殊测试\n## 星轨晶格\n'+phrase).encode())
     assert any(d.metadata['citation'].startswith(code) for d in load_chunks())
@@ -84,8 +84,8 @@ def verify():
     pdf_id=knowledge_admin.upload_document('gpu-guide.pdf',pdf.getvalue()); assert any(d['id']==pdf_id for d in knowledge_admin.documents())
     knowledge_admin.remove_document(pdf_id)
     txt_id=knowledge_admin.upload_document('extra.txt',b'PC advisor extra guidance: memory capacity'); knowledge_admin.remove_document(txt_id)
-    assert len(load_chunks())==30 and len(knowledge_admin.documents())==15
-    metrics=evaluate_rag('local'); assert metrics['revision']==db.revision('knowledge') and metrics['questions']==30
+    assert len(load_chunks())==93 and len(knowledge_admin.documents())==31
+    metrics=evaluate_rag('local'); assert metrics['revision']==db.revision('knowledge') and metrics['questions']==60
     print('通过：Markdown/TXT/PDF 导入、编辑/停用/删除、同进程索引刷新及真实 RAG 评估',flush=True)
     script='''from services import database as d
 from services import catalog_admin

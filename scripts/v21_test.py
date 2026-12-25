@@ -84,11 +84,11 @@ assert d.build_history('upgrade-test')[0]['data']['upgrade_mode']
 '''
     subprocess.run([sys.executable,'-c',code],check=True)
     evaluation = evaluate_rag('local')
-    assert evaluation['questions']==30 and len(evaluation['details'])==90
+    assert evaluation['questions']==60 and len(evaluation['details'])==180
     assert {m['method'] for m in evaluation['metrics']}=={'关键词','向量','混合 RRF'}
     for metrics in evaluation['metrics']:
         assert all(0<=metrics[k]<=1 for k in ('hit','recall','precision','mrr'))
-    print('通过：跨进程升级设置与快照持久化、30题三方法真实 RAG 评估')
+    print('通过：跨进程升级设置与快照持久化、60题三方法真实 RAG 评估')
 
 
 if __name__ == '__main__':

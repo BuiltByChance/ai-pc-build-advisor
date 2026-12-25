@@ -2,7 +2,7 @@
 import re
 
 CITATION=re.compile(r'(?<![A-Za-z0-9_-])(?:U[0-9a-f]{10}|\d{2})-\d{2}-\d{2}(?![A-Za-z0-9_-])',re.I)
-NUMBER=re.compile(r'(?:[¥￥]\s*[\d,]+(?:\.\d+)?|(?<![A-Za-z0-9])\d[\d,]*(?:\.\d+)?\s*(?:元|块|GB|TB|W|mm|FPS|帧(?:/秒)?|MHz|GHz))',re.I)
+NUMBER=re.compile(r'(?:[¥￥]\s*[\d,]+(?:\.\d+)?|(?<![A-Za-z0-9])\d[\d,]*(?:\.\d+)?\s*(?:元|块|GB/s|TBW|GB|TB|W|mm|FPS|帧(?:/秒)?|MHz|GHz|MT/s|GT/s|Hz|ms|V|°C|℃)(?![A-Za-z]))',re.I)
 MODEL=re.compile(r'(?<![A-Za-z0-9])(?:RTX|GTX|RX)\s*\d{4,5}(?:\s*(?:Ti|SUPER|XT|XTX))?(?![A-Za-z0-9])|(?<![A-Za-z0-9])Ryzen\s*[3579]\s*\d{4,5}(?:X3D|[XFG])?(?![A-Za-z0-9])|(?<![A-Za-z0-9])(?:Core\s*)?i[3579][-\s]?\d{4,5}(?:KF|KS|[KFT])?(?![A-Za-z0-9])',re.I)
 
 

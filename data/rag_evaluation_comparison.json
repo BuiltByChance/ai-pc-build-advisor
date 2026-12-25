@@ -1,0 +1,8778 @@
+{
+  "date": "2026-12-25",
+  "before_ref": "9212a224d6f29ade173f0e55f7494d4d3149ba90",
+  "mode": "dashscope",
+  "questions_sha256": "91dbc56564241dd7b7da324878c2467a691d70ab1445d0d0eb1c5b6ba513405f",
+  "methodology": "固定60题、相同人工文档标注、相同嵌入模型、Top-4检索和RRF参数。新增主题原目录可能无对应文档；单独报告原30题和扩展30题。",
+  "before": {
+    "questions": 60,
+    "k": 4,
+    "embedding": "text-embedding-v4",
+    "mode": "dashscope",
+    "fallback": false,
+    "duration_ms": 3794,
+    "metrics": [
+      {
+        "method": "关键词",
+        "hit": 0.6333,
+        "recall": 0.5111,
+        "precision": 0.3,
+        "mrr": 0.5694
+      },
+      {
+        "method": "向量",
+        "hit": 0.6333,
+        "recall": 0.5111,
+        "precision": 0.3097,
+        "mrr": 0.5944
+      },
+      {
+        "method": "混合 RRF",
+        "hit": 0.65,
+        "recall": 0.5111,
+        "precision": 0.3097,
+        "mrr": 0.625
+      }
+    ],
+    "details": [
+      {
+        "id": "Q01",
+        "question": "游戏装机如何分配整机预算？已有配件怎样计价？",
+        "method": "关键词",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "01",
+          "06",
+          "09",
+          "11"
+        ],
+        "retrieved_citations": [
+          "01-01-01",
+          "06-02-01",
+          "09-02-01",
+          "11-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q01",
+        "question": "游戏装机如何分配整机预算？已有配件怎样计价？",
+        "method": "向量",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "01",
+          "09",
+          "10",
+          "08"
+        ],
+        "retrieved_citations": [
+          "01-01-01",
+          "09-02-01",
+          "10-02-01",
+          "08-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q01",
+        "question": "游戏装机如何分配整机预算？已有配件怎样计价？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "01",
+          "09",
+          "06",
+          "10"
+        ],
+        "retrieved_citations": [
+          "01-01-01",
+          "09-02-01",
+          "06-02-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q02",
+        "question": "游戏优先、均衡、性价比三套方案的区别？",
+        "method": "关键词",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "01",
+          "07",
+          "15"
+        ],
+        "retrieved_citations": [
+          "01-02-01",
+          "07-01-01",
+          "15-01-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q02",
+        "question": "游戏优先、均衡、性价比三套方案的区别？",
+        "method": "向量",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "08",
+          "01",
+          "15",
+          "10"
+        ],
+        "retrieved_citations": [
+          "08-02-01",
+          "01-02-01",
+          "15-01-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q02",
+        "question": "游戏优先、均衡、性价比三套方案的区别？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "01",
+          "08",
+          "15",
+          "07"
+        ],
+        "retrieved_citations": [
+          "01-02-01",
+          "08-02-01",
+          "15-01-01",
+          "07-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q03",
+        "question": "7500F 和 B760 是否兼容？AM5 与 LGA1700 插槽可以混用吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "02",
+          "14",
+          "10",
+          "13"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "14-02-01",
+          "10-02-01",
+          "13-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q03",
+        "question": "7500F 和 B760 是否兼容？AM5 与 LGA1700 插槽可以混用吗？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "02",
+          "09",
+          "13"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "02-02-01",
+          "09-02-01",
+          "13-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q03",
+        "question": "7500F 和 B760 是否兼容？AM5 与 LGA1700 插槽可以混用吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "02",
+          "14",
+          "13"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "02-02-01",
+          "14-02-01",
+          "13-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q04",
+        "question": "同芯片组主板是否都支持 DDR4？怎样检查 M.2 槽？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "02",
+          "13",
+          "05"
+        ],
+        "retrieved_citations": [
+          "02-02-01",
+          "02-01-01",
+          "13-01-01",
+          "05-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q04",
+        "question": "同芯片组主板是否都支持 DDR4？怎样检查 M.2 槽？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "02",
+          "05",
+          "14"
+        ],
+        "retrieved_citations": [
+          "02-02-01",
+          "02-01-01",
+          "05-02-01",
+          "14-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q04",
+        "question": "同芯片组主板是否都支持 DDR4？怎样检查 M.2 槽？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "02",
+          "05",
+          "13"
+        ],
+        "retrieved_citations": [
+          "02-02-01",
+          "02-01-01",
+          "05-02-01",
+          "13-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q05",
+        "question": "显存容量对游戏纹理和创作有什么影响？",
+        "method": "关键词",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "03",
+          "04",
+          "12"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "04-02-01",
+          "12-02-01",
+          "12-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q05",
+        "question": "显存容量对游戏纹理和创作有什么影响？",
+        "method": "向量",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "03",
+          "12",
+          "08"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "12-02-01",
+          "12-01-01",
+          "08-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q05",
+        "question": "显存容量对游戏纹理和创作有什么影响？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "03",
+          "12",
+          "04"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "12-02-01",
+          "12-01-01",
+          "04-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q06",
+        "question": "已有显卡，升级时要核对显卡长度和电源哪些信息？",
+        "method": "关键词",
+        "expected_sources": [
+          "03",
+          "05"
+        ],
+        "retrieved_sources": [
+          "03",
+          "09",
+          "05",
+          "01"
+        ],
+        "retrieved_citations": [
+          "03-02-01",
+          "09-02-01",
+          "05-01-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q06",
+        "question": "已有显卡，升级时要核对显卡长度和电源哪些信息？",
+        "method": "向量",
+        "expected_sources": [
+          "03",
+          "05"
+        ],
+        "retrieved_sources": [
+          "03",
+          "09",
+          "14"
+        ],
+        "retrieved_citations": [
+          "03-02-01",
+          "09-02-01",
+          "14-02-01",
+          "14-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q06",
+        "question": "已有显卡，升级时要核对显卡长度和电源哪些信息？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "03",
+          "05"
+        ],
+        "retrieved_sources": [
+          "03",
+          "09",
+          "14"
+        ],
+        "retrieved_citations": [
+          "03-02-01",
+          "09-02-01",
+          "14-01-01",
+          "14-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q07",
+        "question": "DDR4 和 DDR5 内存能插在同一块主板上吗？双通道是什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "04",
+          "02",
+          "09",
+          "01"
+        ],
+        "retrieved_citations": [
+          "04-01-01",
+          "02-02-01",
+          "09-01-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q07",
+        "question": "DDR4 和 DDR5 内存能插在同一块主板上吗？双通道是什么？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "04",
+          "02",
+          "13"
+        ],
+        "retrieved_citations": [
+          "04-01-01",
+          "02-02-01",
+          "02-01-01",
+          "13-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q07",
+        "question": "DDR4 和 DDR5 内存能插在同一块主板上吗？双通道是什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "04",
+          "02",
+          "13"
+        ],
+        "retrieved_citations": [
+          "04-01-01",
+          "02-02-01",
+          "02-01-01",
+          "13-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q08",
+        "question": "大型游戏素材适合多大容量的 NVMe M.2 固态硬盘？",
+        "method": "关键词",
+        "expected_sources": [
+          "04",
+          "08"
+        ],
+        "retrieved_sources": [
+          "04",
+          "06",
+          "08"
+        ],
+        "retrieved_citations": [
+          "04-02-01",
+          "06-01-01",
+          "04-01-01",
+          "08-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q08",
+        "question": "大型游戏素材适合多大容量的 NVMe M.2 固态硬盘？",
+        "method": "向量",
+        "expected_sources": [
+          "04",
+          "08"
+        ],
+        "retrieved_sources": [
+          "04",
+          "12",
+          "08"
+        ],
+        "retrieved_citations": [
+          "04-02-01",
+          "04-01-01",
+          "12-02-01",
+          "08-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q08",
+        "question": "大型游戏素材适合多大容量的 NVMe M.2 固态硬盘？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "04",
+          "08"
+        ],
+        "retrieved_sources": [
+          "04",
+          "08",
+          "12"
+        ],
+        "retrieved_citations": [
+          "04-02-01",
+          "04-01-01",
+          "08-01-01",
+          "12-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q09",
+        "question": "课堂电源功率计算，CPU GPU 加 60W 后为什么乘 1.25？",
+        "method": "关键词",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "05",
+          "14",
+          "03",
+          "01"
+        ],
+        "retrieved_citations": [
+          "05-01-01",
+          "14-01-01",
+          "03-02-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q09",
+        "question": "课堂电源功率计算，CPU GPU 加 60W 后为什么乘 1.25？",
+        "method": "向量",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "05",
+          "14",
+          "13",
+          "10"
+        ],
+        "retrieved_citations": [
+          "05-01-01",
+          "14-01-01",
+          "13-01-01",
+          "10-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q09",
+        "question": "课堂电源功率计算，CPU GPU 加 60W 后为什么乘 1.25？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "05",
+          "14",
+          "10",
+          "09"
+        ],
+        "retrieved_citations": [
+          "05-01-01",
+          "14-01-01",
+          "10-02-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q10",
+        "question": "风冷散热器高度、CPU 插槽和机箱限高怎么检查？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "05"
+        ],
+        "retrieved_sources": [
+          "05",
+          "01",
+          "14",
+          "02"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "01-01-01",
+          "14-02-01",
+          "02-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q10",
+        "question": "风冷散热器高度、CPU 插槽和机箱限高怎么检查？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "05"
+        ],
+        "retrieved_sources": [
+          "05",
+          "13",
+          "14",
+          "02"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "13-01-01",
+          "14-02-01",
+          "02-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q10",
+        "question": "风冷散热器高度、CPU 插槽和机箱限高怎么检查？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "05"
+        ],
+        "retrieved_sources": [
+          "05",
+          "13",
+          "14",
+          "02"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "13-01-01",
+          "14-02-01",
+          "02-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q11",
+        "question": "游戏和偶尔视频剪辑怎么兼顾 CPU、内存和素材盘？",
+        "method": "关键词",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "06",
+          "12",
+          "04",
+          "01"
+        ],
+        "retrieved_citations": [
+          "06-01-01",
+          "12-01-01",
+          "04-02-01",
+          "01-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q11",
+        "question": "游戏和偶尔视频剪辑怎么兼顾 CPU、内存和素材盘？",
+        "method": "向量",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "06",
+          "04"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "06-01-01",
+          "12-02-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q11",
+        "question": "游戏和偶尔视频剪辑怎么兼顾 CPU、内存和素材盘？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "06",
+          "04"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "06-01-01",
+          "12-02-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q12",
+        "question": "修改预算和补充已有配件后怎样重新生成旧配置？",
+        "method": "关键词",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "06",
+          "01",
+          "15",
+          "09"
+        ],
+        "retrieved_citations": [
+          "06-02-01",
+          "01-01-01",
+          "15-01-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q12",
+        "question": "修改预算和补充已有配件后怎样重新生成旧配置？",
+        "method": "向量",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "06",
+          "09",
+          "01",
+          "15"
+        ],
+        "retrieved_citations": [
+          "06-02-01",
+          "09-02-01",
+          "01-01-01",
+          "15-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q12",
+        "question": "修改预算和补充已有配件后怎样重新生成旧配置？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "06",
+          "01",
+          "09",
+          "15"
+        ],
+        "retrieved_citations": [
+          "06-02-01",
+          "01-01-01",
+          "09-02-01",
+          "15-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q13",
+        "question": "CS2、无畏契约电竞低画质高刷为什么更重视 CPU？",
+        "method": "关键词",
+        "expected_sources": [
+          "07",
+          "09"
+        ],
+        "retrieved_sources": [
+          "07",
+          "03",
+          "08"
+        ],
+        "retrieved_citations": [
+          "07-01-01",
+          "07-02-01",
+          "03-01-01",
+          "08-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q13",
+        "question": "CS2、无畏契约电竞低画质高刷为什么更重视 CPU？",
+        "method": "向量",
+        "expected_sources": [
+          "07",
+          "09"
+        ],
+        "retrieved_sources": [
+          "07",
+          "10",
+          "03"
+        ],
+        "retrieved_citations": [
+          "07-01-01",
+          "07-02-01",
+          "10-02-01",
+          "03-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q13",
+        "question": "CS2、无畏契约电竞低画质高刷为什么更重视 CPU？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "07",
+          "09"
+        ],
+        "retrieved_sources": [
+          "07",
+          "03",
+          "10"
+        ],
+        "retrieved_citations": [
+          "07-01-01",
+          "07-02-01",
+          "03-01-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q14",
+        "question": "电竞显示器刷新率和稳定帧率怎样结合装机？",
+        "method": "关键词",
+        "expected_sources": [
+          "07"
+        ],
+        "retrieved_sources": [
+          "07",
+          "03",
+          "09"
+        ],
+        "retrieved_citations": [
+          "07-02-01",
+          "07-01-01",
+          "03-02-01",
+          "09-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q14",
+        "question": "电竞显示器刷新率和稳定帧率怎样结合装机？",
+        "method": "向量",
+        "expected_sources": [
+          "07"
+        ],
+        "retrieved_sources": [
+          "07",
+          "09",
+          "11"
+        ],
+        "retrieved_citations": [
+          "07-02-01",
+          "07-01-01",
+          "09-02-01",
+          "11-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q14",
+        "question": "电竞显示器刷新率和稳定帧率怎样结合装机？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "07"
+        ],
+        "retrieved_sources": [
+          "07",
+          "11",
+          "09"
+        ],
+        "retrieved_citations": [
+          "07-02-01",
+          "07-01-01",
+          "11-02-01",
+          "09-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q15",
+        "question": "黑神话悟空、赛博朋克 2077 大型单机游戏挑选显卡应注意什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "08",
+          "03",
+          "07"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "03-02-01",
+          "03-01-01",
+          "07-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q15",
+        "question": "黑神话悟空、赛博朋克 2077 大型单机游戏挑选显卡应注意什么？",
+        "method": "向量",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "08",
+          "03",
+          "09",
+          "07"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "03-01-01",
+          "09-02-01",
+          "07-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q15",
+        "question": "黑神话悟空、赛博朋克 2077 大型单机游戏挑选显卡应注意什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "08",
+          "03",
+          "07",
+          "09"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "03-01-01",
+          "07-01-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q16",
+        "question": "3A 游戏光追与较高分辨率会增加什么负载？",
+        "method": "关键词",
+        "expected_sources": [
+          "03",
+          "08",
+          "11"
+        ],
+        "retrieved_sources": [
+          "08",
+          "10",
+          "03",
+          "12"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "10-01-01",
+          "03-01-01",
+          "12-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.6666666666666666,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q16",
+        "question": "3A 游戏光追与较高分辨率会增加什么负载？",
+        "method": "向量",
+        "expected_sources": [
+          "03",
+          "08",
+          "11"
+        ],
+        "retrieved_sources": [
+          "08",
+          "12",
+          "03"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "08-02-01",
+          "12-01-01",
+          "03-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.6666666666666666,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q16",
+        "question": "3A 游戏光追与较高分辨率会增加什么负载？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "03",
+          "08",
+          "11"
+        ],
+        "retrieved_sources": [
+          "08",
+          "12",
+          "03",
+          "10"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "12-01-01",
+          "03-01-01",
+          "10-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.6666666666666666,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q17",
+        "question": "1920×1080 FHD 游戏电脑怎样分配预算？",
+        "method": "关键词",
+        "expected_sources": [
+          "09"
+        ],
+        "retrieved_sources": [
+          "09",
+          "01",
+          "06"
+        ],
+        "retrieved_citations": [
+          "09-01-01",
+          "01-01-01",
+          "06-01-01",
+          "06-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q17",
+        "question": "1920×1080 FHD 游戏电脑怎样分配预算？",
+        "method": "向量",
+        "expected_sources": [
+          "09"
+        ],
+        "retrieved_sources": [
+          "09",
+          "10",
+          "11"
+        ],
+        "retrieved_citations": [
+          "09-01-01",
+          "09-02-01",
+          "10-02-01",
+          "11-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q17",
+        "question": "1920×1080 FHD 游戏电脑怎样分配预算？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "09"
+        ],
+        "retrieved_sources": [
+          "09",
+          "01",
+          "10"
+        ],
+        "retrieved_citations": [
+          "09-01-01",
+          "09-02-01",
+          "01-01-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q18",
+        "question": "已有 RTX 4060 怎样防止 CPU 超额投入预算？",
+        "method": "关键词",
+        "expected_sources": [
+          "01",
+          "09"
+        ],
+        "retrieved_sources": [
+          "09",
+          "01",
+          "06"
+        ],
+        "retrieved_citations": [
+          "09-02-01",
+          "01-01-01",
+          "09-01-01",
+          "06-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q18",
+        "question": "已有 RTX 4060 怎样防止 CPU 超额投入预算？",
+        "method": "向量",
+        "expected_sources": [
+          "01",
+          "09"
+        ],
+        "retrieved_sources": [
+          "09",
+          "11",
+          "05",
+          "10"
+        ],
+        "retrieved_citations": [
+          "09-02-01",
+          "11-02-01",
+          "05-01-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q18",
+        "question": "已有 RTX 4060 怎样防止 CPU 超额投入预算？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "01",
+          "09"
+        ],
+        "retrieved_sources": [
+          "09",
+          "11",
+          "01",
+          "07"
+        ],
+        "retrieved_citations": [
+          "09-02-01",
+          "11-02-01",
+          "01-01-01",
+          "07-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q19",
+        "question": "2K QHD 2560×1440 游戏为什么应提高 GPU 权重？",
+        "method": "关键词",
+        "expected_sources": [
+          "10"
+        ],
+        "retrieved_sources": [
+          "10",
+          "08",
+          "07"
+        ],
+        "retrieved_citations": [
+          "10-01-01",
+          "08-02-01",
+          "07-02-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q19",
+        "question": "2K QHD 2560×1440 游戏为什么应提高 GPU 权重？",
+        "method": "向量",
+        "expected_sources": [
+          "10"
+        ],
+        "retrieved_sources": [
+          "10",
+          "11",
+          "08"
+        ],
+        "retrieved_citations": [
+          "10-01-01",
+          "10-02-01",
+          "11-01-01",
+          "08-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q19",
+        "question": "2K QHD 2560×1440 游戏为什么应提高 GPU 权重？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "10"
+        ],
+        "retrieved_sources": [
+          "10",
+          "08",
+          "11"
+        ],
+        "retrieved_citations": [
+          "10-01-01",
+          "10-02-01",
+          "08-02-01",
+          "11-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q20",
+        "question": "同一预算 1080P 和 2K 游戏如何权衡显卡与 CPU？",
+        "method": "关键词",
+        "expected_sources": [
+          "09",
+          "10"
+        ],
+        "retrieved_sources": [
+          "08",
+          "03",
+          "10"
+        ],
+        "retrieved_citations": [
+          "08-02-01",
+          "03-01-01",
+          "10-02-01",
+          "03-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "id": "Q20",
+        "question": "同一预算 1080P 和 2K 游戏如何权衡显卡与 CPU？",
+        "method": "向量",
+        "expected_sources": [
+          "09",
+          "10"
+        ],
+        "retrieved_sources": [
+          "10",
+          "09",
+          "11",
+          "08"
+        ],
+        "retrieved_citations": [
+          "10-02-01",
+          "09-02-01",
+          "11-02-01",
+          "08-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q20",
+        "question": "同一预算 1080P 和 2K 游戏如何权衡显卡与 CPU？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "09",
+          "10"
+        ],
+        "retrieved_sources": [
+          "10",
+          "08",
+          "09",
+          "03"
+        ],
+        "retrieved_citations": [
+          "10-02-01",
+          "08-02-01",
+          "09-02-01",
+          "03-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q21",
+        "question": "4K UHD 3840×2160 游戏主要需要考虑什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "11"
+        ],
+        "retrieved_sources": [
+          "11",
+          "01",
+          "08"
+        ],
+        "retrieved_citations": [
+          "11-01-01",
+          "01-02-01",
+          "08-02-01",
+          "11-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q21",
+        "question": "4K UHD 3840×2160 游戏主要需要考虑什么？",
+        "method": "向量",
+        "expected_sources": [
+          "11"
+        ],
+        "retrieved_sources": [
+          "11",
+          "10"
+        ],
+        "retrieved_citations": [
+          "11-01-01",
+          "11-02-01",
+          "10-01-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q21",
+        "question": "4K UHD 3840×2160 游戏主要需要考虑什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "11"
+        ],
+        "retrieved_sources": [
+          "11",
+          "08",
+          "10"
+        ],
+        "retrieved_citations": [
+          "11-01-01",
+          "11-02-01",
+          "08-02-01",
+          "10-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q22",
+        "question": "预算不够满足 4K 画质目标时怎样处理？",
+        "method": "关键词",
+        "expected_sources": [
+          "01",
+          "11"
+        ],
+        "retrieved_sources": [
+          "11",
+          "01",
+          "12"
+        ],
+        "retrieved_citations": [
+          "11-02-01",
+          "01-01-01",
+          "11-01-01",
+          "12-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q22",
+        "question": "预算不够满足 4K 画质目标时怎样处理？",
+        "method": "向量",
+        "expected_sources": [
+          "01",
+          "11"
+        ],
+        "retrieved_sources": [
+          "11",
+          "10"
+        ],
+        "retrieved_citations": [
+          "11-02-01",
+          "10-01-01",
+          "10-02-01",
+          "11-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q22",
+        "question": "预算不够满足 4K 画质目标时怎样处理？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "01",
+          "11"
+        ],
+        "retrieved_sources": [
+          "11",
+          "10"
+        ],
+        "retrieved_citations": [
+          "11-02-01",
+          "10-01-01",
+          "11-01-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q23",
+        "question": "专业多轨高分辨率剪辑、复杂建模需要多大内存和 SSD？",
+        "method": "关键词",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "06",
+          "09"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "06-01-01",
+          "12-02-01",
+          "09-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q23",
+        "question": "专业多轨高分辨率剪辑、复杂建模需要多大内存和 SSD？",
+        "method": "向量",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "04",
+          "06"
+        ],
+        "retrieved_citations": [
+          "12-02-01",
+          "12-01-01",
+          "04-01-01",
+          "06-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q23",
+        "question": "专业多轨高分辨率剪辑、复杂建模需要多大内存和 SSD？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "06",
+          "04"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "12-02-01",
+          "06-01-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q24",
+        "question": "偶尔剪辑 32GB 与专业创作 64GB 的容量目标依据是什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "04",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "06",
+          "04"
+        ],
+        "retrieved_citations": [
+          "12-02-01",
+          "06-01-01",
+          "12-01-01",
+          "04-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q24",
+        "question": "偶尔剪辑 32GB 与专业创作 64GB 的容量目标依据是什么？",
+        "method": "向量",
+        "expected_sources": [
+          "04",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "04",
+          "06"
+        ],
+        "retrieved_citations": [
+          "12-02-01",
+          "12-01-01",
+          "04-01-01",
+          "06-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q24",
+        "question": "偶尔剪辑 32GB 与专业创作 64GB 的容量目标依据是什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "04",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "06",
+          "04"
+        ],
+        "retrieved_citations": [
+          "12-02-01",
+          "12-01-01",
+          "06-01-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q25",
+        "question": "主板供电负载上限如何限制高功耗处理器？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "13",
+          "02",
+          "01"
+        ],
+        "retrieved_citations": [
+          "13-01-01",
+          "02-02-01",
+          "02-01-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q25",
+        "question": "主板供电负载上限如何限制高功耗处理器？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "13",
+          "02",
+          "05"
+        ],
+        "retrieved_citations": [
+          "13-01-01",
+          "02-02-01",
+          "05-01-01",
+          "02-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q25",
+        "question": "主板供电负载上限如何限制高功耗处理器？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "13",
+          "02",
+          "05"
+        ],
+        "retrieved_citations": [
+          "13-01-01",
+          "02-02-01",
+          "02-01-01",
+          "05-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q26",
+        "question": "同插槽 CPU 为什么还需要查主板 BIOS 版本与 CPU 支持表？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "13-01-01",
+          "13-02-01",
+          "02-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q26",
+        "question": "同插槽 CPU 为什么还需要查主板 BIOS 版本与 CPU 支持表？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "13",
+          "02"
+        ],
+        "retrieved_citations": [
+          "13-02-01",
+          "13-01-01",
+          "02-02-01",
+          "02-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q26",
+        "question": "同插槽 CPU 为什么还需要查主板 BIOS 版本与 CPU 支持表？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "13",
+          "02"
+        ],
+        "retrieved_citations": [
+          "13-02-01",
+          "13-01-01",
+          "02-01-01",
+          "02-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q27",
+        "question": "为未来升级保留电源功率余量和 PCIe 供电有什么用？",
+        "method": "关键词",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "03"
+        ],
+        "retrieved_citations": [
+          "14-01-01",
+          "14-02-01",
+          "05-01-01",
+          "03-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q27",
+        "question": "为未来升级保留电源功率余量和 PCIe 供电有什么用？",
+        "method": "向量",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "09"
+        ],
+        "retrieved_citations": [
+          "14-01-01",
+          "14-02-01",
+          "05-01-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q27",
+        "question": "为未来升级保留电源功率余量和 PCIe 供电有什么用？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "09"
+        ],
+        "retrieved_citations": [
+          "14-01-01",
+          "14-02-01",
+          "05-01-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q28",
+        "question": "升级空间评分怎样考虑 M.2 槽、平台和机箱尺寸？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "01"
+        ],
+        "retrieved_citations": [
+          "14-02-01",
+          "05-02-01",
+          "01-01-01",
+          "14-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q28",
+        "question": "升级空间评分怎样考虑 M.2 槽、平台和机箱尺寸？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "02"
+        ],
+        "retrieved_citations": [
+          "14-02-01",
+          "14-01-01",
+          "05-02-01",
+          "02-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q28",
+        "question": "升级空间评分怎样考虑 M.2 槽、平台和机箱尺寸？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "01"
+        ],
+        "retrieved_citations": [
+          "14-02-01",
+          "05-02-01",
+          "14-01-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q29",
+        "question": "为什么性价比不等于选最便宜的电脑？",
+        "method": "关键词",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "01",
+          "06"
+        ],
+        "retrieved_citations": [
+          "15-01-01",
+          "01-02-01",
+          "15-02-01",
+          "06-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q29",
+        "question": "为什么性价比不等于选最便宜的电脑？",
+        "method": "向量",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "01",
+          "09"
+        ],
+        "retrieved_citations": [
+          "15-01-01",
+          "01-02-01",
+          "01-01-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q29",
+        "question": "为什么性价比不等于选最便宜的电脑？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "01"
+        ],
+        "retrieved_citations": [
+          "15-01-01",
+          "01-02-01",
+          "01-01-01",
+          "15-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q30",
+        "question": "旧电脑升级与日常办公应该确认哪些已有配件和预算？",
+        "method": "关键词",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "06",
+          "01"
+        ],
+        "retrieved_citations": [
+          "15-02-01",
+          "15-01-01",
+          "06-02-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q30",
+        "question": "旧电脑升级与日常办公应该确认哪些已有配件和预算？",
+        "method": "向量",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "06",
+          "09"
+        ],
+        "retrieved_citations": [
+          "15-02-01",
+          "06-02-01",
+          "09-02-01",
+          "15-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q30",
+        "question": "旧电脑升级与日常办公应该确认哪些已有配件和预算？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "06",
+          "09"
+        ],
+        "retrieved_citations": [
+          "15-02-01",
+          "06-02-01",
+          "15-01-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q31",
+        "question": "A620、B650、X870E 都是 AM5，为什么第三方会建议不同型号？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "16"
+        ],
+        "retrieved_sources": [
+          "02",
+          "03",
+          "05"
+        ],
+        "retrieved_citations": [
+          "02-02-01",
+          "02-01-01",
+          "03-02-01",
+          "05-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q31",
+        "question": "A620、B650、X870E 都是 AM5，为什么第三方会建议不同型号？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "16"
+        ],
+        "retrieved_sources": [
+          "02",
+          "09",
+          "14"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "02-02-01",
+          "09-02-01",
+          "14-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q31",
+        "question": "A620、B650、X870E 都是 AM5，为什么第三方会建议不同型号？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "16"
+        ],
+        "retrieved_sources": [
+          "02",
+          "05",
+          "14"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "02-02-01",
+          "05-01-01",
+          "14-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q32",
+        "question": "正在用 B450 和 DDR4，换 AM5 是否还能继续用原来的内存？",
+        "method": "关键词",
+        "expected_sources": [
+          "04",
+          "16"
+        ],
+        "retrieved_sources": [
+          "15",
+          "01",
+          "02",
+          "10"
+        ],
+        "retrieved_citations": [
+          "15-02-01",
+          "01-02-01",
+          "02-02-01",
+          "10-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q32",
+        "question": "正在用 B450 和 DDR4，换 AM5 是否还能继续用原来的内存？",
+        "method": "向量",
+        "expected_sources": [
+          "04",
+          "16"
+        ],
+        "retrieved_sources": [
+          "02",
+          "04",
+          "09"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "02-02-01",
+          "04-01-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q32",
+        "question": "正在用 B450 和 DDR4，换 AM5 是否还能继续用原来的内存？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "04",
+          "16"
+        ],
+        "retrieved_sources": [
+          "02",
+          "04",
+          "15"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "02-02-01",
+          "04-01-01",
+          "15-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q33",
+        "question": "酷睿 Ultra 200S 插到 Z790 能不能启动？散热器扣具又怎么办？",
+        "method": "关键词",
+        "expected_sources": [
+          "17"
+        ],
+        "retrieved_sources": [
+          "05",
+          "01",
+          "13"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "01-01-01",
+          "13-01-01",
+          "13-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q33",
+        "question": "酷睿 Ultra 200S 插到 Z790 能不能启动？散热器扣具又怎么办？",
+        "method": "向量",
+        "expected_sources": [
+          "17"
+        ],
+        "retrieved_sources": [
+          "02",
+          "05",
+          "09"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "05-02-01",
+          "09-02-01",
+          "02-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q33",
+        "question": "酷睿 Ultra 200S 插到 Z790 能不能启动？散热器扣具又怎么办？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "17"
+        ],
+        "retrieved_sources": [
+          "05",
+          "02",
+          "13"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "02-01-01",
+          "02-02-01",
+          "13-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q34",
+        "question": "从 12400F 升到 14700K，B660 主板要先做什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "13",
+          "17"
+        ],
+        "retrieved_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "13-01-01",
+          "02-02-01",
+          "13-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.5,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q34",
+        "question": "从 12400F 升到 14700K，B660 主板要先做什么？",
+        "method": "向量",
+        "expected_sources": [
+          "13",
+          "17"
+        ],
+        "retrieved_sources": [
+          "02",
+          "09",
+          "14"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "09-02-01",
+          "02-02-01",
+          "14-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q34",
+        "question": "从 12400F 升到 14700K，B660 主板要先做什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "13",
+          "17"
+        ],
+        "retrieved_sources": [
+          "02",
+          "13",
+          "10"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "02-02-01",
+          "13-02-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q35",
+        "question": "新买的 DDR5 6000 内存开机显示较低频率，XMP 和 EXPO 是什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "18"
+        ],
+        "retrieved_sources": [
+          "07",
+          "01",
+          "02"
+        ],
+        "retrieved_citations": [
+          "07-01-01",
+          "01-01-01",
+          "07-02-01",
+          "02-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q35",
+        "question": "新买的 DDR5 6000 内存开机显示较低频率，XMP 和 EXPO 是什么？",
+        "method": "向量",
+        "expected_sources": [
+          "18"
+        ],
+        "retrieved_sources": [
+          "02",
+          "04",
+          "11",
+          "14"
+        ],
+        "retrieved_citations": [
+          "02-02-01",
+          "04-01-01",
+          "11-02-01",
+          "14-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q35",
+        "question": "新买的 DDR5 6000 内存开机显示较低频率，XMP 和 EXPO 是什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "18"
+        ],
+        "retrieved_sources": [
+          "02",
+          "04",
+          "09",
+          "11"
+        ],
+        "retrieved_citations": [
+          "02-02-01",
+          "04-01-01",
+          "09-01-01",
+          "11-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q36",
+        "question": "两个 16GB 套条怎么选槽，插满四条还能保证标称频率吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "04",
+          "18"
+        ],
+        "retrieved_sources": [
+          "11",
+          "02",
+          "09",
+          "04"
+        ],
+        "retrieved_citations": [
+          "11-02-01",
+          "02-01-01",
+          "09-01-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 0.25
+      },
+      {
+        "id": "Q36",
+        "question": "两个 16GB 套条怎么选槽，插满四条还能保证标称频率吗？",
+        "method": "向量",
+        "expected_sources": [
+          "04",
+          "18"
+        ],
+        "retrieved_sources": [
+          "04",
+          "02",
+          "09",
+          "14"
+        ],
+        "retrieved_citations": [
+          "04-01-01",
+          "02-02-01",
+          "09-02-01",
+          "14-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q36",
+        "question": "两个 16GB 套条怎么选槽，插满四条还能保证标称频率吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "04",
+          "18"
+        ],
+        "retrieved_sources": [
+          "04",
+          "02",
+          "11",
+          "14"
+        ],
+        "retrieved_citations": [
+          "04-01-01",
+          "02-01-01",
+          "11-02-01",
+          "14-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q37",
+        "question": "2280 的 M.2 硬盘为什么插得进去却可能识别不了？",
+        "method": "关键词",
+        "expected_sources": [
+          "04",
+          "19"
+        ],
+        "retrieved_sources": [
+          "04",
+          "01",
+          "06",
+          "07"
+        ],
+        "retrieved_citations": [
+          "04-02-01",
+          "01-01-01",
+          "06-01-01",
+          "07-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q37",
+        "question": "2280 的 M.2 硬盘为什么插得进去却可能识别不了？",
+        "method": "向量",
+        "expected_sources": [
+          "04",
+          "19"
+        ],
+        "retrieved_sources": [
+          "04",
+          "02",
+          "14"
+        ],
+        "retrieved_citations": [
+          "04-02-01",
+          "02-02-01",
+          "14-02-01",
+          "02-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q37",
+        "question": "2280 的 M.2 硬盘为什么插得进去却可能识别不了？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "04",
+          "19"
+        ],
+        "retrieved_sources": [
+          "04",
+          "02",
+          "14"
+        ],
+        "retrieved_citations": [
+          "04-02-01",
+          "02-02-01",
+          "14-02-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q38",
+        "question": "SSD 的 TBW 和顺序读取速度分别表示什么？剪辑盘应该怎样看？",
+        "method": "关键词",
+        "expected_sources": [
+          "19"
+        ],
+        "retrieved_sources": [
+          "12",
+          "04",
+          "06"
+        ],
+        "retrieved_citations": [
+          "12-02-01",
+          "04-02-01",
+          "06-02-01",
+          "06-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q38",
+        "question": "SSD 的 TBW 和顺序读取速度分别表示什么？剪辑盘应该怎样看？",
+        "method": "向量",
+        "expected_sources": [
+          "19"
+        ],
+        "retrieved_sources": [
+          "04",
+          "12"
+        ],
+        "retrieved_citations": [
+          "04-02-01",
+          "12-02-01",
+          "04-01-01",
+          "12-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q38",
+        "question": "SSD 的 TBW 和顺序读取速度分别表示什么？剪辑盘应该怎样看？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "19"
+        ],
+        "retrieved_sources": [
+          "04",
+          "12"
+        ],
+        "retrieved_citations": [
+          "04-02-01",
+          "12-02-01",
+          "12-01-01",
+          "04-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q39",
+        "question": "显卡用 16 针 12V-2x6，电源只有旧线材，能不能随便借一根？",
+        "method": "关键词",
+        "expected_sources": [
+          "05",
+          "20"
+        ],
+        "retrieved_sources": [
+          "01",
+          "14",
+          "05",
+          "03"
+        ],
+        "retrieved_citations": [
+          "01-01-01",
+          "14-01-01",
+          "05-01-01",
+          "03-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "id": "Q39",
+        "question": "显卡用 16 针 12V-2x6，电源只有旧线材，能不能随便借一根？",
+        "method": "向量",
+        "expected_sources": [
+          "05",
+          "20"
+        ],
+        "retrieved_sources": [
+          "14",
+          "09",
+          "05",
+          "03"
+        ],
+        "retrieved_citations": [
+          "14-01-01",
+          "09-02-01",
+          "05-01-01",
+          "03-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "id": "Q39",
+        "question": "显卡用 16 针 12V-2x6，电源只有旧线材，能不能随便借一根？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "05",
+          "20"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "09",
+          "03"
+        ],
+        "retrieved_citations": [
+          "14-01-01",
+          "05-01-01",
+          "09-02-01",
+          "03-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q40",
+        "question": "电源 80 PLUS 金牌说明什么，能直接证明电源性能和稳定性吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "20"
+        ],
+        "retrieved_sources": [
+          "01",
+          "13",
+          "09",
+          "14"
+        ],
+        "retrieved_citations": [
+          "01-01-01",
+          "13-02-01",
+          "09-01-01",
+          "14-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q40",
+        "question": "电源 80 PLUS 金牌说明什么，能直接证明电源性能和稳定性吗？",
+        "method": "向量",
+        "expected_sources": [
+          "20"
+        ],
+        "retrieved_sources": [
+          "05",
+          "14",
+          "13"
+        ],
+        "retrieved_citations": [
+          "05-01-01",
+          "14-01-01",
+          "14-02-01",
+          "13-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q40",
+        "question": "电源 80 PLUS 金牌说明什么，能直接证明电源性能和稳定性吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "20"
+        ],
+        "retrieved_sources": [
+          "05",
+          "14",
+          "10"
+        ],
+        "retrieved_citations": [
+          "05-01-01",
+          "14-01-01",
+          "10-02-01",
+          "14-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q41",
+        "question": "双塔散热器前风扇顶到高马甲内存怎么办？",
+        "method": "关键词",
+        "expected_sources": [
+          "21"
+        ],
+        "retrieved_sources": [
+          "05",
+          "01",
+          "02",
+          "04"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "01-01-01",
+          "02-02-01",
+          "04-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q41",
+        "question": "双塔散热器前风扇顶到高马甲内存怎么办？",
+        "method": "向量",
+        "expected_sources": [
+          "21"
+        ],
+        "retrieved_sources": [
+          "05",
+          "09",
+          "14",
+          "02"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "09-02-01",
+          "14-02-01",
+          "02-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q41",
+        "question": "双塔散热器前风扇顶到高马甲内存怎么办？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "21"
+        ],
+        "retrieved_sources": [
+          "05",
+          "02",
+          "04",
+          "14"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "02-02-01",
+          "04-01-01",
+          "14-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q42",
+        "question": "机箱前面加 360 冷排后，显卡和电源尺寸还要看什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "05",
+          "21"
+        ],
+        "retrieved_sources": [
+          "05",
+          "14",
+          "01",
+          "03"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "14-01-01",
+          "01-01-01",
+          "03-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q42",
+        "question": "机箱前面加 360 冷排后，显卡和电源尺寸还要看什么？",
+        "method": "向量",
+        "expected_sources": [
+          "05",
+          "21"
+        ],
+        "retrieved_sources": [
+          "05",
+          "09",
+          "14"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "09-02-01",
+          "14-02-01",
+          "14-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q42",
+        "question": "机箱前面加 360 冷排后，显卡和电源尺寸还要看什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "05",
+          "21"
+        ],
+        "retrieved_sources": [
+          "05",
+          "14",
+          "09"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "14-01-01",
+          "09-02-01",
+          "14-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q43",
+        "question": "DLSS、FSR 的画质档位和帧生成是同一种技术吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "22"
+        ],
+        "retrieved_sources": [
+          "03",
+          "10",
+          "07",
+          "11"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "10-02-01",
+          "07-01-01",
+          "11-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q43",
+        "question": "DLSS、FSR 的画质档位和帧生成是同一种技术吗？",
+        "method": "向量",
+        "expected_sources": [
+          "22"
+        ],
+        "retrieved_sources": [
+          "07",
+          "11",
+          "03"
+        ],
+        "retrieved_citations": [
+          "07-01-01",
+          "11-02-01",
+          "03-01-01",
+          "11-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q43",
+        "question": "DLSS、FSR 的画质档位和帧生成是同一种技术吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "22"
+        ],
+        "retrieved_sources": [
+          "07",
+          "03",
+          "11"
+        ],
+        "retrieved_citations": [
+          "07-01-01",
+          "03-01-01",
+          "11-02-01",
+          "11-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q44",
+        "question": "开启光追之后帧率下降，为什么同一块卡原生和超分成绩不同？",
+        "method": "关键词",
+        "expected_sources": [
+          "22",
+          "23"
+        ],
+        "retrieved_sources": [
+          "03",
+          "07",
+          "01"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "07-02-01",
+          "03-02-01",
+          "01-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q44",
+        "question": "开启光追之后帧率下降，为什么同一块卡原生和超分成绩不同？",
+        "method": "向量",
+        "expected_sources": [
+          "22",
+          "23"
+        ],
+        "retrieved_sources": [
+          "03",
+          "11",
+          "07",
+          "08"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "11-02-01",
+          "07-02-01",
+          "08-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q44",
+        "question": "开启光追之后帧率下降，为什么同一块卡原生和超分成绩不同？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "22",
+          "23"
+        ],
+        "retrieved_sources": [
+          "03",
+          "07",
+          "08"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "07-02-01",
+          "08-02-01",
+          "08-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q45",
+        "question": "平均 FPS 很高但总有轻微卡顿，应该看 1% low 还是平均帧？",
+        "method": "关键词",
+        "expected_sources": [
+          "07",
+          "23"
+        ],
+        "retrieved_sources": [
+          "09",
+          "15",
+          "03",
+          "07"
+        ],
+        "retrieved_citations": [
+          "09-02-01",
+          "15-02-01",
+          "03-01-01",
+          "07-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 0.25
+      },
+      {
+        "id": "Q45",
+        "question": "平均 FPS 很高但总有轻微卡顿，应该看 1% low 还是平均帧？",
+        "method": "向量",
+        "expected_sources": [
+          "07",
+          "23"
+        ],
+        "retrieved_sources": [
+          "08",
+          "11",
+          "07",
+          "03"
+        ],
+        "retrieved_citations": [
+          "08-02-01",
+          "11-02-01",
+          "07-02-01",
+          "03-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "id": "Q45",
+        "question": "平均 FPS 很高但总有轻微卡顿，应该看 1% low 还是平均帧？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "07",
+          "23"
+        ],
+        "retrieved_sources": [
+          "07",
+          "03",
+          "15"
+        ],
+        "retrieved_citations": [
+          "07-02-01",
+          "03-01-01",
+          "15-02-01",
+          "07-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q46",
+        "question": "怎样通过降低渲染分辨率和观察 GPU 占用判断 CPU 限制？",
+        "method": "关键词",
+        "expected_sources": [
+          "23"
+        ],
+        "retrieved_sources": [
+          "12",
+          "06",
+          "09",
+          "07"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "06-01-01",
+          "09-01-01",
+          "07-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q46",
+        "question": "怎样通过降低渲染分辨率和观察 GPU 占用判断 CPU 限制？",
+        "method": "向量",
+        "expected_sources": [
+          "23"
+        ],
+        "retrieved_sources": [
+          "12",
+          "11",
+          "08",
+          "09"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "11-02-01",
+          "08-02-01",
+          "09-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q46",
+        "question": "怎样通过降低渲染分辨率和观察 GPU 占用判断 CPU 限制？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "23"
+        ],
+        "retrieved_sources": [
+          "12",
+          "08",
+          "10",
+          "07"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "08-02-01",
+          "10-01-01",
+          "07-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q47",
+        "question": "Premiere 剪 H.265 10-bit 素材时，只看独立显卡的显存可以吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "24"
+        ],
+        "retrieved_sources": [
+          "03",
+          "10",
+          "12",
+          "01"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "10-01-01",
+          "12-01-01",
+          "01-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q47",
+        "question": "Premiere 剪 H.265 10-bit 素材时，只看独立显卡的显存可以吗？",
+        "method": "向量",
+        "expected_sources": [
+          "24"
+        ],
+        "retrieved_sources": [
+          "11",
+          "12",
+          "03",
+          "06"
+        ],
+        "retrieved_citations": [
+          "11-02-01",
+          "12-01-01",
+          "03-02-01",
+          "06-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q47",
+        "question": "Premiere 剪 H.265 10-bit 素材时，只看独立显卡的显存可以吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "24"
+        ],
+        "retrieved_sources": [
+          "12",
+          "03",
+          "06",
+          "10"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "03-02-01",
+          "06-01-01",
+          "10-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q48",
+        "question": "PR 剪 4K、多轨，内存、素材盘和缓存盘怎样考虑？",
+        "method": "关键词",
+        "expected_sources": [
+          "12",
+          "24"
+        ],
+        "retrieved_sources": [
+          "06",
+          "12",
+          "04"
+        ],
+        "retrieved_citations": [
+          "06-01-01",
+          "12-01-01",
+          "04-02-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q48",
+        "question": "PR 剪 4K、多轨，内存、素材盘和缓存盘怎样考虑？",
+        "method": "向量",
+        "expected_sources": [
+          "12",
+          "24"
+        ],
+        "retrieved_sources": [
+          "12",
+          "06",
+          "11"
+        ],
+        "retrieved_citations": [
+          "12-02-01",
+          "12-01-01",
+          "06-01-01",
+          "11-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q48",
+        "question": "PR 剪 4K、多轨，内存、素材盘和缓存盘怎样考虑？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "12",
+          "24"
+        ],
+        "retrieved_sources": [
+          "12",
+          "06",
+          "04"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "12-02-01",
+          "06-01-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q49",
+        "question": "Blender Cycles 的 CUDA、OptiX、HIP 和 oneAPI 是什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "10",
+          "01",
+          "07"
+        ],
+        "retrieved_citations": [
+          "10-02-01",
+          "01-02-01",
+          "07-02-01",
+          "01-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q49",
+        "question": "Blender Cycles 的 CUDA、OptiX、HIP 和 oneAPI 是什么？",
+        "method": "向量",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "12",
+          "08",
+          "09",
+          "06"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "08-01-01",
+          "09-02-01",
+          "06-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q49",
+        "question": "Blender Cycles 的 CUDA、OptiX、HIP 和 oneAPI 是什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "12",
+          "03",
+          "08"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "03-02-01",
+          "08-01-01",
+          "12-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q50",
+        "question": "Blender 场景显存不够为什么 GPU 渲染会慢甚至失败？",
+        "method": "关键词",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "12",
+          "06",
+          "08"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "06-01-01",
+          "08-02-01",
+          "12-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q50",
+        "question": "Blender 场景显存不够为什么 GPU 渲染会慢甚至失败？",
+        "method": "向量",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "12",
+          "03",
+          "08"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "03-01-01",
+          "12-02-01",
+          "08-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q50",
+        "question": "Blender 场景显存不够为什么 GPU 渲染会慢甚至失败？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "12",
+          "03",
+          "08"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "12-02-01",
+          "03-01-01",
+          "08-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q51",
+        "question": "达芬奇 Resolve 免费版与 Studio 的编解码硬件加速为什么要查版本？",
+        "method": "关键词",
+        "expected_sources": [
+          "26"
+        ],
+        "retrieved_sources": [
+          "03",
+          "06",
+          "15",
+          "07"
+        ],
+        "retrieved_citations": [
+          "03-02-01",
+          "06-01-01",
+          "15-01-01",
+          "07-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q51",
+        "question": "达芬奇 Resolve 免费版与 Studio 的编解码硬件加速为什么要查版本？",
+        "method": "向量",
+        "expected_sources": [
+          "26"
+        ],
+        "retrieved_sources": [
+          "06",
+          "12",
+          "11",
+          "09"
+        ],
+        "retrieved_citations": [
+          "06-01-01",
+          "12-01-01",
+          "11-02-01",
+          "09-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q51",
+        "question": "达芬奇 Resolve 免费版与 Studio 的编解码硬件加速为什么要查版本？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "26"
+        ],
+        "retrieved_sources": [
+          "06",
+          "12",
+          "03"
+        ],
+        "retrieved_citations": [
+          "06-01-01",
+          "12-01-01",
+          "03-02-01",
+          "12-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q52",
+        "question": "新组装电脑风扇转但屏幕无信号，DRAM 或 VGA 指示灯亮怎么办？",
+        "method": "关键词",
+        "expected_sources": [
+          "27"
+        ],
+        "retrieved_sources": [
+          "06",
+          "15",
+          "11"
+        ],
+        "retrieved_citations": [
+          "06-02-01",
+          "15-02-01",
+          "06-01-01",
+          "11-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q52",
+        "question": "新组装电脑风扇转但屏幕无信号，DRAM 或 VGA 指示灯亮怎么办？",
+        "method": "向量",
+        "expected_sources": [
+          "27"
+        ],
+        "retrieved_sources": [
+          "11",
+          "09",
+          "10"
+        ],
+        "retrieved_citations": [
+          "11-02-01",
+          "09-02-01",
+          "10-01-01",
+          "09-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q52",
+        "question": "新组装电脑风扇转但屏幕无信号，DRAM 或 VGA 指示灯亮怎么办？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "27"
+        ],
+        "retrieved_sources": [
+          "11",
+          "09",
+          "07"
+        ],
+        "retrieved_citations": [
+          "11-02-01",
+          "09-01-01",
+          "07-02-01",
+          "09-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q53",
+        "question": "电脑换内存后不开机，恢复默认设置和单条内存测试怎么排查？",
+        "method": "关键词",
+        "expected_sources": [
+          "18",
+          "27"
+        ],
+        "retrieved_sources": [
+          "07",
+          "06",
+          "12",
+          "01"
+        ],
+        "retrieved_citations": [
+          "07-02-01",
+          "06-01-01",
+          "12-02-01",
+          "01-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q53",
+        "question": "电脑换内存后不开机，恢复默认设置和单条内存测试怎么排查？",
+        "method": "向量",
+        "expected_sources": [
+          "18",
+          "27"
+        ],
+        "retrieved_sources": [
+          "04",
+          "02",
+          "09"
+        ],
+        "retrieved_citations": [
+          "04-01-01",
+          "02-02-01",
+          "09-02-01",
+          "04-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q53",
+        "question": "电脑换内存后不开机，恢复默认设置和单条内存测试怎么排查？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "18",
+          "27"
+        ],
+        "retrieved_sources": [
+          "04",
+          "01",
+          "02",
+          "09"
+        ],
+        "retrieved_citations": [
+          "04-01-01",
+          "01-01-01",
+          "02-02-01",
+          "09-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q54",
+        "question": "Blender Open Data 中位分可以直接当成 2K 游戏的 FPS 吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "23",
+          "28"
+        ],
+        "retrieved_sources": [
+          "03",
+          "10",
+          "08"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "10-01-01",
+          "10-02-01",
+          "08-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q54",
+        "question": "Blender Open Data 中位分可以直接当成 2K 游戏的 FPS 吗？",
+        "method": "向量",
+        "expected_sources": [
+          "23",
+          "28"
+        ],
+        "retrieved_sources": [
+          "10",
+          "12",
+          "11"
+        ],
+        "retrieved_citations": [
+          "10-01-01",
+          "12-02-01",
+          "12-01-01",
+          "11-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q54",
+        "question": "Blender Open Data 中位分可以直接当成 2K 游戏的 FPS 吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "23",
+          "28"
+        ],
+        "retrieved_sources": [
+          "10",
+          "03",
+          "12"
+        ],
+        "retrieved_citations": [
+          "10-01-01",
+          "03-01-01",
+          "12-01-01",
+          "10-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q55",
+        "question": "推荐价格里面美元折合人民币的记录日期和来源在哪里核对？",
+        "method": "关键词",
+        "expected_sources": [
+          "28"
+        ],
+        "retrieved_sources": [
+          "01",
+          "06",
+          "15",
+          "05"
+        ],
+        "retrieved_citations": [
+          "01-02-01",
+          "06-02-01",
+          "15-01-01",
+          "05-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q55",
+        "question": "推荐价格里面美元折合人民币的记录日期和来源在哪里核对？",
+        "method": "向量",
+        "expected_sources": [
+          "28"
+        ],
+        "retrieved_sources": [
+          "15",
+          "06",
+          "11",
+          "01"
+        ],
+        "retrieved_citations": [
+          "15-01-01",
+          "06-02-01",
+          "11-02-01",
+          "01-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q55",
+        "question": "推荐价格里面美元折合人民币的记录日期和来源在哪里核对？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "28"
+        ],
+        "retrieved_sources": [
+          "15",
+          "06",
+          "01",
+          "05"
+        ],
+        "retrieved_citations": [
+          "15-01-01",
+          "06-02-01",
+          "01-02-01",
+          "05-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q56",
+        "question": "买了 165Hz 显示器，Windows 跑 60Hz 怎么检查？VRR 有什么用？",
+        "method": "关键词",
+        "expected_sources": [
+          "29"
+        ],
+        "retrieved_sources": [
+          "07",
+          "05",
+          "01",
+          "09"
+        ],
+        "retrieved_citations": [
+          "07-02-01",
+          "05-02-01",
+          "01-01-01",
+          "09-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q56",
+        "question": "买了 165Hz 显示器，Windows 跑 60Hz 怎么检查？VRR 有什么用？",
+        "method": "向量",
+        "expected_sources": [
+          "29"
+        ],
+        "retrieved_sources": [
+          "07",
+          "11",
+          "09"
+        ],
+        "retrieved_citations": [
+          "07-02-01",
+          "11-02-01",
+          "09-01-01",
+          "09-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q56",
+        "question": "买了 165Hz 显示器，Windows 跑 60Hz 怎么检查？VRR 有什么用？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "29"
+        ],
+        "retrieved_sources": [
+          "07",
+          "09",
+          "11"
+        ],
+        "retrieved_citations": [
+          "07-02-01",
+          "09-02-01",
+          "09-01-01",
+          "11-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q57",
+        "question": "办公电脑可以只用带核显的处理器吗？主板 HDMI 是否一定能亮屏？",
+        "method": "关键词",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "02",
+          "01",
+          "13",
+          "15"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "01-01-01",
+          "13-01-01",
+          "15-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q57",
+        "question": "办公电脑可以只用带核显的处理器吗？主板 HDMI 是否一定能亮屏？",
+        "method": "向量",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "02",
+          "09",
+          "15"
+        ],
+        "retrieved_citations": [
+          "02-02-01",
+          "09-02-01",
+          "15-02-01",
+          "02-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q57",
+        "question": "办公电脑可以只用带核显的处理器吗？主板 HDMI 是否一定能亮屏？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "02",
+          "15",
+          "13"
+        ],
+        "retrieved_citations": [
+          "02-02-01",
+          "02-01-01",
+          "15-02-01",
+          "13-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q58",
+        "question": "CPU 型号带 F，显示器接主板有没有画面？没独显怎么处理？",
+        "method": "关键词",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "02-02-01",
+          "13-01-01",
+          "13-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q58",
+        "question": "CPU 型号带 F，显示器接主板有没有画面？没独显怎么处理？",
+        "method": "向量",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "09",
+          "11",
+          "02",
+          "10"
+        ],
+        "retrieved_citations": [
+          "09-02-01",
+          "11-02-01",
+          "02-01-01",
+          "10-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q58",
+        "question": "CPU 型号带 F，显示器接主板有没有画面？没独显怎么处理？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "02",
+          "09",
+          "03"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "02-02-01",
+          "09-02-01",
+          "03-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q59",
+        "question": "AutoCAD 2026 二维绘图和复杂 3D 工作为什么对显卡和内存需求不同？",
+        "method": "关键词",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "12",
+          "03",
+          "10",
+          "05"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "03-02-01",
+          "10-01-01",
+          "05-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q59",
+        "question": "AutoCAD 2026 二维绘图和复杂 3D 工作为什么对显卡和内存需求不同？",
+        "method": "向量",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "12",
+          "09",
+          "03"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "12-02-01",
+          "09-02-01",
+          "03-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q59",
+        "question": "AutoCAD 2026 二维绘图和复杂 3D 工作为什么对显卡和内存需求不同？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "12",
+          "10",
+          "03",
+          "04"
+        ],
+        "retrieved_citations": [
+          "12-01-01",
+          "10-01-01",
+          "03-02-01",
+          "04-01-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q60",
+        "question": "设计软件要求通过认证的工作站显卡，应该直接按游戏显卡评分买吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "03",
+          "09",
+          "01"
+        ],
+        "retrieved_citations": [
+          "03-02-01",
+          "03-01-01",
+          "09-02-01",
+          "01-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q60",
+        "question": "设计软件要求通过认证的工作站显卡，应该直接按游戏显卡评分买吗？",
+        "method": "向量",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "09",
+          "03",
+          "11"
+        ],
+        "retrieved_citations": [
+          "09-02-01",
+          "03-01-01",
+          "03-02-01",
+          "11-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      },
+      {
+        "id": "Q60",
+        "question": "设计软件要求通过认证的工作站显卡，应该直接按游戏显卡评分买吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "09",
+          "03",
+          "01"
+        ],
+        "retrieved_citations": [
+          "09-02-01",
+          "03-01-01",
+          "03-02-01",
+          "01-02-01"
+        ],
+        "hit": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.0
+      }
+    ],
+    "revision": 1,
+    "definition": "Top-4 知识块，按唯一来源计算命中率、召回率、精确率、首个相关来源的倒数排名 MRR；标注为课程人工相关来源。",
+    "documents": 15,
+    "chunks": 30,
+    "referenced_chunks": 0,
+    "text_characters": 3368,
+    "subgroups": {
+      "基础30题": [
+        {
+          "method": "关键词",
+          "hit": 1.0,
+          "recall": 0.8889,
+          "precision": 0.5194,
+          "mrr": 0.9778
+        },
+        {
+          "method": "向量",
+          "hit": 1.0,
+          "recall": 0.8889,
+          "precision": 0.5389,
+          "mrr": 0.9833
+        },
+        {
+          "method": "混合 RRF",
+          "hit": 1.0,
+          "recall": 0.8722,
+          "precision": 0.525,
+          "mrr": 1.0
+        }
+      ],
+      "扩展30题": [
+        {
+          "method": "关键词",
+          "hit": 0.2667,
+          "recall": 0.1333,
+          "precision": 0.0806,
+          "mrr": 0.1611
+        },
+        {
+          "method": "向量",
+          "hit": 0.2667,
+          "recall": 0.1333,
+          "precision": 0.0806,
+          "mrr": 0.2056
+        },
+        {
+          "method": "混合 RRF",
+          "hit": 0.3,
+          "recall": 0.15,
+          "precision": 0.0944,
+          "mrr": 0.25
+        }
+      ]
+    }
+  },
+  "after": {
+    "questions": 60,
+    "k": 4,
+    "embedding": "text-embedding-v4",
+    "mode": "dashscope",
+    "fallback": false,
+    "duration_ms": 6121,
+    "metrics": [
+      {
+        "method": "关键词",
+        "hit": 1.0,
+        "recall": 0.9028,
+        "precision": 0.4556,
+        "mrr": 0.9139
+      },
+      {
+        "method": "向量",
+        "hit": 1.0,
+        "recall": 0.9056,
+        "precision": 0.4681,
+        "mrr": 0.975
+      },
+      {
+        "method": "混合 RRF",
+        "hit": 1.0,
+        "recall": 0.9194,
+        "precision": 0.4861,
+        "mrr": 0.9667
+      }
+    ],
+    "details": [
+      {
+        "id": "Q01",
+        "question": "游戏装机如何分配整机预算？已有配件怎样计价？",
+        "method": "关键词",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "01",
+          "08",
+          "11",
+          "15"
+        ],
+        "retrieved_citations": [
+          "01-01-01",
+          "08-02-01",
+          "11-02-01",
+          "15-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q01",
+        "question": "游戏装机如何分配整机预算？已有配件怎样计价？",
+        "method": "向量",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "01",
+          "09",
+          "08"
+        ],
+        "retrieved_citations": [
+          "01-01-01",
+          "09-02-01",
+          "08-02-01",
+          "01-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q01",
+        "question": "游戏装机如何分配整机预算？已有配件怎样计价？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "01",
+          "08",
+          "09"
+        ],
+        "retrieved_citations": [
+          "01-01-01",
+          "08-02-01",
+          "09-02-01",
+          "01-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q02",
+        "question": "游戏优先、均衡、性价比三套方案的区别？",
+        "method": "关键词",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "01",
+          "15",
+          "20"
+        ],
+        "retrieved_citations": [
+          "01-02-01",
+          "15-01-01",
+          "15-03-01",
+          "20-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q02",
+        "question": "游戏优先、均衡、性价比三套方案的区别？",
+        "method": "向量",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "08",
+          "01",
+          "09",
+          "15"
+        ],
+        "retrieved_citations": [
+          "08-02-01",
+          "01-02-01",
+          "09-03-01",
+          "15-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q02",
+        "question": "游戏优先、均衡、性价比三套方案的区别？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "01",
+          "15",
+          "08"
+        ],
+        "retrieved_citations": [
+          "01-02-01",
+          "15-01-01",
+          "01-01-01",
+          "08-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q03",
+        "question": "7500F 和 B760 是否兼容？AM5 与 LGA1700 插槽可以混用吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "02",
+          "16",
+          "04",
+          "17"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "16-01-01",
+          "04-01-01",
+          "17-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q03",
+        "question": "7500F 和 B760 是否兼容？AM5 与 LGA1700 插槽可以混用吗？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "02",
+          "16",
+          "17"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "16-01-01",
+          "16-02-01",
+          "17-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q03",
+        "question": "7500F 和 B760 是否兼容？AM5 与 LGA1700 插槽可以混用吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "02",
+          "16",
+          "17"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "16-01-01",
+          "17-02-01",
+          "17-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q04",
+        "question": "同芯片组主板是否都支持 DDR4？怎样检查 M.2 槽？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "02",
+          "16",
+          "04"
+        ],
+        "retrieved_citations": [
+          "02-02-01",
+          "16-03-01",
+          "16-01-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q04",
+        "question": "同芯片组主板是否都支持 DDR4？怎样检查 M.2 槽？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "04",
+          "02",
+          "19",
+          "17"
+        ],
+        "retrieved_citations": [
+          "04-01-01",
+          "02-02-01",
+          "19-01-01",
+          "17-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q04",
+        "question": "同芯片组主板是否都支持 DDR4？怎样检查 M.2 槽？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "02",
+          "04",
+          "17",
+          "19"
+        ],
+        "retrieved_citations": [
+          "02-02-01",
+          "04-01-01",
+          "17-03-01",
+          "19-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q05",
+        "question": "显存容量对游戏纹理和创作有什么影响？",
+        "method": "关键词",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "03",
+          "08",
+          "04"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "08-01-01",
+          "04-02-01",
+          "03-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q05",
+        "question": "显存容量对游戏纹理和创作有什么影响？",
+        "method": "向量",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "03",
+          "12",
+          "04"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "12-02-01",
+          "04-02-01",
+          "03-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q05",
+        "question": "显存容量对游戏纹理和创作有什么影响？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "03",
+          "04",
+          "08"
+        ],
+        "retrieved_citations": [
+          "03-01-01",
+          "04-02-01",
+          "03-03-01",
+          "08-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q06",
+        "question": "已有显卡，升级时要核对显卡长度和电源哪些信息？",
+        "method": "关键词",
+        "expected_sources": [
+          "03",
+          "05"
+        ],
+        "retrieved_sources": [
+          "03",
+          "21",
+          "14"
+        ],
+        "retrieved_citations": [
+          "03-02-01",
+          "21-02-01",
+          "14-02-01",
+          "14-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q06",
+        "question": "已有显卡，升级时要核对显卡长度和电源哪些信息？",
+        "method": "向量",
+        "expected_sources": [
+          "03",
+          "05"
+        ],
+        "retrieved_sources": [
+          "03",
+          "09",
+          "20",
+          "14"
+        ],
+        "retrieved_citations": [
+          "03-02-01",
+          "09-02-01",
+          "20-01-01",
+          "14-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q06",
+        "question": "已有显卡，升级时要核对显卡长度和电源哪些信息？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "03",
+          "05"
+        ],
+        "retrieved_sources": [
+          "03",
+          "09",
+          "14"
+        ],
+        "retrieved_citations": [
+          "03-02-01",
+          "09-02-01",
+          "14-02-01",
+          "14-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q07",
+        "question": "DDR4 和 DDR5 内存能插在同一块主板上吗？双通道是什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "04",
+          "18",
+          "02"
+        ],
+        "retrieved_citations": [
+          "04-01-01",
+          "18-01-01",
+          "02-02-01",
+          "18-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q07",
+        "question": "DDR4 和 DDR5 内存能插在同一块主板上吗？双通道是什么？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "04",
+          "18",
+          "16",
+          "02"
+        ],
+        "retrieved_citations": [
+          "04-01-01",
+          "18-01-01",
+          "16-01-01",
+          "02-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q07",
+        "question": "DDR4 和 DDR5 内存能插在同一块主板上吗？双通道是什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "04"
+        ],
+        "retrieved_sources": [
+          "04",
+          "18",
+          "02",
+          "16"
+        ],
+        "retrieved_citations": [
+          "04-01-01",
+          "18-01-01",
+          "02-02-01",
+          "16-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q08",
+        "question": "大型游戏素材适合多大容量的 NVMe M.2 固态硬盘？",
+        "method": "关键词",
+        "expected_sources": [
+          "04",
+          "08"
+        ],
+        "retrieved_sources": [
+          "04",
+          "08"
+        ],
+        "retrieved_citations": [
+          "04-02-01",
+          "04-03-01",
+          "08-03-01",
+          "08-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 1.0,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q08",
+        "question": "大型游戏素材适合多大容量的 NVMe M.2 固态硬盘？",
+        "method": "向量",
+        "expected_sources": [
+          "04",
+          "08"
+        ],
+        "retrieved_sources": [
+          "04",
+          "08",
+          "19"
+        ],
+        "retrieved_citations": [
+          "04-02-01",
+          "04-03-01",
+          "08-03-01",
+          "19-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q08",
+        "question": "大型游戏素材适合多大容量的 NVMe M.2 固态硬盘？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "04",
+          "08"
+        ],
+        "retrieved_sources": [
+          "04",
+          "08",
+          "19"
+        ],
+        "retrieved_citations": [
+          "04-02-01",
+          "04-03-01",
+          "08-03-01",
+          "19-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q09",
+        "question": "课堂电源功率计算，CPU GPU 加 60W 后为什么乘 1.25？",
+        "method": "关键词",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "05",
+          "20",
+          "03",
+          "23"
+        ],
+        "retrieved_citations": [
+          "05-01-01",
+          "20-03-01",
+          "03-02-01",
+          "23-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q09",
+        "question": "课堂电源功率计算，CPU GPU 加 60W 后为什么乘 1.25？",
+        "method": "向量",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "05",
+          "20",
+          "13"
+        ],
+        "retrieved_citations": [
+          "05-01-01",
+          "20-03-01",
+          "20-01-01",
+          "13-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q09",
+        "question": "课堂电源功率计算，CPU GPU 加 60W 后为什么乘 1.25？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "05",
+          "20",
+          "14"
+        ],
+        "retrieved_citations": [
+          "05-01-01",
+          "20-03-01",
+          "20-01-01",
+          "14-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q10",
+        "question": "风冷散热器高度、CPU 插槽和机箱限高怎么检查？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "05"
+        ],
+        "retrieved_sources": [
+          "21",
+          "05",
+          "14"
+        ],
+        "retrieved_citations": [
+          "21-01-01",
+          "21-03-01",
+          "05-02-01",
+          "14-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q10",
+        "question": "风冷散热器高度、CPU 插槽和机箱限高怎么检查？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "05"
+        ],
+        "retrieved_sources": [
+          "05",
+          "21",
+          "13"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "21-01-01",
+          "21-03-01",
+          "13-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q10",
+        "question": "风冷散热器高度、CPU 插槽和机箱限高怎么检查？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "05"
+        ],
+        "retrieved_sources": [
+          "21",
+          "05",
+          "14"
+        ],
+        "retrieved_citations": [
+          "21-01-01",
+          "05-02-01",
+          "21-03-01",
+          "14-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q11",
+        "question": "游戏和偶尔视频剪辑怎么兼顾 CPU、内存和素材盘？",
+        "method": "关键词",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "06",
+          "12",
+          "04",
+          "19"
+        ],
+        "retrieved_citations": [
+          "06-01-01",
+          "12-01-01",
+          "04-02-01",
+          "19-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q11",
+        "question": "游戏和偶尔视频剪辑怎么兼顾 CPU、内存和素材盘？",
+        "method": "向量",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "06",
+          "04",
+          "12"
+        ],
+        "retrieved_citations": [
+          "06-01-01",
+          "04-02-01",
+          "06-03-01",
+          "12-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q11",
+        "question": "游戏和偶尔视频剪辑怎么兼顾 CPU、内存和素材盘？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "06",
+          "04",
+          "12"
+        ],
+        "retrieved_citations": [
+          "06-01-01",
+          "04-02-01",
+          "12-01-01",
+          "06-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q12",
+        "question": "修改预算和补充已有配件后怎样重新生成旧配置？",
+        "method": "关键词",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "06",
+          "01",
+          "15"
+        ],
+        "retrieved_citations": [
+          "06-02-01",
+          "01-01-01",
+          "15-01-01",
+          "15-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q12",
+        "question": "修改预算和补充已有配件后怎样重新生成旧配置？",
+        "method": "向量",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "06",
+          "15",
+          "01",
+          "08"
+        ],
+        "retrieved_citations": [
+          "06-02-01",
+          "15-03-01",
+          "01-01-01",
+          "08-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q12",
+        "question": "修改预算和补充已有配件后怎样重新生成旧配置？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "06",
+          "01",
+          "15"
+        ],
+        "retrieved_citations": [
+          "06-02-01",
+          "01-01-01",
+          "15-03-01",
+          "15-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q13",
+        "question": "CS2、无畏契约电竞低画质高刷为什么更重视 CPU？",
+        "method": "关键词",
+        "expected_sources": [
+          "07",
+          "09"
+        ],
+        "retrieved_sources": [
+          "07",
+          "09",
+          "02"
+        ],
+        "retrieved_citations": [
+          "07-01-01",
+          "07-02-01",
+          "09-03-01",
+          "02-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q13",
+        "question": "CS2、无畏契约电竞低画质高刷为什么更重视 CPU？",
+        "method": "向量",
+        "expected_sources": [
+          "07",
+          "09"
+        ],
+        "retrieved_sources": [
+          "07",
+          "09",
+          "10"
+        ],
+        "retrieved_citations": [
+          "07-01-01",
+          "07-02-01",
+          "09-03-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q13",
+        "question": "CS2、无畏契约电竞低画质高刷为什么更重视 CPU？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "07",
+          "09"
+        ],
+        "retrieved_sources": [
+          "07",
+          "09",
+          "10"
+        ],
+        "retrieved_citations": [
+          "07-01-01",
+          "07-02-01",
+          "09-03-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q14",
+        "question": "电竞显示器刷新率和稳定帧率怎样结合装机？",
+        "method": "关键词",
+        "expected_sources": [
+          "07"
+        ],
+        "retrieved_sources": [
+          "29",
+          "07"
+        ],
+        "retrieved_citations": [
+          "29-01-01",
+          "29-03-01",
+          "07-02-01",
+          "07-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q14",
+        "question": "电竞显示器刷新率和稳定帧率怎样结合装机？",
+        "method": "向量",
+        "expected_sources": [
+          "07"
+        ],
+        "retrieved_sources": [
+          "29",
+          "07"
+        ],
+        "retrieved_citations": [
+          "29-01-01",
+          "07-02-01",
+          "07-01-01",
+          "29-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q14",
+        "question": "电竞显示器刷新率和稳定帧率怎样结合装机？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "07"
+        ],
+        "retrieved_sources": [
+          "29",
+          "07"
+        ],
+        "retrieved_citations": [
+          "29-01-01",
+          "07-02-01",
+          "29-02-01",
+          "07-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q15",
+        "question": "黑神话悟空、赛博朋克 2077 大型单机游戏挑选显卡应注意什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "08",
+          "09",
+          "10"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "09-03-01",
+          "08-03-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q15",
+        "question": "黑神话悟空、赛博朋克 2077 大型单机游戏挑选显卡应注意什么？",
+        "method": "向量",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "08",
+          "03",
+          "09"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "03-03-01",
+          "03-01-01",
+          "09-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q15",
+        "question": "黑神话悟空、赛博朋克 2077 大型单机游戏挑选显卡应注意什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "03",
+          "08"
+        ],
+        "retrieved_sources": [
+          "08",
+          "09",
+          "03"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "09-03-01",
+          "03-03-01",
+          "03-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q16",
+        "question": "3A 游戏光追与较高分辨率会增加什么负载？",
+        "method": "关键词",
+        "expected_sources": [
+          "03",
+          "08",
+          "11"
+        ],
+        "retrieved_sources": [
+          "08",
+          "22",
+          "03",
+          "10"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "22-01-01",
+          "03-01-01",
+          "10-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.6666666666666666,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q16",
+        "question": "3A 游戏光追与较高分辨率会增加什么负载？",
+        "method": "向量",
+        "expected_sources": [
+          "03",
+          "08",
+          "11"
+        ],
+        "retrieved_sources": [
+          "08",
+          "22",
+          "10"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "08-02-01",
+          "22-01-01",
+          "10-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.3333333333333333,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q16",
+        "question": "3A 游戏光追与较高分辨率会增加什么负载？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "03",
+          "08",
+          "11"
+        ],
+        "retrieved_sources": [
+          "08",
+          "22",
+          "10",
+          "03"
+        ],
+        "retrieved_citations": [
+          "08-01-01",
+          "22-01-01",
+          "10-03-01",
+          "03-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.6666666666666666,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q17",
+        "question": "1920×1080 FHD 游戏电脑怎样分配预算？",
+        "method": "关键词",
+        "expected_sources": [
+          "09"
+        ],
+        "retrieved_sources": [
+          "01",
+          "09",
+          "06",
+          "08"
+        ],
+        "retrieved_citations": [
+          "01-01-01",
+          "09-01-01",
+          "06-02-01",
+          "08-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q17",
+        "question": "1920×1080 FHD 游戏电脑怎样分配预算？",
+        "method": "向量",
+        "expected_sources": [
+          "09"
+        ],
+        "retrieved_sources": [
+          "09",
+          "01",
+          "08"
+        ],
+        "retrieved_citations": [
+          "09-01-01",
+          "01-01-01",
+          "09-02-01",
+          "08-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q17",
+        "question": "1920×1080 FHD 游戏电脑怎样分配预算？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "09"
+        ],
+        "retrieved_sources": [
+          "09",
+          "01",
+          "08"
+        ],
+        "retrieved_citations": [
+          "09-01-01",
+          "01-01-01",
+          "08-02-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q18",
+        "question": "已有 RTX 4060 怎样防止 CPU 超额投入预算？",
+        "method": "关键词",
+        "expected_sources": [
+          "01",
+          "09"
+        ],
+        "retrieved_sources": [
+          "09",
+          "01",
+          "11",
+          "14"
+        ],
+        "retrieved_citations": [
+          "09-02-01",
+          "01-01-01",
+          "11-02-01",
+          "14-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q18",
+        "question": "已有 RTX 4060 怎样防止 CPU 超额投入预算？",
+        "method": "向量",
+        "expected_sources": [
+          "01",
+          "09"
+        ],
+        "retrieved_sources": [
+          "09",
+          "11",
+          "01",
+          "10"
+        ],
+        "retrieved_citations": [
+          "09-02-01",
+          "11-02-01",
+          "01-01-01",
+          "10-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q18",
+        "question": "已有 RTX 4060 怎样防止 CPU 超额投入预算？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "01",
+          "09"
+        ],
+        "retrieved_sources": [
+          "09",
+          "11",
+          "01",
+          "08"
+        ],
+        "retrieved_citations": [
+          "09-02-01",
+          "11-02-01",
+          "01-01-01",
+          "08-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q19",
+        "question": "2K QHD 2560×1440 游戏为什么应提高 GPU 权重？",
+        "method": "关键词",
+        "expected_sources": [
+          "10"
+        ],
+        "retrieved_sources": [
+          "10",
+          "08",
+          "07",
+          "03"
+        ],
+        "retrieved_citations": [
+          "10-01-01",
+          "08-02-01",
+          "07-02-01",
+          "03-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q19",
+        "question": "2K QHD 2560×1440 游戏为什么应提高 GPU 权重？",
+        "method": "向量",
+        "expected_sources": [
+          "10"
+        ],
+        "retrieved_sources": [
+          "10",
+          "08",
+          "11"
+        ],
+        "retrieved_citations": [
+          "10-01-01",
+          "10-02-01",
+          "08-02-01",
+          "11-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q19",
+        "question": "2K QHD 2560×1440 游戏为什么应提高 GPU 权重？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "10"
+        ],
+        "retrieved_sources": [
+          "10",
+          "08",
+          "11"
+        ],
+        "retrieved_citations": [
+          "10-01-01",
+          "08-02-01",
+          "10-02-01",
+          "11-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q20",
+        "question": "同一预算 1080P 和 2K 游戏如何权衡显卡与 CPU？",
+        "method": "关键词",
+        "expected_sources": [
+          "09",
+          "10"
+        ],
+        "retrieved_sources": [
+          "08",
+          "03",
+          "09",
+          "10"
+        ],
+        "retrieved_citations": [
+          "08-02-01",
+          "03-01-01",
+          "09-01-01",
+          "10-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 0.3333333333333333
+      },
+      {
+        "id": "Q20",
+        "question": "同一预算 1080P 和 2K 游戏如何权衡显卡与 CPU？",
+        "method": "向量",
+        "expected_sources": [
+          "09",
+          "10"
+        ],
+        "retrieved_sources": [
+          "10",
+          "08",
+          "09"
+        ],
+        "retrieved_citations": [
+          "10-02-01",
+          "08-02-01",
+          "09-02-01",
+          "09-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q20",
+        "question": "同一预算 1080P 和 2K 游戏如何权衡显卡与 CPU？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "09",
+          "10"
+        ],
+        "retrieved_sources": [
+          "08",
+          "10",
+          "09"
+        ],
+        "retrieved_citations": [
+          "08-02-01",
+          "10-02-01",
+          "09-01-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q21",
+        "question": "4K UHD 3840×2160 游戏主要需要考虑什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "11"
+        ],
+        "retrieved_sources": [
+          "11",
+          "04",
+          "24",
+          "01"
+        ],
+        "retrieved_citations": [
+          "11-01-01",
+          "04-02-01",
+          "24-02-01",
+          "01-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q21",
+        "question": "4K UHD 3840×2160 游戏主要需要考虑什么？",
+        "method": "向量",
+        "expected_sources": [
+          "11"
+        ],
+        "retrieved_sources": [
+          "11",
+          "10"
+        ],
+        "retrieved_citations": [
+          "11-01-01",
+          "10-01-01",
+          "11-02-01",
+          "10-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q21",
+        "question": "4K UHD 3840×2160 游戏主要需要考虑什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "11"
+        ],
+        "retrieved_sources": [
+          "11",
+          "09",
+          "10"
+        ],
+        "retrieved_citations": [
+          "11-01-01",
+          "11-02-01",
+          "09-01-01",
+          "10-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q22",
+        "question": "预算不够满足 4K 画质目标时怎样处理？",
+        "method": "关键词",
+        "expected_sources": [
+          "01",
+          "11"
+        ],
+        "retrieved_sources": [
+          "08",
+          "11",
+          "09",
+          "01"
+        ],
+        "retrieved_citations": [
+          "08-02-01",
+          "11-02-01",
+          "09-03-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q22",
+        "question": "预算不够满足 4K 画质目标时怎样处理？",
+        "method": "向量",
+        "expected_sources": [
+          "01",
+          "11"
+        ],
+        "retrieved_sources": [
+          "11",
+          "10",
+          "24"
+        ],
+        "retrieved_citations": [
+          "11-02-01",
+          "11-03-01",
+          "10-02-01",
+          "24-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q22",
+        "question": "预算不够满足 4K 画质目标时怎样处理？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "01",
+          "11"
+        ],
+        "retrieved_sources": [
+          "11",
+          "08",
+          "10"
+        ],
+        "retrieved_citations": [
+          "11-02-01",
+          "08-02-01",
+          "10-02-01",
+          "11-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q23",
+        "question": "专业多轨高分辨率剪辑、复杂建模需要多大内存和 SSD？",
+        "method": "关键词",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "31",
+          "12",
+          "08"
+        ],
+        "retrieved_citations": [
+          "31-01-01",
+          "12-02-01",
+          "12-01-01",
+          "08-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q23",
+        "question": "专业多轨高分辨率剪辑、复杂建模需要多大内存和 SSD？",
+        "method": "向量",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "04",
+          "24"
+        ],
+        "retrieved_citations": [
+          "12-02-01",
+          "04-02-01",
+          "24-02-01",
+          "12-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q23",
+        "question": "专业多轨高分辨率剪辑、复杂建模需要多大内存和 SSD？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "06",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "24",
+          "04"
+        ],
+        "retrieved_citations": [
+          "12-02-01",
+          "24-02-01",
+          "04-02-01",
+          "12-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q24",
+        "question": "偶尔剪辑 32GB 与专业创作 64GB 的容量目标依据是什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "04",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "04",
+          "06"
+        ],
+        "retrieved_citations": [
+          "12-02-01",
+          "04-02-01",
+          "06-01-01",
+          "12-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q24",
+        "question": "偶尔剪辑 32GB 与专业创作 64GB 的容量目标依据是什么？",
+        "method": "向量",
+        "expected_sources": [
+          "04",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "04",
+          "06",
+          "24"
+        ],
+        "retrieved_citations": [
+          "12-02-01",
+          "04-02-01",
+          "06-01-01",
+          "24-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q24",
+        "question": "偶尔剪辑 32GB 与专业创作 64GB 的容量目标依据是什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "04",
+          "12"
+        ],
+        "retrieved_sources": [
+          "12",
+          "04",
+          "06",
+          "24"
+        ],
+        "retrieved_citations": [
+          "12-02-01",
+          "04-02-01",
+          "06-01-01",
+          "24-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q25",
+        "question": "主板供电负载上限如何限制高功耗处理器？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "13",
+          "17",
+          "28",
+          "02"
+        ],
+        "retrieved_citations": [
+          "13-01-01",
+          "17-03-01",
+          "28-03-01",
+          "02-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q25",
+        "question": "主板供电负载上限如何限制高功耗处理器？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "13",
+          "02",
+          "17"
+        ],
+        "retrieved_citations": [
+          "13-01-01",
+          "02-03-01",
+          "13-02-01",
+          "17-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q25",
+        "question": "主板供电负载上限如何限制高功耗处理器？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "13",
+          "02",
+          "17"
+        ],
+        "retrieved_citations": [
+          "13-01-01",
+          "02-03-01",
+          "17-03-01",
+          "13-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q26",
+        "question": "同插槽 CPU 为什么还需要查主板 BIOS 版本与 CPU 支持表？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "02",
+          "13",
+          "04"
+        ],
+        "retrieved_citations": [
+          "02-01-01",
+          "13-02-01",
+          "04-01-01",
+          "13-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q26",
+        "question": "同插槽 CPU 为什么还需要查主板 BIOS 版本与 CPU 支持表？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "13",
+          "02",
+          "04"
+        ],
+        "retrieved_citations": [
+          "13-02-01",
+          "13-01-01",
+          "02-02-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q26",
+        "question": "同插槽 CPU 为什么还需要查主板 BIOS 版本与 CPU 支持表？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "13"
+        ],
+        "retrieved_sources": [
+          "13",
+          "04",
+          "02"
+        ],
+        "retrieved_citations": [
+          "13-02-01",
+          "13-01-01",
+          "04-01-01",
+          "02-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q27",
+        "question": "为未来升级保留电源功率余量和 PCIe 供电有什么用？",
+        "method": "关键词",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "20"
+        ],
+        "retrieved_citations": [
+          "14-01-01",
+          "14-03-01",
+          "05-01-01",
+          "20-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q27",
+        "question": "为未来升级保留电源功率余量和 PCIe 供电有什么用？",
+        "method": "向量",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "20"
+        ],
+        "retrieved_citations": [
+          "14-01-01",
+          "14-02-01",
+          "05-01-01",
+          "20-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q27",
+        "question": "为未来升级保留电源功率余量和 PCIe 供电有什么用？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "05",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "20"
+        ],
+        "retrieved_citations": [
+          "14-01-01",
+          "14-02-01",
+          "05-01-01",
+          "20-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q28",
+        "question": "升级空间评分怎样考虑 M.2 槽、平台和机箱尺寸？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "21"
+        ],
+        "retrieved_citations": [
+          "14-02-01",
+          "05-02-01",
+          "14-03-01",
+          "21-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q28",
+        "question": "升级空间评分怎样考虑 M.2 槽、平台和机箱尺寸？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "02"
+        ],
+        "retrieved_citations": [
+          "14-02-01",
+          "05-02-01",
+          "14-03-01",
+          "02-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q28",
+        "question": "升级空间评分怎样考虑 M.2 槽、平台和机箱尺寸？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "14"
+        ],
+        "retrieved_sources": [
+          "14",
+          "05",
+          "09"
+        ],
+        "retrieved_citations": [
+          "14-02-01",
+          "05-02-01",
+          "14-03-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q29",
+        "question": "为什么性价比不等于选最便宜的电脑？",
+        "method": "关键词",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "01",
+          "14"
+        ],
+        "retrieved_citations": [
+          "15-01-01",
+          "01-02-01",
+          "15-03-01",
+          "14-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q29",
+        "question": "为什么性价比不等于选最便宜的电脑？",
+        "method": "向量",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "01",
+          "09"
+        ],
+        "retrieved_citations": [
+          "15-01-01",
+          "01-02-01",
+          "01-01-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q29",
+        "question": "为什么性价比不等于选最便宜的电脑？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "01",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "01",
+          "06"
+        ],
+        "retrieved_citations": [
+          "15-01-01",
+          "01-02-01",
+          "06-02-01",
+          "15-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q30",
+        "question": "旧电脑升级与日常办公应该确认哪些已有配件和预算？",
+        "method": "关键词",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "06",
+          "01"
+        ],
+        "retrieved_citations": [
+          "15-03-01",
+          "15-01-01",
+          "06-02-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q30",
+        "question": "旧电脑升级与日常办公应该确认哪些已有配件和预算？",
+        "method": "向量",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "06",
+          "14"
+        ],
+        "retrieved_citations": [
+          "15-03-01",
+          "06-02-01",
+          "15-01-01",
+          "14-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q30",
+        "question": "旧电脑升级与日常办公应该确认哪些已有配件和预算？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "06",
+          "15"
+        ],
+        "retrieved_sources": [
+          "15",
+          "06",
+          "01"
+        ],
+        "retrieved_citations": [
+          "15-03-01",
+          "06-02-01",
+          "15-01-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q31",
+        "question": "A620、B650、X870E 都是 AM5，为什么第三方会建议不同型号？",
+        "method": "关键词",
+        "expected_sources": [
+          "02",
+          "16"
+        ],
+        "retrieved_sources": [
+          "16",
+          "12",
+          "02"
+        ],
+        "retrieved_citations": [
+          "16-02-01",
+          "16-01-01",
+          "12-02-01",
+          "02-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q31",
+        "question": "A620、B650、X870E 都是 AM5，为什么第三方会建议不同型号？",
+        "method": "向量",
+        "expected_sources": [
+          "02",
+          "16"
+        ],
+        "retrieved_sources": [
+          "16",
+          "02",
+          "17"
+        ],
+        "retrieved_citations": [
+          "16-02-01",
+          "16-01-01",
+          "02-01-01",
+          "17-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q31",
+        "question": "A620、B650、X870E 都是 AM5，为什么第三方会建议不同型号？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "02",
+          "16"
+        ],
+        "retrieved_sources": [
+          "16",
+          "02",
+          "20"
+        ],
+        "retrieved_citations": [
+          "16-02-01",
+          "16-01-01",
+          "02-01-01",
+          "20-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q32",
+        "question": "正在用 B450 和 DDR4，换 AM5 是否还能继续用原来的内存？",
+        "method": "关键词",
+        "expected_sources": [
+          "04",
+          "16"
+        ],
+        "retrieved_sources": [
+          "16",
+          "04",
+          "17",
+          "02"
+        ],
+        "retrieved_citations": [
+          "16-01-01",
+          "04-01-01",
+          "17-03-01",
+          "02-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q32",
+        "question": "正在用 B450 和 DDR4，换 AM5 是否还能继续用原来的内存？",
+        "method": "向量",
+        "expected_sources": [
+          "04",
+          "16"
+        ],
+        "retrieved_sources": [
+          "16",
+          "02",
+          "04"
+        ],
+        "retrieved_citations": [
+          "16-01-01",
+          "16-03-01",
+          "02-01-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q32",
+        "question": "正在用 B450 和 DDR4，换 AM5 是否还能继续用原来的内存？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "04",
+          "16"
+        ],
+        "retrieved_sources": [
+          "16",
+          "02",
+          "04"
+        ],
+        "retrieved_citations": [
+          "16-01-01",
+          "16-03-01",
+          "02-01-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q33",
+        "question": "酷睿 Ultra 200S 插到 Z790 能不能启动？散热器扣具又怎么办？",
+        "method": "关键词",
+        "expected_sources": [
+          "17"
+        ],
+        "retrieved_sources": [
+          "17",
+          "21",
+          "16"
+        ],
+        "retrieved_citations": [
+          "17-02-01",
+          "21-03-01",
+          "21-01-01",
+          "16-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q33",
+        "question": "酷睿 Ultra 200S 插到 Z790 能不能启动？散热器扣具又怎么办？",
+        "method": "向量",
+        "expected_sources": [
+          "17"
+        ],
+        "retrieved_sources": [
+          "17",
+          "02",
+          "21"
+        ],
+        "retrieved_citations": [
+          "17-02-01",
+          "02-01-01",
+          "17-01-01",
+          "21-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q33",
+        "question": "酷睿 Ultra 200S 插到 Z790 能不能启动？散热器扣具又怎么办？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "17"
+        ],
+        "retrieved_sources": [
+          "17",
+          "02",
+          "21"
+        ],
+        "retrieved_citations": [
+          "17-02-01",
+          "02-01-01",
+          "21-03-01",
+          "17-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q34",
+        "question": "从 12400F 升到 14700K，B660 主板要先做什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "13",
+          "17"
+        ],
+        "retrieved_sources": [
+          "16",
+          "13",
+          "02"
+        ],
+        "retrieved_citations": [
+          "16-03-01",
+          "13-03-01",
+          "02-02-01",
+          "16-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q34",
+        "question": "从 12400F 升到 14700K，B660 主板要先做什么？",
+        "method": "向量",
+        "expected_sources": [
+          "13",
+          "17"
+        ],
+        "retrieved_sources": [
+          "17",
+          "13",
+          "09",
+          "02"
+        ],
+        "retrieved_citations": [
+          "17-01-01",
+          "13-02-01",
+          "09-02-01",
+          "02-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q34",
+        "question": "从 12400F 升到 14700K，B660 主板要先做什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "13",
+          "17"
+        ],
+        "retrieved_sources": [
+          "17",
+          "13",
+          "16"
+        ],
+        "retrieved_citations": [
+          "17-01-01",
+          "13-02-01",
+          "16-03-01",
+          "17-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q35",
+        "question": "新买的 DDR5 6000 内存开机显示较低频率，XMP 和 EXPO 是什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "18"
+        ],
+        "retrieved_sources": [
+          "18",
+          "29"
+        ],
+        "retrieved_citations": [
+          "18-02-01",
+          "18-03-01",
+          "29-02-01",
+          "29-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q35",
+        "question": "新买的 DDR5 6000 内存开机显示较低频率，XMP 和 EXPO 是什么？",
+        "method": "向量",
+        "expected_sources": [
+          "18"
+        ],
+        "retrieved_sources": [
+          "18",
+          "27",
+          "04"
+        ],
+        "retrieved_citations": [
+          "18-02-01",
+          "18-03-01",
+          "27-03-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q35",
+        "question": "新买的 DDR5 6000 内存开机显示较低频率，XMP 和 EXPO 是什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "18"
+        ],
+        "retrieved_sources": [
+          "18",
+          "27",
+          "04"
+        ],
+        "retrieved_citations": [
+          "18-02-01",
+          "18-03-01",
+          "27-03-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q36",
+        "question": "两个 16GB 套条怎么选槽，插满四条还能保证标称频率吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "04",
+          "18"
+        ],
+        "retrieved_sources": [
+          "18",
+          "04",
+          "02"
+        ],
+        "retrieved_citations": [
+          "18-02-01",
+          "18-01-01",
+          "04-01-01",
+          "02-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q36",
+        "question": "两个 16GB 套条怎么选槽，插满四条还能保证标称频率吗？",
+        "method": "向量",
+        "expected_sources": [
+          "04",
+          "18"
+        ],
+        "retrieved_sources": [
+          "18",
+          "04",
+          "02"
+        ],
+        "retrieved_citations": [
+          "18-01-01",
+          "18-02-01",
+          "04-01-01",
+          "02-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q36",
+        "question": "两个 16GB 套条怎么选槽，插满四条还能保证标称频率吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "04",
+          "18"
+        ],
+        "retrieved_sources": [
+          "18",
+          "04",
+          "02"
+        ],
+        "retrieved_citations": [
+          "18-01-01",
+          "18-02-01",
+          "04-01-01",
+          "02-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q37",
+        "question": "2280 的 M.2 硬盘为什么插得进去却可能识别不了？",
+        "method": "关键词",
+        "expected_sources": [
+          "04",
+          "19"
+        ],
+        "retrieved_sources": [
+          "19",
+          "13",
+          "04",
+          "21"
+        ],
+        "retrieved_citations": [
+          "19-01-01",
+          "13-02-01",
+          "04-02-01",
+          "21-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q37",
+        "question": "2280 的 M.2 硬盘为什么插得进去却可能识别不了？",
+        "method": "向量",
+        "expected_sources": [
+          "04",
+          "19"
+        ],
+        "retrieved_sources": [
+          "19",
+          "02",
+          "27",
+          "04"
+        ],
+        "retrieved_citations": [
+          "19-01-01",
+          "02-02-01",
+          "27-01-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q37",
+        "question": "2280 的 M.2 硬盘为什么插得进去却可能识别不了？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "04",
+          "19"
+        ],
+        "retrieved_sources": [
+          "19",
+          "02",
+          "13",
+          "04"
+        ],
+        "retrieved_citations": [
+          "19-01-01",
+          "02-02-01",
+          "13-02-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q38",
+        "question": "SSD 的 TBW 和顺序读取速度分别表示什么？剪辑盘应该怎样看？",
+        "method": "关键词",
+        "expected_sources": [
+          "19"
+        ],
+        "retrieved_sources": [
+          "19",
+          "04",
+          "08"
+        ],
+        "retrieved_citations": [
+          "19-02-01",
+          "04-03-01",
+          "08-03-01",
+          "19-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q38",
+        "question": "SSD 的 TBW 和顺序读取速度分别表示什么？剪辑盘应该怎样看？",
+        "method": "向量",
+        "expected_sources": [
+          "19"
+        ],
+        "retrieved_sources": [
+          "19",
+          "04"
+        ],
+        "retrieved_citations": [
+          "19-02-01",
+          "19-03-01",
+          "04-03-01",
+          "04-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q38",
+        "question": "SSD 的 TBW 和顺序读取速度分别表示什么？剪辑盘应该怎样看？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "19"
+        ],
+        "retrieved_sources": [
+          "19",
+          "04"
+        ],
+        "retrieved_citations": [
+          "19-02-01",
+          "04-03-01",
+          "04-02-01",
+          "19-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q39",
+        "question": "显卡用 16 针 12V-2x6，电源只有旧线材，能不能随便借一根？",
+        "method": "关键词",
+        "expected_sources": [
+          "05",
+          "20"
+        ],
+        "retrieved_sources": [
+          "20",
+          "05",
+          "14"
+        ],
+        "retrieved_citations": [
+          "20-01-01",
+          "20-02-01",
+          "05-03-01",
+          "14-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q39",
+        "question": "显卡用 16 针 12V-2x6，电源只有旧线材，能不能随便借一根？",
+        "method": "向量",
+        "expected_sources": [
+          "05",
+          "20"
+        ],
+        "retrieved_sources": [
+          "20",
+          "05",
+          "14"
+        ],
+        "retrieved_citations": [
+          "20-01-01",
+          "20-02-01",
+          "05-03-01",
+          "14-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q39",
+        "question": "显卡用 16 针 12V-2x6，电源只有旧线材，能不能随便借一根？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "05",
+          "20"
+        ],
+        "retrieved_sources": [
+          "20",
+          "05",
+          "14"
+        ],
+        "retrieved_citations": [
+          "20-01-01",
+          "20-02-01",
+          "05-03-01",
+          "14-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q40",
+        "question": "电源 80 PLUS 金牌说明什么，能直接证明电源性能和稳定性吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "20"
+        ],
+        "retrieved_sources": [
+          "20",
+          "31",
+          "05",
+          "18"
+        ],
+        "retrieved_citations": [
+          "20-03-01",
+          "31-02-01",
+          "05-03-01",
+          "18-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q40",
+        "question": "电源 80 PLUS 金牌说明什么，能直接证明电源性能和稳定性吗？",
+        "method": "向量",
+        "expected_sources": [
+          "20"
+        ],
+        "retrieved_sources": [
+          "20",
+          "28",
+          "05",
+          "14"
+        ],
+        "retrieved_citations": [
+          "20-03-01",
+          "28-03-01",
+          "05-01-01",
+          "14-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q40",
+        "question": "电源 80 PLUS 金牌说明什么，能直接证明电源性能和稳定性吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "20"
+        ],
+        "retrieved_sources": [
+          "20",
+          "05",
+          "28",
+          "14"
+        ],
+        "retrieved_citations": [
+          "20-03-01",
+          "05-03-01",
+          "28-03-01",
+          "14-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q41",
+        "question": "双塔散热器前风扇顶到高马甲内存怎么办？",
+        "method": "关键词",
+        "expected_sources": [
+          "21"
+        ],
+        "retrieved_sources": [
+          "21",
+          "17",
+          "05"
+        ],
+        "retrieved_citations": [
+          "21-01-01",
+          "21-03-01",
+          "17-03-01",
+          "05-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q41",
+        "question": "双塔散热器前风扇顶到高马甲内存怎么办？",
+        "method": "向量",
+        "expected_sources": [
+          "21"
+        ],
+        "retrieved_sources": [
+          "21",
+          "05",
+          "27",
+          "18"
+        ],
+        "retrieved_citations": [
+          "21-01-01",
+          "05-02-01",
+          "27-03-01",
+          "18-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q41",
+        "question": "双塔散热器前风扇顶到高马甲内存怎么办？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "21"
+        ],
+        "retrieved_sources": [
+          "21",
+          "05",
+          "17"
+        ],
+        "retrieved_citations": [
+          "21-01-01",
+          "05-02-01",
+          "21-03-01",
+          "17-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q42",
+        "question": "机箱前面加 360 冷排后，显卡和电源尺寸还要看什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "05",
+          "21"
+        ],
+        "retrieved_sources": [
+          "21",
+          "05",
+          "14"
+        ],
+        "retrieved_citations": [
+          "21-02-01",
+          "05-02-01",
+          "14-02-01",
+          "05-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q42",
+        "question": "机箱前面加 360 冷排后，显卡和电源尺寸还要看什么？",
+        "method": "向量",
+        "expected_sources": [
+          "05",
+          "21"
+        ],
+        "retrieved_sources": [
+          "05",
+          "21",
+          "09"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "21-02-01",
+          "09-02-01",
+          "21-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q42",
+        "question": "机箱前面加 360 冷排后，显卡和电源尺寸还要看什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "05",
+          "21"
+        ],
+        "retrieved_sources": [
+          "05",
+          "21",
+          "14"
+        ],
+        "retrieved_citations": [
+          "05-02-01",
+          "21-02-01",
+          "14-02-01",
+          "21-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q43",
+        "question": "DLSS、FSR 的画质档位和帧生成是同一种技术吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "22"
+        ],
+        "retrieved_sources": [
+          "22",
+          "03",
+          "10"
+        ],
+        "retrieved_citations": [
+          "22-02-01",
+          "22-01-01",
+          "03-01-01",
+          "10-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q43",
+        "question": "DLSS、FSR 的画质档位和帧生成是同一种技术吗？",
+        "method": "向量",
+        "expected_sources": [
+          "22"
+        ],
+        "retrieved_sources": [
+          "22",
+          "11",
+          "09"
+        ],
+        "retrieved_citations": [
+          "22-02-01",
+          "22-03-01",
+          "11-03-01",
+          "09-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q43",
+        "question": "DLSS、FSR 的画质档位和帧生成是同一种技术吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "22"
+        ],
+        "retrieved_sources": [
+          "22",
+          "11",
+          "10"
+        ],
+        "retrieved_citations": [
+          "22-02-01",
+          "22-03-01",
+          "11-03-01",
+          "10-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q44",
+        "question": "开启光追之后帧率下降，为什么同一块卡原生和超分成绩不同？",
+        "method": "关键词",
+        "expected_sources": [
+          "22",
+          "23"
+        ],
+        "retrieved_sources": [
+          "11",
+          "22",
+          "03"
+        ],
+        "retrieved_citations": [
+          "11-03-01",
+          "22-03-01",
+          "03-01-01",
+          "22-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q44",
+        "question": "开启光追之后帧率下降，为什么同一块卡原生和超分成绩不同？",
+        "method": "向量",
+        "expected_sources": [
+          "22",
+          "23"
+        ],
+        "retrieved_sources": [
+          "11",
+          "22",
+          "10"
+        ],
+        "retrieved_citations": [
+          "11-03-01",
+          "22-03-01",
+          "22-01-01",
+          "10-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q44",
+        "question": "开启光追之后帧率下降，为什么同一块卡原生和超分成绩不同？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "22",
+          "23"
+        ],
+        "retrieved_sources": [
+          "11",
+          "22",
+          "10"
+        ],
+        "retrieved_citations": [
+          "11-03-01",
+          "22-03-01",
+          "22-01-01",
+          "10-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q45",
+        "question": "平均 FPS 很高但总有轻微卡顿，应该看 1% low 还是平均帧？",
+        "method": "关键词",
+        "expected_sources": [
+          "07",
+          "23"
+        ],
+        "retrieved_sources": [
+          "23",
+          "07",
+          "13"
+        ],
+        "retrieved_citations": [
+          "23-01-01",
+          "23-03-01",
+          "07-02-01",
+          "13-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q45",
+        "question": "平均 FPS 很高但总有轻微卡顿，应该看 1% low 还是平均帧？",
+        "method": "向量",
+        "expected_sources": [
+          "07",
+          "23"
+        ],
+        "retrieved_sources": [
+          "23",
+          "10",
+          "07"
+        ],
+        "retrieved_citations": [
+          "23-01-01",
+          "23-03-01",
+          "10-03-01",
+          "07-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q45",
+        "question": "平均 FPS 很高但总有轻微卡顿，应该看 1% low 还是平均帧？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "07",
+          "23"
+        ],
+        "retrieved_sources": [
+          "23",
+          "07",
+          "10"
+        ],
+        "retrieved_citations": [
+          "23-01-01",
+          "23-03-01",
+          "07-02-01",
+          "10-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q46",
+        "question": "怎样通过降低渲染分辨率和观察 GPU 占用判断 CPU 限制？",
+        "method": "关键词",
+        "expected_sources": [
+          "23"
+        ],
+        "retrieved_sources": [
+          "23",
+          "03",
+          "22",
+          "01"
+        ],
+        "retrieved_citations": [
+          "23-02-01",
+          "03-01-01",
+          "22-02-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q46",
+        "question": "怎样通过降低渲染分辨率和观察 GPU 占用判断 CPU 限制？",
+        "method": "向量",
+        "expected_sources": [
+          "23"
+        ],
+        "retrieved_sources": [
+          "23",
+          "10",
+          "09"
+        ],
+        "retrieved_citations": [
+          "23-02-01",
+          "23-03-01",
+          "10-03-01",
+          "09-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q46",
+        "question": "怎样通过降低渲染分辨率和观察 GPU 占用判断 CPU 限制？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "23"
+        ],
+        "retrieved_sources": [
+          "23",
+          "10",
+          "03",
+          "08"
+        ],
+        "retrieved_citations": [
+          "23-02-01",
+          "10-03-01",
+          "03-01-01",
+          "08-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q47",
+        "question": "Premiere 剪 H.265 10-bit 素材时，只看独立显卡的显存可以吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "24"
+        ],
+        "retrieved_sources": [
+          "24",
+          "15",
+          "06",
+          "03"
+        ],
+        "retrieved_citations": [
+          "24-01-01",
+          "15-02-01",
+          "06-01-01",
+          "03-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q47",
+        "question": "Premiere 剪 H.265 10-bit 素材时，只看独立显卡的显存可以吗？",
+        "method": "向量",
+        "expected_sources": [
+          "24"
+        ],
+        "retrieved_sources": [
+          "24",
+          "06",
+          "12"
+        ],
+        "retrieved_citations": [
+          "24-01-01",
+          "06-01-01",
+          "12-02-01",
+          "24-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q47",
+        "question": "Premiere 剪 H.265 10-bit 素材时，只看独立显卡的显存可以吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "24"
+        ],
+        "retrieved_sources": [
+          "24",
+          "06",
+          "03"
+        ],
+        "retrieved_citations": [
+          "24-01-01",
+          "06-01-01",
+          "03-03-01",
+          "24-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q48",
+        "question": "PR 剪 4K、多轨，内存、素材盘和缓存盘怎样考虑？",
+        "method": "关键词",
+        "expected_sources": [
+          "12",
+          "24"
+        ],
+        "retrieved_sources": [
+          "24",
+          "06",
+          "04"
+        ],
+        "retrieved_citations": [
+          "24-02-01",
+          "06-03-01",
+          "04-02-01",
+          "06-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q48",
+        "question": "PR 剪 4K、多轨，内存、素材盘和缓存盘怎样考虑？",
+        "method": "向量",
+        "expected_sources": [
+          "12",
+          "24"
+        ],
+        "retrieved_sources": [
+          "24",
+          "12",
+          "06"
+        ],
+        "retrieved_citations": [
+          "24-02-01",
+          "12-02-01",
+          "06-01-01",
+          "06-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q48",
+        "question": "PR 剪 4K、多轨，内存、素材盘和缓存盘怎样考虑？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "12",
+          "24"
+        ],
+        "retrieved_sources": [
+          "24",
+          "06",
+          "12"
+        ],
+        "retrieved_citations": [
+          "24-02-01",
+          "06-03-01",
+          "06-01-01",
+          "12-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q49",
+        "question": "Blender Cycles 的 CUDA、OptiX、HIP 和 oneAPI 是什么？",
+        "method": "关键词",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "25",
+          "12",
+          "03"
+        ],
+        "retrieved_citations": [
+          "25-01-01",
+          "25-03-01",
+          "12-03-01",
+          "03-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q49",
+        "question": "Blender Cycles 的 CUDA、OptiX、HIP 和 oneAPI 是什么？",
+        "method": "向量",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "25",
+          "12",
+          "28"
+        ],
+        "retrieved_citations": [
+          "25-01-01",
+          "25-03-01",
+          "12-03-01",
+          "28-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q49",
+        "question": "Blender Cycles 的 CUDA、OptiX、HIP 和 oneAPI 是什么？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "25",
+          "12",
+          "03"
+        ],
+        "retrieved_citations": [
+          "25-01-01",
+          "25-03-01",
+          "12-03-01",
+          "03-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q50",
+        "question": "Blender 场景显存不够为什么 GPU 渲染会慢甚至失败？",
+        "method": "关键词",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "25",
+          "03",
+          "23"
+        ],
+        "retrieved_citations": [
+          "25-02-01",
+          "25-01-01",
+          "03-01-01",
+          "23-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q50",
+        "question": "Blender 场景显存不够为什么 GPU 渲染会慢甚至失败？",
+        "method": "向量",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "25",
+          "12",
+          "03"
+        ],
+        "retrieved_citations": [
+          "25-02-01",
+          "12-03-01",
+          "25-01-01",
+          "03-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q50",
+        "question": "Blender 场景显存不够为什么 GPU 渲染会慢甚至失败？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "25"
+        ],
+        "retrieved_sources": [
+          "25",
+          "12",
+          "03"
+        ],
+        "retrieved_citations": [
+          "25-02-01",
+          "25-01-01",
+          "12-03-01",
+          "03-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q51",
+        "question": "达芬奇 Resolve 免费版与 Studio 的编解码硬件加速为什么要查版本？",
+        "method": "关键词",
+        "expected_sources": [
+          "26"
+        ],
+        "retrieved_sources": [
+          "26",
+          "24",
+          "06",
+          "03"
+        ],
+        "retrieved_citations": [
+          "26-01-01",
+          "24-01-01",
+          "06-01-01",
+          "03-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q51",
+        "question": "达芬奇 Resolve 免费版与 Studio 的编解码硬件加速为什么要查版本？",
+        "method": "向量",
+        "expected_sources": [
+          "26"
+        ],
+        "retrieved_sources": [
+          "26",
+          "24",
+          "06"
+        ],
+        "retrieved_citations": [
+          "26-01-01",
+          "26-02-01",
+          "24-01-01",
+          "06-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q51",
+        "question": "达芬奇 Resolve 免费版与 Studio 的编解码硬件加速为什么要查版本？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "26"
+        ],
+        "retrieved_sources": [
+          "26",
+          "24",
+          "06"
+        ],
+        "retrieved_citations": [
+          "26-01-01",
+          "24-01-01",
+          "26-02-01",
+          "06-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q52",
+        "question": "新组装电脑风扇转但屏幕无信号，DRAM 或 VGA 指示灯亮怎么办？",
+        "method": "关键词",
+        "expected_sources": [
+          "27"
+        ],
+        "retrieved_sources": [
+          "27",
+          "21",
+          "29"
+        ],
+        "retrieved_citations": [
+          "27-02-01",
+          "27-01-01",
+          "21-01-01",
+          "29-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q52",
+        "question": "新组装电脑风扇转但屏幕无信号，DRAM 或 VGA 指示灯亮怎么办？",
+        "method": "向量",
+        "expected_sources": [
+          "27"
+        ],
+        "retrieved_sources": [
+          "27",
+          "29",
+          "13"
+        ],
+        "retrieved_citations": [
+          "27-01-01",
+          "27-02-01",
+          "29-02-01",
+          "13-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q52",
+        "question": "新组装电脑风扇转但屏幕无信号，DRAM 或 VGA 指示灯亮怎么办？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "27"
+        ],
+        "retrieved_sources": [
+          "27",
+          "29",
+          "30"
+        ],
+        "retrieved_citations": [
+          "27-01-01",
+          "27-02-01",
+          "29-02-01",
+          "30-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q53",
+        "question": "电脑换内存后不开机，恢复默认设置和单条内存测试怎么排查？",
+        "method": "关键词",
+        "expected_sources": [
+          "18",
+          "27"
+        ],
+        "retrieved_sources": [
+          "27",
+          "18",
+          "23"
+        ],
+        "retrieved_citations": [
+          "27-03-01",
+          "18-03-01",
+          "27-02-01",
+          "23-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q53",
+        "question": "电脑换内存后不开机，恢复默认设置和单条内存测试怎么排查？",
+        "method": "向量",
+        "expected_sources": [
+          "18",
+          "27"
+        ],
+        "retrieved_sources": [
+          "27",
+          "18",
+          "04"
+        ],
+        "retrieved_citations": [
+          "27-03-01",
+          "27-01-01",
+          "18-03-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q53",
+        "question": "电脑换内存后不开机，恢复默认设置和单条内存测试怎么排查？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "18",
+          "27"
+        ],
+        "retrieved_sources": [
+          "27",
+          "18",
+          "04"
+        ],
+        "retrieved_citations": [
+          "27-03-01",
+          "27-01-01",
+          "18-03-01",
+          "04-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.6666666666666666,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q54",
+        "question": "Blender Open Data 中位分可以直接当成 2K 游戏的 FPS 吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "23",
+          "28"
+        ],
+        "retrieved_sources": [
+          "25",
+          "28",
+          "12",
+          "22"
+        ],
+        "retrieved_citations": [
+          "25-03-01",
+          "28-02-01",
+          "12-03-01",
+          "22-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q54",
+        "question": "Blender Open Data 中位分可以直接当成 2K 游戏的 FPS 吗？",
+        "method": "向量",
+        "expected_sources": [
+          "23",
+          "28"
+        ],
+        "retrieved_sources": [
+          "28",
+          "10",
+          "25",
+          "12"
+        ],
+        "retrieved_citations": [
+          "28-02-01",
+          "10-03-01",
+          "25-03-01",
+          "12-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q54",
+        "question": "Blender Open Data 中位分可以直接当成 2K 游戏的 FPS 吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "23",
+          "28"
+        ],
+        "retrieved_sources": [
+          "28",
+          "25",
+          "10",
+          "12"
+        ],
+        "retrieved_citations": [
+          "28-02-01",
+          "25-03-01",
+          "10-03-01",
+          "12-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 0.5,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q55",
+        "question": "推荐价格里面美元折合人民币的记录日期和来源在哪里核对？",
+        "method": "关键词",
+        "expected_sources": [
+          "28"
+        ],
+        "retrieved_sources": [
+          "28",
+          "18",
+          "01"
+        ],
+        "retrieved_citations": [
+          "28-01-01",
+          "28-03-01",
+          "18-01-01",
+          "01-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q55",
+        "question": "推荐价格里面美元折合人民币的记录日期和来源在哪里核对？",
+        "method": "向量",
+        "expected_sources": [
+          "28"
+        ],
+        "retrieved_sources": [
+          "28",
+          "01",
+          "09"
+        ],
+        "retrieved_citations": [
+          "28-01-01",
+          "28-03-01",
+          "01-03-01",
+          "09-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q55",
+        "question": "推荐价格里面美元折合人民币的记录日期和来源在哪里核对？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "28"
+        ],
+        "retrieved_sources": [
+          "28",
+          "01"
+        ],
+        "retrieved_citations": [
+          "28-01-01",
+          "28-03-01",
+          "01-03-01",
+          "01-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q56",
+        "question": "买了 165Hz 显示器，Windows 跑 60Hz 怎么检查？VRR 有什么用？",
+        "method": "关键词",
+        "expected_sources": [
+          "29"
+        ],
+        "retrieved_sources": [
+          "29",
+          "30",
+          "27"
+        ],
+        "retrieved_citations": [
+          "29-01-01",
+          "29-02-01",
+          "30-02-01",
+          "27-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q56",
+        "question": "买了 165Hz 显示器，Windows 跑 60Hz 怎么检查？VRR 有什么用？",
+        "method": "向量",
+        "expected_sources": [
+          "29"
+        ],
+        "retrieved_sources": [
+          "29",
+          "09",
+          "07"
+        ],
+        "retrieved_citations": [
+          "29-01-01",
+          "29-02-01",
+          "09-01-01",
+          "07-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q56",
+        "question": "买了 165Hz 显示器，Windows 跑 60Hz 怎么检查？VRR 有什么用？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "29"
+        ],
+        "retrieved_sources": [
+          "29",
+          "07"
+        ],
+        "retrieved_citations": [
+          "29-01-01",
+          "29-02-01",
+          "07-03-01",
+          "07-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q57",
+        "question": "办公电脑可以只用带核显的处理器吗？主板 HDMI 是否一定能亮屏？",
+        "method": "关键词",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "15",
+          "30",
+          "01"
+        ],
+        "retrieved_citations": [
+          "15-02-01",
+          "30-01-01",
+          "30-02-01",
+          "01-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 0.5
+      },
+      {
+        "id": "Q57",
+        "question": "办公电脑可以只用带核显的处理器吗？主板 HDMI 是否一定能亮屏？",
+        "method": "向量",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "30",
+          "15",
+          "02"
+        ],
+        "retrieved_citations": [
+          "30-01-01",
+          "15-02-01",
+          "30-03-01",
+          "02-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q57",
+        "question": "办公电脑可以只用带核显的处理器吗？主板 HDMI 是否一定能亮屏？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "30",
+          "15",
+          "27"
+        ],
+        "retrieved_citations": [
+          "30-01-01",
+          "15-02-01",
+          "30-03-01",
+          "27-01-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q58",
+        "question": "CPU 型号带 F，显示器接主板有没有画面？没独显怎么处理？",
+        "method": "关键词",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "30",
+          "27",
+          "15"
+        ],
+        "retrieved_citations": [
+          "30-02-01",
+          "30-01-01",
+          "27-01-01",
+          "15-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q58",
+        "question": "CPU 型号带 F，显示器接主板有没有画面？没独显怎么处理？",
+        "method": "向量",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "30",
+          "27"
+        ],
+        "retrieved_citations": [
+          "30-02-01",
+          "27-01-01",
+          "30-01-01",
+          "27-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q58",
+        "question": "CPU 型号带 F，显示器接主板有没有画面？没独显怎么处理？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "30"
+        ],
+        "retrieved_sources": [
+          "30",
+          "27",
+          "15"
+        ],
+        "retrieved_citations": [
+          "30-02-01",
+          "27-01-01",
+          "30-01-01",
+          "15-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q59",
+        "question": "AutoCAD 2026 二维绘图和复杂 3D 工作为什么对显卡和内存需求不同？",
+        "method": "关键词",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "31",
+          "10",
+          "03"
+        ],
+        "retrieved_citations": [
+          "31-01-01",
+          "10-01-01",
+          "03-01-01",
+          "03-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q59",
+        "question": "AutoCAD 2026 二维绘图和复杂 3D 工作为什么对显卡和内存需求不同？",
+        "method": "向量",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "31",
+          "12"
+        ],
+        "retrieved_citations": [
+          "31-01-01",
+          "31-03-01",
+          "12-03-01",
+          "12-02-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q59",
+        "question": "AutoCAD 2026 二维绘图和复杂 3D 工作为什么对显卡和内存需求不同？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "31",
+          "03"
+        ],
+        "retrieved_citations": [
+          "31-01-01",
+          "03-03-01",
+          "03-01-01",
+          "31-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.5,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q60",
+        "question": "设计软件要求通过认证的工作站显卡，应该直接按游戏显卡评分买吗？",
+        "method": "关键词",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "31",
+          "30",
+          "03"
+        ],
+        "retrieved_citations": [
+          "31-02-01",
+          "30-03-01",
+          "31-01-01",
+          "03-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.3333333333333333,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q60",
+        "question": "设计软件要求通过认证的工作站显卡，应该直接按游戏显卡评分买吗？",
+        "method": "向量",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "31",
+          "12",
+          "09",
+          "03"
+        ],
+        "retrieved_citations": [
+          "31-02-01",
+          "12-03-01",
+          "09-02-01",
+          "03-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      },
+      {
+        "id": "Q60",
+        "question": "设计软件要求通过认证的工作站显卡，应该直接按游戏显卡评分买吗？",
+        "method": "混合 RRF",
+        "expected_sources": [
+          "31"
+        ],
+        "retrieved_sources": [
+          "31",
+          "12",
+          "03",
+          "30"
+        ],
+        "retrieved_citations": [
+          "31-02-01",
+          "12-03-01",
+          "03-03-01",
+          "30-03-01"
+        ],
+        "hit": 1.0,
+        "recall": 1.0,
+        "precision": 0.25,
+        "mrr": 1.0
+      }
+    ],
+    "revision": 1,
+    "definition": "Top-4 知识块，按唯一来源计算命中率、召回率、精确率、首个相关来源的倒数排名 MRR；标注为课程人工相关来源。",
+    "documents": 31,
+    "chunks": 93,
+    "referenced_chunks": 93,
+    "text_characters": 11262,
+    "subgroups": {
+      "基础30题": [
+        {
+          "method": "关键词",
+          "hit": 1.0,
+          "recall": 0.8722,
+          "precision": 0.5083,
+          "mrr": 0.8944
+        },
+        {
+          "method": "向量",
+          "hit": 1.0,
+          "recall": 0.8444,
+          "precision": 0.4972,
+          "mrr": 0.9667
+        },
+        {
+          "method": "混合 RRF",
+          "hit": 1.0,
+          "recall": 0.8722,
+          "precision": 0.5222,
+          "mrr": 0.95
+        }
+      ],
+      "扩展30题": [
+        {
+          "method": "关键词",
+          "hit": 1.0,
+          "recall": 0.9333,
+          "precision": 0.4028,
+          "mrr": 0.9333
+        },
+        {
+          "method": "向量",
+          "hit": 1.0,
+          "recall": 0.9667,
+          "precision": 0.4389,
+          "mrr": 0.9833
+        },
+        {
+          "method": "混合 RRF",
+          "hit": 1.0,
+          "recall": 0.9667,
+          "precision": 0.45,
+          "mrr": 0.9833
+        }
+      ]
+    }
+  },
+  "questions_hash_format": "canonical-json-utf8"
+}

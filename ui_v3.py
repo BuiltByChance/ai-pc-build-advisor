@@ -138,6 +138,7 @@ def knowledge_page():
             except ValueError as error: st.error(str(error))
     st.divider(); st.markdown('#### 构建并验证当前向量索引')
     mode=st.radio('索引模式',['local','dashscope'],format_func=lambda m:'本地 n-gram' if m=='local' else '真实语义 Embedding',horizontal=True,key='kb-index-mode')
+    st.caption('真实语义建索引会向阿里云 Embedding API 发送启用的文档文本；Chroma 向量保存在本机。')
     if st.button('构建当前知识库索引'):
         with st.spinner('正在切分文档并建立向量索引…'):
             info=rag_service.warm_index(mode)
